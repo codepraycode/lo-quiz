@@ -39,7 +39,8 @@ Everything these need is finished.
 | 🟡 Intermediate | M2-12 | Game dashboard: settings, participants and controls |
 | 🟡 Intermediate | M6-01 | Load test with 150 simulated phones (§8) |
 | 🟡 Intermediate | M4-03 | Collect the device profile and machine fingerprint (§5.1) |
-| 🟡 Intermediate | M2-09 | Player screens: join, group, answer, result |
+| 🟡 Intermediate | M2-10 | Phone reconnection and the "Reconnecting…" banner (§4.3) |
+| 🟢 Starter | M6-02 | Check on older phones: Android 8 and iOS 15 |
 | 🟡 Intermediate | M2-11 | TV screens: lobby with QR code, question, statistics, standings, podium |
 | 🔴 Advanced | M3-01 | Admin sign-in and protected `/admin` pages (§6.2) |
 
@@ -107,7 +108,7 @@ The exercise is loaded from a file here, in the same format the cloud will send 
 | ✅ | M2-06 | Connect the engine to the sockets and timers; load an exercise file | 🔴 Advanced | M2-05 | `apps/console` |
 | ✅ | M2-07 | `/host` channel protected by the PIN (§4.1) | 🟡 Intermediate | M2-04, M2-06 | `apps/console` |
 | ✅ | M2-08 | Save accepted actions in SQLite and recover after a restart (§7.2) | 🟡 Intermediate | M1-13, M2-06 | `apps/console` |
-| ⬜ | M2-09 | Player screens: join, group, answer, result | 🟡 Intermediate | M2-01, M2-06 | `apps/play` |
+| ✅ | M2-09 | Player screens: join, group, answer, result | 🟡 Intermediate | M2-01, M2-06 | `apps/play` |
 | ⬜ | M2-10 | Phone reconnection and the "Reconnecting…" banner (§4.3) | 🟡 Intermediate | M2-09 | `apps/play` |
 | ⬜ | M2-11 | TV screens: lobby with QR code, question, statistics, standings, podium | 🟡 Intermediate | M2-02, M2-06 | `apps/play` |
 | ⬜ | M2-12 | Game dashboard: settings, participants and controls | 🟡 Intermediate | M1-15, M2-07 | `apps/play` |

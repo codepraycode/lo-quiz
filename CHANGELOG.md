@@ -33,4 +33,6 @@ How to keep this file:
 - MIT licence, with third-party notices in release downloads.
 - The console can run a game from an exercise file in its `exercises` folder, with the host
   controls behind a PIN set on the laptop. It saves the game as it goes and brings it back paused
-  after a restart. The game screens themselves are still to come.
+  after a restart. The TV and host screens are still to come.
+- Player screens: join with a name and phone number, choose a group, answer, and see your result
+  and your group's place.

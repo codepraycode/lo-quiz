@@ -21,6 +21,10 @@ export const session = ({
     runs,
 });
 
+/** Whether the host has started the game. Pausing in the lobby doesn't. */
+export const hasStarted = (state: InSession) =>
+    state.phase !== "lobby" && !(state.phase === "paused" && state.resumeTo === "lobby");
+
 /** The next question is the one after those already run. */
 export function getReady(state: InSession, now: number): Step {
     return {
@@ -51,6 +55,7 @@ function openQuestion(state: InSession, now: number): Step {
         eligible,
         answers: {},
         skipped: false,
+        revealMode: state.settings.revealMode,
     };
     return {
         state: { ...session(state), phase: "question_open", runs: [...state.runs, run] },

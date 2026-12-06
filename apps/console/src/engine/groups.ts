@@ -1,5 +1,5 @@
 import { reject } from "./reject";
-import type { Action, GameState, Participant, SessionPhase, Step } from "./types";
+import type { Action, GameState, Participant, Session, SessionPhase, Step } from "./types";
 
 type GroupAction = Extract<
     Action,
@@ -7,13 +7,20 @@ type GroupAction = Extract<
 >;
 
 // Not `question_ready` or `question_open`: nobody is regrouped around a question (spec §2.4).
-const BETWEEN_QUESTIONS: SessionPhase[] = ["lobby", "question_closed", "paused"];
+export const BETWEEN_QUESTIONS: SessionPhase[] = ["lobby", "question_closed", "paused"];
 
 const EVENTS = {
     choose_group: "group_chosen",
     move_participant: "participant_moved",
     remove_participant: "participant_removed",
 } as const;
+
+/** Members of each group now. Removed participants are not members. */
+export function memberCounts({ settings, participants }: Session): number[] {
+    return settings.groupNames.map(
+        (_, index) => participants.filter((p) => !p.removed && p.groupIndex === index).length,
+    );
+}
 
 /**
  * A participant picking a first group, or the host moving or removing one (spec §2.4).

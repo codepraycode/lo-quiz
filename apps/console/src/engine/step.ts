@@ -1,6 +1,7 @@
 import { exercisePackageSchema, sessionSettingsSchema } from "@lo-quiz/shared";
 import { z } from "zod";
 import { answer } from "./answer";
+import { configure } from "./configure";
 import { control } from "./controls";
 import { changeGroup } from "./groups";
 import { runQuestionCycle } from "./question-cycle";
@@ -48,6 +49,8 @@ export function step(state: GameState, action: Action, now: number): Step {
             return control(state, action, now);
         case "recover":
             return recover(state);
+        case "configure":
+            return configure(state, action, now);
         case "open_lobby": {
             if (state.phase !== "loaded") return reject(state, "wrong_state");
 

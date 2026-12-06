@@ -91,6 +91,7 @@ describe("get-ready timer: question_ready → question_open", () => {
                 eligible: { [join(1).participantId]: 0, [join(2).participantId]: 1 },
                 answers: {},
                 skipped: false,
+                revealMode: "answer_and_stats",
             },
         ]);
     });

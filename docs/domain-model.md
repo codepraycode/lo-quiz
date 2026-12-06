@@ -258,7 +258,7 @@ A student registered in a session.
 
 One question as it was played in a session.
 
-- **Key attributes:** index, open time, deadline, eligibility snapshot (participant → group at opening), skipped flag.
+- **Key attributes:** index, open time, deadline, eligibility snapshot (participant → group at opening), skipped flag, reveal mode at opening.
 - **Rules:**
   - The eligibility snapshot is taken when the question opens and never changes.
   - Closes when the deadline passes or every eligible participant has answered.

@@ -124,8 +124,10 @@ function closedQuestion(state: InSession, reveal: boolean) {
 }
 
 // A skipped question's answer is not revealed: it may be why the host skipped it.
-const revealed = (state: Session) =>
-    state.settings.revealMode === "answer_and_stats" && !state.runs.at(-1)?.skipped;
+const revealed = (state: Session) => {
+    const run = state.runs.at(-1);
+    return run?.revealMode === "answer_and_stats" && !run.skipped;
+};
 
 function ended(state: InSession) {
     const all = table(state);

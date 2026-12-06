@@ -1,16 +1,11 @@
 import { autoAssignGroup, normaliseName, normalisePhone } from "@lo-quiz/shared";
 import { z } from "zod";
+import { memberCounts } from "./groups";
+import { hasStarted } from "./question-cycle";
 import { reject } from "./reject";
-import type { Action, GameState, Participant, Session, Step } from "./types";
+import type { Action, GameState, Participant, Step } from "./types";
 
 type Register = Extract<Action, { type: "register" }>;
-
-/** Members of each group now. Removed participants are not members. */
-function memberCounts({ settings, participants }: Session): number[] {
-    return settings.groupNames.map(
-        (_, index) => participants.filter((p) => !p.removed && p.groupIndex === index).length,
-    );
-}
 
 /** Joining, or coming back with the same phone number (spec §2.1, §3). */
 export function register(state: GameState, action: Register): Step {
@@ -31,10 +26,7 @@ export function register(state: GameState, action: Register): Step {
     if (state.phase === "ended" || state.phase === "submitted") {
         return reject(state, "session_ended");
     }
-    // Pausing in the lobby doesn't start the game, so joining then isn't late.
-    const started =
-        state.phase !== "lobby" && !(state.phase === "paused" && state.resumeTo === "lobby");
-    if (started && !state.settings.lateJoining) {
+    if (hasStarted(state) && !state.settings.lateJoining) {
         return reject(state, "lobby_closed");
     }
 

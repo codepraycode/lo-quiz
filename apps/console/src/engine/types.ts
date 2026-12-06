@@ -22,6 +22,8 @@ export type QuestionRun = {
     eligible: Record<string, number>;
     answers: Record<string, { option: number; receivedAt: number }>;
     skipped: boolean;
+    /** As set when it opened, so a later change never alters what is on screen. */
+    revealMode: SessionSettings["revealMode"];
 };
 
 export type Session = {
@@ -63,6 +65,8 @@ export type Action =
           fullName: string;
           phone: string;
       }
+    // Every setting: anything left out goes back to its default.
+    | { type: "configure"; settings: unknown }
     | { type: "choose_group"; participantId: string; groupIndex: number }
     | { type: "move_participant"; participantId: string; groupIndex: number }
     | { type: "remove_participant"; participantId: string }
@@ -110,6 +114,7 @@ export type GameEvent =
     | { type: "paused" }
     | { type: "resumed" }
     | { type: "recovered" }
+    | { type: "settings_changed" }
     | { type: "results_submitted" }
     | { type: "rejected"; code: RejectionCode };
 

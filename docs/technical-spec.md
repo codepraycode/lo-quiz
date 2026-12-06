@@ -70,6 +70,15 @@ These are product decisions. Change them only with the project lead's agreement,
 
 Settings and group changes are accepted only in the lobby, while paused, or between questions; never while a question is open.
 
+Changing settings during a session:
+
+- The number of groups can change only before the game starts. Names and other settings can change between questions.
+- Fewer groups: members of a removed group are moved into the smallest groups (`auto`) or pick again (`self_select`).
+- More groups: nobody moves.
+- Switching to `auto` assigns everyone still without a group, in the order they joined.
+- A new reveal mode applies from the next question. What is on screen doesn't change.
+- Changing the advance mode or autopilot delay between questions restarts the delay.
+
 ### 2.4 Groups
 
 - `auto`: a new participant joins the group with the fewest members; ties go to the lowest group index.
@@ -163,7 +172,7 @@ On connecting, every client gets `sync:clock { serverNow }` (to correct countdow
 | `player:resume` (ack) | phone → engine | `{ sessionToken }` → current state for that participant |
 | `group:choose` (ack) | phone → engine | `{ groupId }` |
 | `answer:submit` (ack) | phone → engine | `{ questionIndex, option }` → `{ ok }` or `{ ok: false, code }` |
-| `host:configure` | dashboard → engine | session settings |
+| `host:configure` | dashboard → engine | all session settings (§2.3) |
 | `host:start`, `host:next`, `host:skip`, `host:pause`, `host:resume`, `host:end` | dashboard → engine | `{}` |
 | `host:moveParticipant`, `host:removeParticipant` | dashboard → engine | `{ participantId, groupId? }` |
 | `state:lobby` | engine → all | exercise details, groups with counts, registered count, join URLs, Wi-Fi name |

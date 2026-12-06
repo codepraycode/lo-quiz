@@ -29,7 +29,6 @@ Everything these need is finished.
 
 | Level | ID | Task |
 | --- | --- | --- |
-| 🟢 Starter | M1-01 | Question rules schema: types, option counts, text limits, default times (§2.2) |
 | 🟢 Starter | M1-02 | Session settings schema with its defaults (§2.3) |
 | 🟢 Starter | M1-03 | Auto group assignment: smallest group, lowest index on ties (§2.4) |
 | 🟢 Starter | M2-01 | Answer option button: letter, shape and colour, readable at 360 px (§2.2, §8) |
@@ -42,6 +41,7 @@ Everything these need is finished.
 | 🟢 Starter | M4-09 | Retry delays for uploads: growing from 5 s to 5 min (§5.4) |
 | 🟢 Starter | M5-01 | CSV writer: UTF-8 with BOM, phone numbers keep their + in Excel (§6.5) |
 | 🟢 Starter | M5-02 | Result summaries: positions, best students, class average (§2.7) |
+| 🟡 Intermediate | M1-04 | Exercise package schema (§5) |
 | 🟡 Intermediate | M4-03 | Collect the device profile and machine fingerprint (§5.1) |
 | 🔴 Advanced | M3-01 | Admin sign-in and protected `/admin` pages (§6.2) |
 
@@ -77,7 +77,7 @@ The engine stays pure: `(state, action, now) → { state, events }`.
 
 | Done | ID | Task | Level | Needs | Where |
 | --- | --- | --- | --- | --- | --- |
-| ⬜ | M1-01 | Question rules schema: types, option counts, text limits, default times (§2.2) | 🟢 Starter | — | `packages/shared` |
+| ✅ | M1-01 | Question rules schema: types, option counts, text limits, default times (§2.2) | 🟢 Starter | — | `packages/shared` |
 | ⬜ | M1-02 | Session settings schema with its defaults (§2.3) | 🟢 Starter | — | `packages/shared` |
 | ⬜ | M1-03 | Auto group assignment: smallest group, lowest index on ties (§2.4) | 🟢 Starter | — | `packages/shared` |
 | ⬜ | M1-04 | Exercise package schema (§5) | 🟡 Intermediate | M1-01 | `packages/shared` |

@@ -1,0 +1,50 @@
+{
+    "packageVersion": 1,
+    "exercise": {
+        "id": "22222222-2222-2222-2222-222222222222",
+        "title": "Sample exercise",
+        "date": "2026-12-06",
+        "lessonNo": 1,
+        "lessonTopic": "Faith and works",
+        "biblePassage": "James 2:14-26",
+        "groupMin": 2,
+        "groupMax": 20
+    },
+    "questions": [
+        {
+            "id": "00000000-0000-0000-0000-000000000101",
+            "type": "multiple_choice",
+            "category": "general",
+            "prompt": "Who succeeded Moses as leader of Israel?",
+            "options": ["Aaron", "Joshua", "Caleb", "Samuel"],
+            "correctIndex": 1,
+            "bibleRef": "Joshua 1:1-2"
+        },
+        {
+            "id": "00000000-0000-0000-0000-000000000102",
+            "type": "true_false",
+            "category": "teaching",
+            "prompt": "Faith without works is dead.",
+            "options": ["True", "False"],
+            "correctIndex": 0,
+            "bibleRef": "James 2:26"
+        },
+        {
+            "id": "00000000-0000-0000-0000-000000000103",
+            "type": "complete_verse",
+            "category": "memory_verse",
+            "prompt": "This book of the law shall not depart out of thy ___",
+            "options": ["mouth", "heart", "house", "hand"],
+            "correctIndex": 0,
+            "bibleRef": "Joshua 1:8"
+        },
+        {
+            "id": "00000000-0000-0000-0000-000000000104",
+            "type": "poll",
+            "category": "application",
+            "prompt": "Which of these do you most need to grow in?",
+            "options": ["Faith", "Patience", "Love", "Self-control"]
+        }
+    ],
+    "branding": { "churchName": "Sample Parish" }
+}

@@ -17,8 +17,6 @@ export const ERROR_CODES = [
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
-export const errorSchema = z.object({ code: z.enum(ERROR_CODES), message: z.string() });
-
 // Only a size limit here: the engine applies the name and phone rules, with their own codes.
 const typed = z.string().max(200);
 const index = z.int().min(0);

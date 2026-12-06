@@ -1,14 +1,22 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { extname } from "node:path";
-import { HEALTH_RESPONSE, handshakeSchema } from "@lo-quiz/shared";
+import { HEALTH_RESPONSE } from "@lo-quiz/shared";
 import { Server } from "socket.io";
+import { addChannels, type Context } from "./channels";
+import { createGame, type Game } from "./game";
+import { createImageLinks, type ImageLinks } from "./image-links";
 
 /** URL path → file on disk (inside the executable in a release). */
 export type Assets = ReadonlyMap<string, string>;
 
 const PAGE_ROUTES = new Set(["/", "/tv", "/host"]);
 
-async function handleRequest(req: IncomingMessage, res: ServerResponse, assets: Assets) {
+async function handleRequest(
+    req: IncomingMessage,
+    res: ServerResponse,
+    assets: Assets,
+    images: ImageLinks,
+) {
     const path = new URL(req.url ?? "/", "http://console").pathname;
 
     if (path === "/health") {
@@ -21,8 +29,9 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse, assets: 
         return;
     }
 
+    // Only images the console has handed out an address for.
     const assetPath = PAGE_ROUTES.has(path) ? "/index.html" : path;
-    const file = assets.get(assetPath);
+    const file = images.pathFor(path) ?? assets.get(assetPath);
     if (!file) {
         res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
         res.end(
@@ -40,9 +49,20 @@ async function handleRequest(req: IncomingMessage, res: ServerResponse, assets: 
     res.end(Buffer.from(await Bun.file(file).arrayBuffer()));
 }
 
-export function createConsoleServer({ assets = new Map() }: { assets?: Assets } = {}) {
+type Options = {
+    assets?: Assets;
+    game?: Game;
+    join?: Context["join"];
+};
+
+export function createConsoleServer({
+    assets = new Map(),
+    game = createGame(),
+    join = () => ({ url: null, wifiName: "" }),
+}: Options = {}) {
+    const images = createImageLinks();
     const http = createServer((req, res) => {
-        handleRequest(req, res, assets).catch((error) => {
+        handleRequest(req, res, assets, images).catch((error) => {
             console.error(error);
             res.destroy();
         });
@@ -50,16 +70,7 @@ export function createConsoleServer({ assets = new Map() }: { assets?: Assets } 
     const io = new Server(http, { serveClient: false });
 
     // `/host` is added together with the host PIN (spec §4.1), never without it.
-    for (const name of ["/play", "/screen"]) {
-        const namespace = io.of(name);
-        namespace.use((socket, next) => {
-            const handshake = handshakeSchema.safeParse(socket.handshake.auth);
-            next(handshake.success ? undefined : new Error("protocol_mismatch"));
-        });
-        namespace.on("connection", (socket) => {
-            socket.emit("sync:clock", { serverNow: Date.now() });
-        });
-    }
+    addChannels(io, { game, images, join });
 
-    return { http, io };
+    return { http, io, game };
 }

@@ -3,7 +3,11 @@ import { z } from "zod";
 /** Socket.IO protocol version (spec §4). Bump it when a message format changes. */
 export const PROTOCOL_VERSION = 2;
 
-export const handshakeSchema = z.object({ v: z.literal(PROTOCOL_VERSION) });
+export const handshakeSchema = z.object({
+    v: z.literal(PROTOCOL_VERSION),
+    /** A phone that has joined before. */
+    sessionToken: z.string().max(200).optional(),
+});
 
 export const syncClockSchema = z.object({ serverNow: z.number() });
 export type SyncClock = z.infer<typeof syncClockSchema>;

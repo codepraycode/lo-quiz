@@ -172,7 +172,6 @@ On connecting, every client gets `sync:clock { serverNow }` (to correct countdow
 | --- | --- | --- |
 | `sync:clock` | each client, on connect | `{ serverNow }` |
 | `state` | each client | Everything that screen may show now (§2.8). Sent on connect and after every change |
-| `error` | one client | `{ code, message }` |
 
 A `state` message names its `screen`: `waiting`, `lobby`, `question_ready`, `question_open`, `question_closed` or `ended`; a phone may also get `join`, `removed`, `choose_group` or `paused`. The TV and dashboard get `paused: true` over the screen behind the pause. The exact fields are the Zod schemas in `packages/shared/src/screen-states.ts`:
 
@@ -263,6 +262,8 @@ Downloaded any time before the session and kept locally with its `packageVersion
 | `branding` | `churchName`, `logoUrl`, `logoWideUrl` |
 
 Lesson details, `timeLimitS`, `bibleRef`, links and every branding field may be empty. Questions follow §2.2. Nothing about submitters, and no submission token, goes in the package. A package loaded from a file uses the same format.
+
+Before the cloud is connected (M2), the console reads packages from `*.json` files in the `exercises` folder of its data folder (§7.2). Image and logo paths are relative to the file, must stay inside that folder, and may be JPG, PNG or WebP. Screens get a random `/files/…` address for each image: they can't ask for a file by name, because the package files hold the correct answers.
 
 ### 5.4 Results upload
 

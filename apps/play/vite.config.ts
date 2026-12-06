@@ -18,6 +18,7 @@ export default defineConfig({
         proxy: {
             "/socket.io": { target: consoleUrl, ws: true },
             "/health": consoleUrl,
+            "/files": consoleUrl,
         },
     },
 });

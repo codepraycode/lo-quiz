@@ -33,7 +33,7 @@ export type Session = {
 };
 
 // Phases that have no fields of their own (so far).
-type PlainPhase = "lobby" | "question_open" | "paused" | "ended" | "submitted";
+type PlainPhase = "lobby" | "question_open" | "ended" | "submitted";
 
 /** The phases of spec §3. Only a phase with a session has participants. */
 export type GameState =
@@ -42,7 +42,8 @@ export type GameState =
     | (Session & { phase: PlainPhase })
     // The question about to open is number `runs.length`.
     | (Session & { phase: "question_ready"; opensAt: number })
-    | (Session & { phase: "question_closed"; closedAt: number });
+    | (Session & { phase: "question_closed"; closedAt: number })
+    | (Session & { phase: "paused"; resumeTo: "lobby" | "question_closed" });
 
 export type SessionPhase = Exclude<GameState["phase"], "idle" | "loaded">;
 
@@ -67,6 +68,13 @@ export type Action =
     | { type: "remove_participant"; participantId: string }
     | { type: "answer"; participantId: string; questionIndex: number; option: number }
     | { type: "start" }
+    | { type: "pause" }
+    | { type: "resume" }
+    | { type: "skip" }
+    // The dashboard asks "are you sure?" before sending this.
+    | { type: "end" }
+    // The cloud has confirmed that it has the results.
+    | { type: "results_received" }
     | { type: "next" }
     // Sent when the time given by `nextTickAt` arrives.
     | { type: "tick" };
@@ -97,6 +105,9 @@ export type GameEvent =
     | { type: "answer_accepted"; participantId: string; questionIndex: number }
     | { type: "question_closed"; questionIndex: number }
     | { type: "game_ended" }
+    | { type: "paused" }
+    | { type: "resumed" }
+    | { type: "results_submitted" }
     | { type: "rejected"; code: RejectionCode };
 
 export type Step = { state: GameState; events: GameEvent[] };

@@ -7,7 +7,13 @@ type CycleAction = Extract<Action, { type: "start" | "next" | "tick" }>;
 type InSession = Exclude<GameState, { phase: "idle" | "loaded" }>;
 
 // Only what every phase has, so a new phase doesn't inherit the last one's fields.
-const session = ({ sessionId, exercise, settings, participants, runs }: InSession): Session => ({
+export const session = ({
+    sessionId,
+    exercise,
+    settings,
+    participants,
+    runs,
+}: InSession): Session => ({
     sessionId,
     exercise,
     settings,

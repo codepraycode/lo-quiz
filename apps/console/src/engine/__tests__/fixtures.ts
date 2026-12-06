@@ -61,7 +61,12 @@ export const after = (state: GameState, action: Action) => step(state, action, N
 
 // Later tasks reach these phases by playing. Until then, set the phase directly.
 export const inPhase = (state: GameState, phase: SessionPhase) =>
-    ({ ...state, phase }) as GameState;
+    ({
+        ...state,
+        phase,
+        // Only read when paused.
+        resumeTo: state.phase === "lobby" ? "lobby" : "question_closed",
+    }) as GameState;
 
 export function people(state: GameState) {
     if (state.phase === "idle" || state.phase === "loaded") throw new Error("No session");

@@ -96,6 +96,7 @@ function closedQuestion(state: InSession, reveal: boolean) {
         prompt: question.prompt,
         options: [...question.options],
         distribution: question.options.map((_, i) => chosen.filter((o) => o === i).length),
+        skipped: run.skipped,
         ...(reveal && question.correctIndex !== null ? { correct: question.correctIndex } : {}),
         // In group order. null shows as "—".
         groupScores: state.settings.groupNames.map(
@@ -105,7 +106,9 @@ function closedQuestion(state: InSession, reveal: boolean) {
     };
 }
 
-const revealed = (state: Session) => state.settings.revealMode === "answer_and_stats";
+// A skipped question's answer is not revealed: it may be why the host skipped it.
+const revealed = (state: Session) =>
+    state.settings.revealMode === "answer_and_stats" && !state.runs.at(-1)?.skipped;
 
 function ended(state: InSession) {
     const all = table(state);
@@ -130,7 +133,13 @@ export function tvView(state: GameState) {
         case "question_closed":
             return closedQuestion(state, revealed(state));
         case "paused":
-            return { screen: "paused" as const };
+            // "Paused" goes over the last screen.
+            return {
+                ...(state.resumeTo === "lobby"
+                    ? lobby(state)
+                    : closedQuestion(state, revealed(state))),
+                paused: true,
+            };
         case "ended":
         case "submitted":
             return ended(state);
@@ -242,7 +251,10 @@ function hostScreen(state: InSession) {
         case "question_closed":
             return closedQuestion(state, true);
         case "paused":
-            return { screen: "paused" as const };
+            return {
+                ...(state.resumeTo === "lobby" ? lobby(state) : closedQuestion(state, true)),
+                paused: true,
+            };
         case "ended":
         case "submitted":
             return ended(state);

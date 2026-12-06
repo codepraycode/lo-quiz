@@ -84,7 +84,8 @@ Settings and group changes are accepted only in the lobby, while paused, or betw
 - An answer is accepted if the engine receives it before the question's deadline + 250 ms. Deadlines are the laptop's clock.
 - A question closes when its timer ends or when every eligible participant has answered. The timer closes it 250 ms after the deadline, so the grace applies.
 - **Eligible** for a question means registered, not removed, and in a group when the question opens. The eligible list (participant → group) is recorded at that moment and never changes.
-- A skipped question is closed immediately and is not scored.
+- A skipped question is closed immediately and is not scored. Its correct answer isn't revealed on the TV or phones.
+- Ending the game while a question is open counts that question as skipped.
 
 ### 2.6 Group scoring
 
@@ -133,10 +134,10 @@ The engine is a pure function: **(state, action, now) → (new state, events)**.
 | `question_closed` | next (host, or autopilot delay) | `ended` | last question |
 | `lobby`, `question_closed` | pause | `paused` | — |
 | `paused` | resume | previous state | autopilot timer restarts |
-| any except `ended` | end (confirmed) | `ended` | — |
+| any with a session, except `ended` | end (confirmed) | `ended` | — |
 | `ended` | cloud confirms results | `submitted` | — |
 
-Registration is accepted in `lobby`, and in any later state before `ended` if late joining is on. After a crash, the engine replays the saved actions and resumes in `paused`.
+Registration is accepted in `lobby`, and in any later state before `ended` if late joining is on; pausing in the lobby doesn't count as later. After a crash, the engine replays the saved actions and resumes in `paused`.
 
 ---
 
@@ -169,7 +170,7 @@ On connecting, every client gets `sync:clock { serverNow }` (to correct countdow
 | `state:questionReady` | engine → all | `{ index, total, startsAt }` |
 | `state:questionOpen` | engine → all | `{ index, total, type, prompt, options, imageUrl?, endsAt }` |
 | `state:answerCount` | engine → TV, dashboard | `{ answered, eligible }` (+ per group for the dashboard) |
-| `state:questionClosed` | engine → all | `{ index, distribution, correct? , groupScores, standings }`; `correct` only in `answer_and_stats` (always for the dashboard) |
+| `state:questionClosed` | engine → all | `{ index, distribution, correct?, skipped, groupScores, standings }`; `correct` only in `answer_and_stats` (always for the dashboard) |
 | `you:result` | engine → one phone | `{ index, correct? , groupPosition }` |
 | `state:paused`, `state:resumed` | engine → all | `{}` |
 | `state:ended` | engine → all | `{ standings, podium }` |

@@ -106,7 +106,9 @@ describe("late joining", () => {
     });
 
     test.each(underWay)("is refused in %s when off", (phase) => {
-        expectRejected(inPhase(lobby({ lateJoining: false }), phase), join(1), "lobby_closed");
+        // A pause during the game, not one in the lobby.
+        const playing = inPhase(lobby({ lateJoining: false }), "question_closed");
+        expectRejected(inPhase(playing, phase), join(1), "lobby_closed");
     });
 
     test("when off, the lobby still accepts people", () => {

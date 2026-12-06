@@ -31,7 +31,10 @@ export function register(state: GameState, action: Register): Step {
     if (state.phase === "ended" || state.phase === "submitted") {
         return reject(state, "session_ended");
     }
-    if (state.phase !== "lobby" && !state.settings.lateJoining) {
+    // Pausing in the lobby doesn't start the game, so joining then isn't late.
+    const started =
+        state.phase !== "lobby" && !(state.phase === "paused" && state.resumeTo === "lobby");
+    if (started && !state.settings.lateJoining) {
         return reject(state, "lobby_closed");
     }
 

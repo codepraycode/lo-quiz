@@ -204,6 +204,8 @@ Groups are identified by their index, counting from 0.
 
 ### 4.3 Reconnection
 
+The console sends a heartbeat every 10 s and waits 5 s for the reply, so both ends notice a silent drop within about 15 s.
+
 Phones keep `sessionToken` in local storage and send `player:resume` on reconnect. If the token is unknown, the join form returns, and re-entering the same phone number resumes the participant. An answer that wasn't acknowledged is re-sent once on reconnect if the question is still open.
 
 ### 4.4 Local web routes

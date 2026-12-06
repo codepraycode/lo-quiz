@@ -76,7 +76,12 @@ export function createConsoleServer({
             res.destroy();
         });
     });
-    const io = new Server(http, { serveClient: false });
+    const io = new Server(http, {
+        serveClient: false,
+        // A silent Wi-Fi drop is noticed in about 15 s. The default is 45 s, longer than a question.
+        pingInterval: 10_000,
+        pingTimeout: 5_000,
+    });
 
     const join = () => ({ url: joinUrl(), wifiName: settings.get("wifiName") ?? "" });
     const context = { game, images, join };

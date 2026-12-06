@@ -108,7 +108,7 @@ Settings and group changes are accepted only in the lobby, while paused, or betw
 
 | Moment | TV | Student's phone | Game dashboard |
 | --- | --- | --- | --- |
-| Lobby | Exercise details, logos, registered count, groups with member counts, join QR code, Wi-Fi name | Join form; then "You're in, Group C" | Everything on the TV + participant list + settings |
+| Lobby | Exercise details (not the memory verse), logos, registered count, groups with member counts, join QR code, Wi-Fi name | Join form; then "You're in, Group C" | Everything on the TV + participant list (name, group, last 4 digits of the phone) + settings |
 | Get ready | "Question 4 of 12" countdown | Same | Same |
 | Question open | Question, options, countdown, answered count | Question, options, countdown; "Locked in" after tapping | Same as TV + answered count per group + correct answer |
 | Between questions, answer shown | Correct option, how many chose each option, each group's score for the question, standings | Right or wrong (own answer only); group's position | Same |

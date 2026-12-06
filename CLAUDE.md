@@ -78,7 +78,7 @@ Use the rule helpers in `packages/shared` for all of this. Never re-implement sc
 
 ## Never
 
-- Show individual names or scores on the TV or host screen.
+- Show individual names on the TV, or individual scores or answers on the TV or host screen.
 - Make a network call while a question is open.
 - Store anything that links a student across sessions.
 - Commit `.env` files, keys, activation codes or real phone numbers. Seed data uses fake numbers.

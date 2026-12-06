@@ -63,7 +63,10 @@ export type Action =
           sessionToken: string;
           fullName: string;
           phone: string;
-      };
+      }
+    | { type: "choose_group"; participantId: string; groupIndex: number }
+    | { type: "move_participant"; participantId: string; groupIndex: number }
+    | { type: "remove_participant"; participantId: string };
 
 // The error codes of spec §4.2 that the engine uses.
 export type RejectionCode =
@@ -73,7 +76,8 @@ export type RejectionCode =
     | "invalid_phone"
     | "lobby_closed"
     | "session_ended"
-    | "not_eligible";
+    | "not_eligible"
+    | "duplicate";
 
 /** Something that happened. What each screen may see of it is decided elsewhere. */
 export type GameEvent =
@@ -81,6 +85,9 @@ export type GameEvent =
     | { type: "lobby_opened" }
     | { type: "participant_registered"; participantId: string }
     | { type: "participant_resumed"; participantId: string }
+    | { type: "group_chosen"; participantId: string }
+    | { type: "participant_moved"; participantId: string }
+    | { type: "participant_removed"; participantId: string }
     | { type: "rejected"; code: RejectionCode };
 
 export type Step = { state: GameState; events: GameEvent[] };

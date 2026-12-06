@@ -1,6 +1,6 @@
 import { expect } from "bun:test";
 import { initialState, step } from "../step";
-import type { Action, GameState, RejectionCode } from "../types";
+import type { Action, GameState, RejectionCode, SessionPhase } from "../types";
 
 export const NOW = 1_000_000;
 
@@ -41,4 +41,29 @@ export function expectRejected(state: GameState, action: Action, code: Rejection
     const result = step(state, action, NOW);
     expect(result.events).toEqual([{ type: "rejected", code }]);
     expect(result.state).toBe(state);
+}
+
+type Register = Extract<Action, { type: "register" }>;
+
+// Made-up numbers: 08030000001, 08030000002, …
+export const join = (n: number, changes: Partial<Register> = {}): Register => ({
+    type: "register",
+    participantId: `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`,
+    sessionToken: `token-${n}`,
+    fullName: "Ada Obi",
+    phone: `0803000${String(n).padStart(4, "0")}`,
+    ...changes,
+});
+
+export const lobby = (settings: object = {}) => play(load, { ...open, settings });
+
+export const after = (state: GameState, action: Action) => step(state, action, NOW).state;
+
+// Later tasks reach these phases by playing. Until then, set the phase directly.
+export const inPhase = (state: GameState, phase: SessionPhase) =>
+    ({ ...state, phase }) as GameState;
+
+export function people(state: GameState) {
+    if (state.phase === "idle" || state.phase === "loaded") throw new Error("No session");
+    return state.participants;
 }

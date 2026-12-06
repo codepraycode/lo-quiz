@@ -1,40 +1,16 @@
 import { describe, expect, test } from "bun:test";
 import { step } from "../step";
-import type { Action, GameState, SessionPhase } from "../types";
-import { expectRejected, load, NOW, open, play } from "./fixtures";
-
-type Register = Extract<Action, { type: "register" }>;
-
-// Made-up numbers: 08030000001, 08030000002, …
-const join = (n: number, changes: Partial<Register> = {}): Register => ({
-    type: "register",
-    participantId: `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`,
-    sessionToken: `token-${n}`,
-    fullName: "Ada Obi",
-    phone: `0803000${String(n).padStart(4, "0")}`,
-    ...changes,
-});
-
-const lobby = (settings: object = {}) => play(load, { ...open, settings });
-
-function people(state: GameState) {
-    if (state.phase === "idle" || state.phase === "loaded") throw new Error("No session");
-    return state.participants;
-}
-
-const after = (state: GameState, action: Action) => step(state, action, NOW).state;
-
-// Later tasks reach these phases by playing. Until then, set the phase directly.
-const inPhase = (state: GameState, phase: SessionPhase) => ({ ...state, phase }) as GameState;
+import type { SessionPhase } from "../types";
+import { after, expectRejected, inPhase, join, load, lobby, NOW, people, play } from "./fixtures";
 
 const underWay: SessionPhase[] = ["question_ready", "question_open", "question_closed", "paused"];
 
-/** The lobby with participant 1 removed (the host can do this from M1-07). */
-function withRemoved(): GameState {
-    const state = after(lobby(), join(1));
-    const removed = people(state).map((p) => ({ ...p, removed: true }));
-    return { ...state, participants: removed } as GameState;
-}
+/** The lobby with participant 1 removed by the host. */
+const withRemoved = () =>
+    after(after(lobby(), join(1)), {
+        type: "remove_participant",
+        participantId: join(1).participantId,
+    });
 
 describe("register", () => {
     test("adds a participant with a cleaned name and phone", () => {

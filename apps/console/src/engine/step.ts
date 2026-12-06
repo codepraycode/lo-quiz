@@ -1,5 +1,6 @@
 import { exercisePackageSchema, sessionSettingsSchema } from "@lo-quiz/shared";
 import { z } from "zod";
+import { changeGroup } from "./groups";
 import { register } from "./register";
 import { reject } from "./reject";
 import type { Action, GameState, Step } from "./types";
@@ -25,6 +26,10 @@ export function step(state: GameState, action: Action, _now: number): Step {
         }
         case "register":
             return register(state, action);
+        case "choose_group":
+        case "move_participant":
+        case "remove_participant":
+            return changeGroup(state, action);
         case "open_lobby": {
             if (state.phase !== "loaded") return reject(state, "wrong_state");
 

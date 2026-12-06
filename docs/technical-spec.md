@@ -75,6 +75,8 @@ Settings and group changes are accepted only in the lobby, while paused, or betw
 - `auto`: a new participant joins the group with the fewest members; ties go to the lowest group index.
 - `self_select`: after registering, the participant picks a group from the list.
 - The host can move or remove a participant only between questions.
+- A participant picks a group once; after that only the host moves them.
+- Between questions means in the lobby, while paused or after a question closes, not during the get-ready countdown. Picking a group follows the same rule, so someone who joins while a question is open waits.
 
 ### 2.5 Answering
 

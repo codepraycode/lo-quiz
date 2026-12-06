@@ -34,7 +34,7 @@ The skeleton is in place. Most of the product is still to be built, which means 
 | Area | Works today | Not built yet |
 |---|---|---|
 | Shared rules | Phone and name checks, scoring, rounding, ranking, question rules, session settings, group assignment, exercise package, protocol version, colours | Game and API message formats |
-| Console | Web server, `/health`, Socket.IO handshake, single-file executable, engine core (load an exercise, open the lobby, register and group participants, question cycle, answers) | Rest of the game engine, host PIN, SQLite storage, cloud bridge |
+| Console | Web server, `/health`, Socket.IO handshake, single-file executable, engine core (load an exercise, open the lobby, register and group participants, question cycle, answers, standings) | Rest of the game engine, host PIN, SQLite storage, cloud bridge |
 | Game screens | Three routes; player and TV connect to the console | All the real screens |
 | Cloud app | Home page | Admin sign-in and dashboard, `/join`, `/submit`, laptop API |
 | Database | All tables, access rules, sample data, access tests | |

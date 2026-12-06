@@ -40,10 +40,10 @@ Everything these need is finished.
 | 🟢 Starter | M5-01 | CSV writer: UTF-8 with BOM, phone numbers keep their + in Excel (§6.5) |
 | 🟢 Starter | M5-02 | Result summaries: positions, best students, class average (§2.7) |
 | 🟡 Intermediate | M4-04 | Laptop API schemas (§5) |
-| 🟡 Intermediate | M1-10 | Group scores and standings when a question closes (§2.6) |
 | 🟡 Intermediate | M1-12 | Pause, resume, skip and end (§3) |
 | 🟡 Intermediate | M1-15 | Change settings from the dashboard: `host:configure` (§2.3, §4.2) |
 | 🟡 Intermediate | M4-03 | Collect the device profile and machine fingerprint (§5.1) |
+| 🔴 Advanced | M1-11 | What each audience may see, with no early or individual leaks (§2.8) |
 | 🔴 Advanced | M3-01 | Admin sign-in and protected `/admin` pages (§6.2) |
 
 ## Milestones
@@ -87,7 +87,7 @@ The engine stays pure: `(state, action, now) → { state, events }`.
 | ✅ | M1-07 | Choose a group; host moves or removes a participant (§2.4) | 🟡 Intermediate | M1-06 | `apps/console/src/engine` |
 | ✅ | M1-08 | Question cycle: get ready, open, record who is eligible, close (§2.5, §3) | 🔴 Advanced | M1-06 | `apps/console/src/engine` |
 | ✅ | M1-09 | Answers: one each, 250 ms grace, error codes (§2.5, §4.2) | 🟡 Intermediate | M1-08 | `apps/console/src/engine` |
-| ⬜ | M1-10 | Group scores and standings when a question closes (§2.6) | 🟡 Intermediate | M1-09 | `apps/console/src/engine` |
+| ✅ | M1-10 | Group scores and standings when a question closes (§2.6) | 🟡 Intermediate | M1-09 | `apps/console/src/engine` |
 | ⬜ | M1-11 | What each audience may see, with no early or individual leaks (§2.8) | 🔴 Advanced | M1-10 | `apps/console/src/engine` |
 | ⬜ | M1-12 | Pause, resume, skip and end (§3) | 🟡 Intermediate | M1-08 | `apps/console/src/engine` |
 | ⬜ | M1-13 | Crash recovery by replaying saved actions (§3) | 🔴 Advanced | M1-09, M1-12 | `apps/console/src/engine` |

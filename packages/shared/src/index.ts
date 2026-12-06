@@ -1,4 +1,5 @@
 export * from "./exercise-package";
+export * from "./group-results";
 export * from "./groups";
 export * from "./name";
 export * from "./phone";

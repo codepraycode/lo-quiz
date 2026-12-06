@@ -17,6 +17,28 @@ const MARKS: Record<Mark, { look: string; badge?: string; says?: string }> = {
     dimmed: { look: "opacity-60" },
 };
 
+// tv: the open question. results: the same, smaller, so four long options fit beside the standings.
+const SIZES = {
+    phone: {
+        box: "min-h-16 gap-3 rounded-2xl px-4 py-3 text-lg",
+        shape: "text-2xl",
+        letter: "text-sm",
+        badge: "text-xl",
+    },
+    tv: {
+        box: "min-h-[9rem] gap-8 rounded-3xl px-8 text-[40px]",
+        shape: "text-6xl",
+        letter: "text-[32px]",
+        badge: "text-5xl",
+    },
+    results: {
+        box: "min-h-28 gap-6 rounded-3xl px-6 py-2 text-[32px]",
+        shape: "text-4xl",
+        letter: "text-[32px]",
+        badge: "text-5xl",
+    },
+} as const;
+
 type Props = {
     /** 0 to 3: gives the letter, shape and colour (spec §2.2). */
     index: number;
@@ -25,7 +47,7 @@ type Props = {
     /** Without this it is only a picture, as on the TV. */
     onSelect?: () => void;
     disabled?: boolean;
-    size?: "phone" | "tv";
+    size?: keyof typeof SIZES;
 };
 
 export function AnswerOption({ index, text, mark, onSelect, disabled, size = "phone" }: Props) {
@@ -33,30 +55,24 @@ export function AnswerOption({ index, text, mark, onSelect, disabled, size = "ph
     if (!option) return null;
 
     const marked = mark ? MARKS[mark] : undefined;
-    const tv = size === "tv";
+    const sizes = SIZES[size];
     const className = `flex w-full items-center text-left font-semibold text-night ${
         BACKGROUND[option.color]
-    } ${marked?.look ?? ""} ${
-        tv
-            ? "min-h-[9rem] gap-8 rounded-3xl px-8 text-[2.5rem]"
-            : "min-h-16 gap-3 rounded-2xl px-4 py-3 text-lg"
-    }`;
+    } ${marked?.look ?? ""} ${sizes.box}`;
 
     // Colour is never the only clue: every option has its letter and shape.
     const content = (
         <>
             <span className="flex shrink-0 flex-col items-center leading-none">
-                <span aria-hidden="true" className={tv ? "text-6xl" : "text-2xl"}>
+                <span aria-hidden="true" className={sizes.shape}>
                     {option.shape}
                 </span>
-                <span className={tv ? "text-3xl font-bold" : "text-sm font-bold"}>
-                    {option.label}
-                </span>
+                <span className={`font-bold ${sizes.letter}`}>{option.label}</span>
             </span>
             {/* Long words must wrap rather than push the page sideways. */}
             <span className="min-w-0 flex-1 break-words leading-snug">{text}</span>
             {marked?.badge && (
-                <span className={tv ? "text-5xl font-bold" : "text-xl font-bold"}>
+                <span className={`font-bold ${sizes.badge}`}>
                     <span aria-hidden="true">{marked.badge}</span>
                     <span className="sr-only">({marked.says})</span>
                 </span>

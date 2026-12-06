@@ -1,17 +1,35 @@
+import { tvStateSchema } from "@lo-quiz/shared";
 import { Stage } from "../components/Stage";
 import "../fonts";
 import { strings } from "../strings";
-import { useConnection } from "../useConnection";
+import { TvView } from "../tv/TvView";
+import { useChannel } from "../useChannel";
 import { useWakeLock } from "../useWakeLock";
-import { Screen } from "./Screen";
 
 export default function Tv() {
     useWakeLock();
-    const status = useConnection("/screen");
+    const { state, connected, refused, clockOffset } = useChannel("/screen", tvStateSchema);
+
+    const notice =
+        refused === "protocol_mismatch"
+            ? strings.outdated
+            : state === null
+              ? strings.connecting
+              : !connected
+                ? strings.reconnecting
+                : null;
 
     return (
         <Stage>
-            <Screen title={strings.tv} status={status} />
+            {state && <TvView state={state} clockOffset={clockOffset} />}
+            {notice && (
+                <p
+                    role="status"
+                    className="absolute inset-x-0 bottom-0 bg-night py-3 text-center text-[32px] text-gold"
+                >
+                    {notice}
+                </p>
+            )}
         </Stage>
     );
 }

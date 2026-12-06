@@ -1,10 +1,8 @@
 /** All player-facing text lives here, so it can be translated later. */
 export const strings = {
     player: "Join the quiz",
-    tv: "TV screen",
     host: "Game dashboard",
     connecting: "Connecting…",
-    connected: "Connected",
     reconnecting: "Reconnecting…",
     outdated: "Please reload this page",
     fullscreen: "Full screen",
@@ -34,6 +32,19 @@ export const strings = {
     place: (group: string, place: string) => `${group} is in ${place} place`,
     over: "Quiz over",
     thanks: "Thank you for playing.",
+
+    lesson: (n: number) => `Lesson ${n}`,
+    joinWifi: (name: string) => `Join the Wi-Fi: ${name}`,
+    sameWifi: "Join the same Wi-Fi as this laptop",
+    scanOrType: "Then scan the code, or type this address",
+    noAddress: "Connect the laptop to Wi-Fi so phones can join.",
+    joined: (n: number) => `${n} joined`,
+    answered: (n: number, of: number) => `${n} of ${of} answered`,
+    group: "Group",
+    thisQuestion: "Now",
+    total: "Total",
+    finalResults: "Final results",
+    tied: (n: number) => `${n} groups tied`,
 
     errors: {
         invalid_name: "Enter your name using letters (2 to 60 characters).",

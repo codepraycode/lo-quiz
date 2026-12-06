@@ -40,7 +40,8 @@ Everything these need is finished.
 | 🟡 Intermediate | M6-01 | Load test with 150 simulated phones (§8) |
 | 🟡 Intermediate | M4-03 | Collect the device profile and machine fingerprint (§5.1) |
 | 🟢 Starter | M6-02 | Check on older phones: Android 8 and iOS 15 |
-| 🟡 Intermediate | M2-11 | TV screens: lobby with QR code, question, statistics, standings, podium |
+| 🟢 Starter | M2-13 | Test the hall's Wi-Fi with as many phones as possible. Do it early: new hardware takes time |
+| 🟡 Intermediate | M2-14 | TV animations for the reveal (Motion) and optional sounds: countdown ticks, reveal chime (§2.3) |
 | 🔴 Advanced | M3-01 | Admin sign-in and protected `/admin` pages (§6.2) |
 
 ## Milestones
@@ -109,9 +110,10 @@ The exercise is loaded from a file here, in the same format the cloud will send 
 | ✅ | M2-08 | Save accepted actions in SQLite and recover after a restart (§7.2) | 🟡 Intermediate | M1-13, M2-06 | `apps/console` |
 | ✅ | M2-09 | Player screens: join, group, answer, result | 🟡 Intermediate | M2-01, M2-06 | `apps/play` |
 | ✅ | M2-10 | Phone reconnection and the "Reconnecting…" banner (§4.3) | 🟡 Intermediate | M2-09 | `apps/play` |
-| ⬜ | M2-11 | TV screens: lobby with QR code, question, statistics, standings, podium | 🟡 Intermediate | M2-02, M2-06 | `apps/play` |
+| ✅ | M2-11 | TV screens: lobby with QR code, question, statistics, standings, podium | 🟡 Intermediate | M2-02, M2-06 | `apps/play` |
 | ⬜ | M2-12 | Game dashboard: settings, participants and controls | 🟡 Intermediate | M1-15, M2-07 | `apps/play` |
 | ⬜ | M2-13 | Test the hall's Wi-Fi with as many phones as possible. Do it early: new hardware takes time | 🟢 Starter | M2-09, M2-11 | the hall |
+| ⬜ | M2-14 | TV animations for the reveal (Motion) and optional sounds: countdown ticks, reveal chime (§2.3) | 🟡 Intermediate | M2-11 | `apps/play` |
 
 ## M3 Prepare questions
 

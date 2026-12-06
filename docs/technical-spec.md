@@ -66,7 +66,7 @@ These are product decisions. Change them only with the project lead's agreement,
 
 - If 5 is outside the exercise's limits, the default group count is the nearest limit.
 - A group left unnamed keeps its default name. No two groups in a session may share a name, ignoring case and extra spaces.
-- The host PIN is kept apart from the other settings, so it is never stored or uploaded with them.
+- The host PIN is kept apart from the other settings. The engine never sees it: the console checks it, stores only a hash of it so it still works after a restart, and never uploads it.
 
 Settings and group changes are accepted only in the lobby, while paused, or between questions; never while a question is open.
 
@@ -123,7 +123,7 @@ The engine is a pure function: **(state, action, now) → (new state, events)**.
 | From | Action or trigger | To | Condition |
 | --- | --- | --- | --- |
 | `idle` | load exercise | `loaded` | package valid |
-| `loaded` | open lobby (settings, PIN) | `lobby` | settings valid |
+| `loaded` | open lobby (settings) | `lobby` | settings valid, host PIN set |
 | `lobby` | start | `question_ready` | ≥ 1 participant |
 | `question_ready` | get-ready timer ends | `question_open` | — |
 | `question_open` | timer ends, all eligible answered, or skip | `question_closed` | — |
@@ -341,7 +341,7 @@ Storage buckets (private, signed URLs): `branding`, `question-images`.
 
 | Table | Holds |
 | --- | --- |
-| `setting` | device id, credential, last status check, cloud URL |
+| `setting` | device id, credential, last status check, cloud URL, hash of the host PIN |
 | `package` | downloaded exercise packages and their image and logo files |
 | `event` | every accepted action of the current session, in order (for crash recovery) |
 | `submission` | the pending results record, attempts, last error |

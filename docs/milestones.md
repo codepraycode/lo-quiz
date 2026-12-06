@@ -7,7 +7,7 @@ the [technical specification](technical-spec.md).
 ## How to pick a task
 
 1. Choose your level and take a task from [Ready now](#ready-now). Lower numbers matter more:
-   **M1 comes before everything else**.
+   **M2 comes before everything else**.
 2. Open a GitHub issue titled with the ID, for example `M1-03: auto group assignment`, and say
    "I'll take this". One person, one task at a time.
 3. Build it with tests. One task, one pull request.
@@ -41,7 +41,6 @@ Everything these need is finished.
 | 🟢 Starter | M5-02 | Result summaries: positions, best students, class average (§2.7) |
 | 🟡 Intermediate | M4-04 | Laptop API schemas (§5) |
 | 🟡 Intermediate | M2-05 | Socket.IO message schemas (§4.2) |
-| 🟡 Intermediate | M1-14 | Simulated full game: late joiners and both reveal modes (§9) |
 | 🟡 Intermediate | M4-03 | Collect the device profile and machine fingerprint (§5.1) |
 | 🔴 Advanced | M3-01 | Admin sign-in and protected `/admin` pages (§6.2) |
 
@@ -50,8 +49,8 @@ Everything these need is finished.
 | # | Milestone | Status |
 | --- | --- | --- |
 | M0 | [Foundations](#m0-foundations) | ✅ done |
-| M1 | [Game engine](#m1-game-engine) | ⏭️ next |
-| M2 | [Play in a room](#m2-play-in-a-room) | ⬜ later |
+| M1 | [Game engine](#m1-game-engine) | ✅ done |
+| M2 | [Play in a room](#m2-play-in-a-room) | ⏭️ next |
 | M3 | [Prepare questions](#m3-prepare-questions) | ⬜ later |
 | M4 | [Laptop meets cloud](#m4-laptop-meets-cloud) | ⬜ later |
 | M5 | [Results](#m5-results) | ⬜ later |
@@ -71,7 +70,7 @@ workflow, git hooks, scripts and team documents.
 
 ## M1 Game engine
 
-**Done when:** a full game runs in tests, and every row of the state table (§3) is covered.
+**Done when:** a full game runs in tests, and every row of the state table (§3) is covered. ✅
 
 The engine stays pure: `(state, action, now) → { state, events }`.
 
@@ -90,8 +89,8 @@ The engine stays pure: `(state, action, now) → { state, events }`.
 | ✅ | M1-11 | What each audience may see, with no early or individual leaks (§2.8) | 🔴 Advanced | M1-10 | `apps/console/src/engine` |
 | ✅ | M1-12 | Pause, resume, skip and end (§3) | 🟡 Intermediate | M1-08 | `apps/console/src/engine` |
 | ✅ | M1-13 | Crash recovery by replaying saved actions (§3) | 🔴 Advanced | M1-09, M1-12 | `apps/console/src/engine` |
-| ⬜ | M1-14 | Simulated full game: late joiners and both reveal modes (§9) | 🟡 Intermediate | M1-07, M1-11, M1-13 | `apps/console/src/engine` |
-| ✅ | M1-15 | Change settings from the dashboard: `host:configure` (§2.3, §4.2). | 🟡 Intermediate | M1-07 | `apps/console/src/engine` |
+| ✅ | M1-14 | Simulated full game: late joiners and both reveal modes (§9) | 🟡 Intermediate | M1-07, M1-11, M1-13 | `apps/console/src/engine` |
+| ✅ | M1-15 | Change settings from the dashboard: `host:configure` (§2.3, §4.2) | 🟡 Intermediate | M1-07 | `apps/console/src/engine` |
 
 ## M2 Play in a room
 

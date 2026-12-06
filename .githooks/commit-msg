@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Rejects a commit whose message carries AI attribution.
+set -euo pipefail
+# shellcheck source=scripts/attribution.sh
+source "$(git rev-parse --show-toplevel)/scripts/attribution.sh"
+
+# Ignore what git drops from the message: comments, and the diff shown by `commit -v`.
+if found="$(sed '/^# -* >8 -*$/,$d; /^#/d' "$1" | find_attribution)"; then
+    printf 'Commit rejected: remove the AI attribution from the message:\n%s\n' "$found" >&2
+    exit 1
+fi

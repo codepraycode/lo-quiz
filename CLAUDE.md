@@ -39,7 +39,7 @@ supabase/        Migrations, seed, config
 bun run dev          # everything
 bun run check        # typecheck + lint + test. Run before saying you're done
 bun run test         # bun test
-bun run db:push      # apply migrations to the development Supabase project
+bun run db:push      # apply migrations to the Supabase project in .env.local (the maintainer's is live)
 bun run db:types     # regenerate DB types after a migration
 ```
 

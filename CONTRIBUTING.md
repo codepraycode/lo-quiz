@@ -24,7 +24,8 @@ Welcome. Nobody expects you to know everything. Get the project running with the
 ## AI assistants
 
 Welcome, and you are responsible for what you submit: read it, run it, be able to explain it.
-**No AI attribution anywhere** (commits, PRs, issues, comments, docs). CI checks for it.
+**No AI attribution anywhere** (commits, PRs, issues, comments, docs). Git hooks (turned on by
+`bun run setup`) check commit messages before they are pushed.
 
 ## Code style
 

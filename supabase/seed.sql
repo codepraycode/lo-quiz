@@ -1,4 +1,4 @@
--- Sample data for the DEVELOPMENT project only.
+-- Sample data for development. Only applied when you ask: `db:push --include-seed` or `db:reset`.
 -- No accounts here: this repository is public. Create your admin with `bun run admin:create`.
 
 insert into public.branding (church_name) values ('Sample Parish');

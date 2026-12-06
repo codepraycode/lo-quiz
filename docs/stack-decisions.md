@@ -121,7 +121,7 @@ Passed on: teacher accounts, phone-number lookup for editing, no editing, bot ch
 | Admin login | Email + password, invite-only (public sign-ups off) | Familiar; works anywhere |
 | Database code | SQL migrations with the Supabase CLI + generated TypeScript types + supabase-js | One source of truth; matches Supabase's docs for learners |
 | Laptop API | Next.js route handlers in the cloud app | Same codebase, deploy and shared rules |
-| Environments | Two projects on supabase.com: development and production | Volunteers can't break real data; free; no Docker needed on anyone's laptop |
+| Environments | One project on supabase.com for now, deployed from GitHub; contributors use their own free project. A separate development project may come later | Simplest to maintain; free; no Docker needed on anyone's laptop |
 | Backups | Not a priority. No scheduled backups; the admin dashboard offers a manual data export for admins who want one (low priority, later) | Each exercise stands alone and transcripts are downloadable |
 | Security model | Row-level security on every table; admins only; public pages and the laptop API go through the Next.js server with a server-only secret key; laptops use a revocable device credential stored as a hash | Phone numbers and results stay private |
 

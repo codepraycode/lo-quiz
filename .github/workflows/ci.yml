@@ -2,7 +2,6 @@ name: CI
 
 on:
     pull_request:
-        types: [opened, synchronize, reopened, edited]
     push:
         branches: [main]
 
@@ -18,8 +17,6 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v7
-              with:
-                  fetch-depth: 0
             - uses: oven-sh/setup-bun@v2
               with:
                   bun-version-file: package.json
@@ -27,7 +24,7 @@ jobs:
               with:
                   node-version: lts/*
             - run: bun install --frozen-lockfile
-            - run: shellcheck -x scripts/*.sh
+            - run: shellcheck -x scripts/*.sh .githooks/*
             - run: bun run typecheck
             - run: bun run lint
             - run: bun run test
@@ -45,22 +42,3 @@ jobs:
             # they reach a hosted project. No secrets needed.
             - run: bunx supabase db start
             - run: bunx supabase test db
-
-    attribution:
-        if: github.event_name == 'pull_request'
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v7
-              with:
-                  fetch-depth: 0
-                  ref: ${{ github.event.pull_request.head.sha }}
-            - uses: oven-sh/setup-bun@v2
-              with:
-                  bun-version-file: package.json
-            # Passed as environment variables, never pasted into a shell command.
-            - run: bun scripts/check-attribution.ts
-              env:
-                  BASE_SHA: ${{ github.event.pull_request.base.sha }}
-                  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-                  PR_TITLE: ${{ github.event.pull_request.title }}
-                  PR_BODY: ${{ github.event.pull_request.body }}

@@ -11,6 +11,9 @@ require node "Install the current LTS from https://nodejs.org"
 info "Installing dependencies"
 bun install
 
+# Git hooks that keep AI attribution out of commits.
+git config core.hooksPath .githooks
+
 if [[ ! -f apps/web/.env.local ]]; then
     (umask 077 && cp apps/web/.env.example apps/web/.env.local)
     info "Created apps/web/.env.local"
@@ -22,10 +25,10 @@ fi
 
 cat <<'NEXT'
 
-Next, using your DEVELOPMENT project on supabase.com:
-  1. Fill in apps/web/.env.local
-  2. bunx supabase login     (once per computer)
-  3. bun run db:push         create the tables and sample data
-  4. bun run admin:create    your sign-in for the dashboard
+Next (details in README.md, "Quick start"):
+  1. Fill in apps/web/.env.local with your Supabase project's keys
+  2. bunx supabase login               (once per computer)
+  3. bun run db:push --include-seed    (first time only)
+  4. bun run admin:create
   5. bun run dev
 NEXT

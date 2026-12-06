@@ -16,12 +16,12 @@ require() {
     command -v "$1" >/dev/null 2>&1 || die "$1 is not installed. $2"
 }
 
-# The development project ref, read from apps/web/.env.local (nothing else is read).
-dev_project_ref() {
+# The Supabase project ref, read from apps/web/.env.local (nothing else is read).
+project_ref() {
     local env_file="$ROOT/apps/web/.env.local" ref=""
     [[ -f $env_file ]] || die "apps/web/.env.local is missing. Run: bun run setup"
     ref="$(sed -n 's#^NEXT_PUBLIC_SUPABASE_URL=https://\([a-z0-9]*\)\.supabase\.co/*$#\1#p' "$env_file")"
     [[ -n $ref && $ref != yourprojectref ]] ||
-        die "Set NEXT_PUBLIC_SUPABASE_URL in apps/web/.env.local to your development project."
+        die "Set NEXT_PUBLIC_SUPABASE_URL in apps/web/.env.local to your project."
     printf '%s\n' "$ref"
 }

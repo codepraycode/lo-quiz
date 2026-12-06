@@ -5,18 +5,70 @@ students answer on their phones, and the TV shows the questions and group standi
 
 ## Quick start
 
-You need [Bun](https://bun.sh) 1.x, Node.js (LTS) and a Supabase project for development.
+About 15 minutes. No Docker needed.
+
+### Before you start
+
+- [Git](https://git-scm.com), [Bun](https://bun.sh) 1.x and [Node.js](https://nodejs.org) (current LTS).
+- **Windows:** run every command in **Git Bash**.
+- A free [supabase.com](https://supabase.com) account.
+
+### 1. Create your Supabase project
+
+Create a new project on supabase.com. Then switch **off**
+**Authentication → Sign In / Providers → Allow new users to sign up**.
+
+> Contributors: use your **own** free project. The team's project holds the real data, and its
+> secret key is not shared.
+
+### 2. Get the code
 
 ```bash
-bun run setup            # install, create env files
-# fill in apps/web/.env.local with your development project's keys
-bunx supabase login
-bun run db:push
-bun run admin:create
+git clone https://github.com/codepraycode/lo-quiz.git
+cd lo-quiz
+bun run setup
+```
+
+`setup` installs the dependencies and creates `apps/web/.env.local` and `apps/console/.env`.
+
+### 3. Add your keys
+
+Edit `apps/web/.env.local` with the values from your project (**Settings → API Keys**):
+
+| Variable | Value |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL, `https://<project-ref>.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key |
+| `SUPABASE_SECRET_KEY` | Secret key. Never commit it or paste it anywhere public |
+
+`apps/console/.env` works as it is.
+
+### 4. Create the database and your admin
+
+```bash
+bunx supabase login               # opens the browser, once per computer
+bun run db:push --include-seed    # tables plus sample data, first time only
+bun run admin:create              # asks for email, name and password
+```
+
+### 5. Run it
+
+```bash
 bun run dev
 ```
 
-Full instructions and troubleshooting: [Project setup](docs/project-setup.md).
+| Open | You should see |
+| --- | --- |
+| <http://localhost:3000> | The Lo! Quiz home page |
+| <http://localhost:5173> | Player screen, saying **Connected** |
+| <http://localhost:5173/tv> | TV screen, saying **Connected** |
+| <http://localhost:5173/host> | Game dashboard placeholder |
+| <http://localhost:4747/health> | `{"ok":true,"app":"lo-quiz"}` |
+
+Stop with `Ctrl+C`. The screens are placeholders for now: the game is still being built.
+
+Before opening a pull request, run `bun run check`. Stuck? See
+[Troubleshooting](docs/project-setup.md#9-troubleshooting).
 
 ## Docs
 

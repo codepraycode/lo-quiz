@@ -4,7 +4,7 @@
 
 > **What this is:** how the code is laid out, how to get it running on your machine, and how we work together.
 > **Read first:** the Project Brief (what and why), then System Architecture (how the parts fit). The Technical Specification is the reference you look things up in.
-> **Status:** v1.1 · 6 Dec 2026
+> **Status:** v1.2 · 6 Dec 2026
 
 ---
 
@@ -23,13 +23,14 @@ lo-quiz/
 │                     Zod schemas, message formats, design tokens
 ├── supabase/
 │   ├── migrations/   SQL migrations (the only way the database changes)
-│   ├── seed.sql      Sample data for the development project
+│   ├── seed.sql      Sample data for development
 │   ├── tests/        Access (row level security) tests, run by CI
 │   └── config.toml
 ├── docs/             Copies of the team docs (spec, architecture, domain model,
 │                     ERD, stack decisions, this setup) so code and AI tools
 │                     can read them. HackMD stays the place to read and discuss.
 ├── scripts/          Bash and TypeScript chores, run through `bun run`
+├── .githooks/        commit-msg and pre-push checks (turned on by `bun run setup`)
 ├── release/          "How to start" guide shipped with the console
 ├── .claude/
 │   └── settings.json Team Claude Code settings (turns off AI attribution)
@@ -45,10 +46,10 @@ lo-quiz/
 
 | Part | Runs at | Talks to |
 |---|---|---|
-| `apps/web` | `http://localhost:3000` | The development Supabase project |
+| `apps/web` | `http://localhost:3000` | Your Supabase project |
 | `apps/console` | `http://localhost:4747` | `apps/web` (laptop API), serves `apps/play` |
 | `apps/play` (dev) | `http://localhost:5173` | Proxies Socket.IO to the console on 4747 |
-| Supabase (development) | `https://<project-ref>.supabase.co` | — |
+| Supabase | `https://<project-ref>.supabase.co` | — |
 
 In a real release, `apps/play` is built and **bundled inside the console executable**. The Vite dev server is only there to give fast reloads while you work.
 
@@ -61,7 +62,7 @@ In a real release, `apps/play` is built and **bundled inside the console executa
 | Git | any recent | Source control |
 | Bun | latest 1.x | Package manager, test runner, runs the console |
 | Node.js | current LTS | Next.js runs on Node (Vercel does too) |
-| A supabase.com account | free plan | Hosts the development and production databases |
+| A supabase.com account | free plan | Hosts the database |
 | A code editor | VS Code recommended | Install the Tailwind CSS and Biome extensions |
 
 The Supabase CLI does not need a separate install. It runs through `bunx supabase`. Docker is **not** needed.
@@ -76,62 +77,32 @@ On Windows, install Git for Windows and run the commands in **Git Bash**.
 
 ## 3. First-time setup
 
-### The two Supabase projects (maintainer, once)
+Follow the **Quick start** in the [README](../README.md#quick-start). It is the one place the steps are written, so they can't drift apart.
 
-| Project | Used by | Keys live in |
+`apps/console/.env` works as shipped:
+
+| Variable | Default | Meaning |
 |---|---|---|
-| Development | Your machine and Vercel previews | `apps/web/.env.local`, Vercel "Preview" |
-| Production | The real quiz | Vercel "Production" only |
+| `LOQUIZ_CLOUD_URL` | `http://localhost:3000` | Where the console finds the laptop API |
+| `LOQUIZ_PORT` | `4747` | Port the console listens on |
+| `LOQUIZ_DATA_DIR` | `./.data` | Keeps dev data in the repo folder (ignored by Git), not in your real app-data folder |
 
-In **both** projects, switch off **Authentication → Sign In / Providers → Allow new users to sign up**.
+The seed adds a branding row and one sample exercise. It creates **no account**: the repository is public, so a shared password would be public too.
 
-### Your machine
+### The team's Supabase project (maintainer)
 
-1. **Clone and set up**
+For now there is **one** project, connected to this GitHub repository. Treat it as production.
 
-   ```bash
-   git clone https://github.com/codepraycode/lo-quiz.git
-   cd lo-quiz
-   bun run setup
-   ```
+| Setting | Where | Value |
+|---|---|---|
+| Working directory | Supabase → Project Settings → Integrations → GitHub | `.` |
+| Deploy to production | Same page | On, production branch `main` |
+| Allow new users to sign up | Authentication → Sign In / Providers | **Off** |
+| Required status checks | GitHub → Settings → Branches → `main` | `check`, `database` |
 
-   This installs dependencies and creates your env files.
-
-2. **Fill in `apps/web/.env.local`** from the development project (Settings → API Keys)
-
-   | Variable | Where it comes from |
-   |---|---|
-   | `NEXT_PUBLIC_SUPABASE_URL` | "Project URL" |
-   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | "Publishable key" |
-   | `SUPABASE_SECRET_KEY` | "Secret key". **Server only. Never in client code, never committed.** |
-
-   `apps/console/.env` works as shipped:
-
-   | Variable | Default | Meaning |
-   |---|---|---|
-   | `LOQUIZ_CLOUD_URL` | `http://localhost:3000` | Where the console finds the laptop API |
-   | `LOQUIZ_PORT` | `4747` | Port the console listens on |
-   | `LOQUIZ_DATA_DIR` | `./.data` | Keeps dev data in the repo folder (ignored by Git), not in your real app-data folder |
-
-3. **Create the tables and your admin account**
-
-   ```bash
-   bunx supabase login      # once per computer
-   bun run db:push
-   bun run admin:create
-   ```
-
-   The seed adds a branding row and one sample exercise. It creates **no account**: the repository is public, so a shared password would be public too.
-
-4. **Run everything**
-
-   ```bash
-   bun run dev
-   ```
-
-   Open <http://localhost:3000>, <http://localhost:5173> (player), <http://localhost:5173/tv> and <http://localhost:5173/host>.
-
-If any step fails, check **Troubleshooting** at the end before asking.
+- Merging to `main` applies new migrations to the project. The seed and Auth settings are **not** applied by GitHub.
+- Only the maintainer holds this project's secret key. Contributors use their own free project.
+- Before real student data goes in, think about adding a second project for development.
 
 ---
 
@@ -150,11 +121,11 @@ All run from the repository root.
 | `bun run lint` | Biome lint and format check |
 | `bun run format` | Biome formats your files |
 | `bun run check` | typecheck + lint + test, the same as CI. **Run before opening a PR.** |
-| `bun run db:push` | Apply new migrations to the development project |
-| `bun run db:reset` | Wipe and rebuild the development database (asks you to confirm) |
+| `bun run db:push` | Apply new migrations to your project (`--dry-run` to preview) |
+| `bun run db:reset` | **Deletes all data** and rebuilds your project (asks you to confirm) |
 | `bun run db:new <name>` | Create a new empty migration file |
 | `bun run db:types` | Regenerate database types after a migration |
-| `bun run admin:create` | Create a dashboard admin in the development project |
+| `bun run admin:create` | Create a dashboard admin in your project |
 | `bun run build:console` | Build the console executable for your own OS into `dist/` |
 | `bun run clean` | Remove build output |
 
@@ -186,9 +157,11 @@ Any rule that more than one app needs lives here and nowhere else: scoring, roun
 ### Database (`supabase/`)
 - The database changes **only** through migration files. Never edit tables in Studio and leave it there.
 - Flow: `bun run db:new add_x` → write SQL → `bun run db:push` → `bun run db:types` → commit the migration and the regenerated types together.
-- The development database is shared. Tell others before `bun run db:reset`.
+- Never edit a migration that has been applied anywhere. Add a new one.
+- Maintainer: `db:push` changes the live database before review. Use `--dry-run` first, or let the merge apply it.
+- Maintainer: don't run `db:reset` once real results exist. There are no backups.
 - CI builds a throwaway database from the migrations and runs `supabase/tests`.
-- Production migrations are applied by the maintainer only (`bunx supabase db push --remote=<production-ref>`, without the seed), after the PR is merged.
+- Migrations reach the team's project when the PR is merged to `main` (Supabase's GitHub integration).
 
 ---
 
@@ -241,6 +214,13 @@ The repository turns Claude Code's attribution off for everyone in `.claude/sett
 
 This object form works across Claude Code versions. Newer versions also accept `"attribution": false`. If you use another AI tool, switch off its attribution or co-author option in that tool's settings.
 
+**This is checked on your computer, before anything is pushed.** `bun run setup` turns on two git hooks:
+
+- `commit-msg` rejects a commit message with AI attribution.
+- `pre-push` checks every commit being pushed and stops the push if one slips through.
+
+They don't see PR titles or descriptions, so read yours before you submit it.
+
 ---
 
 ## 7. Checks and releases
@@ -249,7 +229,6 @@ This object form works across Claude Code versions. Newer versions also accept `
 1. `bun install`
 2. typecheck, lint, test
 3. Build `apps/web` and `apps/play`
-4. **Attribution check:** fails if any commit message or the PR description contains AI attribution (`Co-Authored-By:` naming Claude or an AI tool, `noreply@anthropic.com`, `Generated with Claude`, `Claude-Session:`). Fix it by rewording the commit (`git commit --amend` or an interactive rebase) or editing the PR description.
 
 A red check blocks merging. Click into the failed step to see why. It is usually a type error or formatting (`bun run format` fixes the latter).
 
@@ -292,13 +271,13 @@ New here? Welcome. Nobody expects you to know everything.
 
 | Problem | Try this |
 |---|---|
-| A `db:` command is refused | Run `bunx supabase login`, and check the URL in `apps/web/.env.local` is your development project. |
+| A `db:` command is refused | Run `bunx supabase login`, and check `NEXT_PUBLIC_SUPABASE_URL` in `apps/web/.env.local` is your project. |
 | Port 4747, 3000 or 5173 already in use | Stop the other program, or change the port in that app's env file. |
 | Phone can't open the player page | Same Wi-Fi as the laptop? Firewall allowing Private networks? Using the laptop's IP, not `localhost`? Some routers block devices from seeing each other ("client isolation"). |
 | Type errors about database tables after pulling | Someone added a migration. Run `bun run db:push` then `bun run db:types`. |
 | Console says "device not activated" | `.data` was cleared or you switched databases. Create a new activation code and activate again. |
 | CI fails on formatting | Run `bun run format` and commit. |
-| CI fails the attribution check | A commit or the PR description has an AI attribution line. Remove it, then force-push your branch (never `main`). |
+| A commit or push is rejected for AI attribution | Remove the line from the message: `git commit --amend`, or `git rebase -i` for older commits. |
 
 ---
 

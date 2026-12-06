@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Last check before commits leave this computer. Catches anything committed with
+# --no-verify, on another machine or before the hooks were installed.
+set -euo pipefail
+# shellcheck source=scripts/attribution.sh
+source "$(git rev-parse --show-toplevel)/scripts/attribution.sh"
+
+remote="$1"
+failed=0
+# git sends one line per ref being pushed.
+while read -r _ local_sha _ _; do
+    # All zeros means the branch is being deleted.
+    [[ $local_sha =~ ^0+$ ]] && continue
+    commits="$(git rev-list "$local_sha" --not --remotes="$remote")"
+    for commit in $commits; do
+        if found="$(git log -1 --format=%B "$commit" | find_attribution)"; then
+            printf 'AI attribution in commit %s:\n%s\n' "$(git log -1 --format='%h %s' "$commit")" "$found" >&2
+            failed=1
+        fi
+    done
+done
+
+if ((failed)); then
+    echo "Push stopped. Reword those commits (git commit --amend, or git rebase -i)." >&2
+    exit 1
+fi

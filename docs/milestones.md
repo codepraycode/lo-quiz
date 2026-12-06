@@ -29,7 +29,6 @@ Everything these need is finished.
 
 | Level | ID | Task |
 | --- | --- | --- |
-| 🟢 Starter | M1-03 | Auto group assignment: smallest group, lowest index on ties (§2.4) |
 | 🟢 Starter | M2-01 | Answer option button: letter, shape and colour, readable at 360 px (§2.2, §8) |
 | 🟢 Starter | M2-02 | TV stage: fixed 1920×1080 scaled to fit, fullscreen button, screen kept awake (§4.4) |
 | 🟢 Starter | M2-03 | Bundle the two fonts for the TV; the player page stays under 150 KB |
@@ -78,7 +77,7 @@ The engine stays pure: `(state, action, now) → { state, events }`.
 | --- | --- | --- | --- | --- | --- |
 | ✅ | M1-01 | Question rules schema: types, option counts, text limits, default times (§2.2) | 🟢 Starter | — | `packages/shared` |
 | ✅ | M1-02 | Session settings schema with its defaults (§2.3) | 🟢 Starter | — | `packages/shared` |
-| ⬜ | M1-03 | Auto group assignment: smallest group, lowest index on ties (§2.4) | 🟢 Starter | — | `packages/shared` |
+| ✅ | M1-03 | Auto group assignment: smallest group, lowest index on ties (§2.4) | 🟢 Starter | — | `packages/shared` |
 | ⬜ | M1-04 | Exercise package schema (§5) | 🟡 Intermediate | M1-01 | `packages/shared` |
 | ⬜ | M1-05 | Engine core: state, actions and events; load an exercise and open the lobby (§3) | 🔴 Advanced | M1-02, M1-04 | `apps/console/src/engine` |
 | ⬜ | M1-06 | Registration, resume by phone number, late joining (§2.1) | 🟡 Intermediate | M1-03, M1-05 | `apps/console/src/engine` |

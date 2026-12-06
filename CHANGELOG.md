@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to Lo! Quiz are recorded here.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org). Plans live in [Milestones](docs/milestones.md); this
+file records only what has changed.
+
+<!--
+How to keep this file:
+- Add your line under "Unreleased" in the same pull request as the change.
+- Headings, in this order: Added, Changed, Deprecated, Removed, Fixed, Security.
+- Write for someone using or running Lo! Quiz, not a copy of the commit message.
+- No entry needed for tests, refactors or chores nobody would notice.
+- Releasing: rename "Unreleased" to "[x.y.z] - YYYY-MM-DD", add a new empty "Unreleased",
+  then tag vx.y.z. The release notes are taken from that section.
+-->
+
+## [Unreleased]
+
+### Added
+
+- Project foundations: console, game screens, cloud app and shared rules in one repository.
+- Shared rules for Nigerian phone numbers, full names, group scoring, rounding and dense ranking.
+- Console program that serves the game screens, answers `/health` and checks the protocol version.
+- Placeholder player, TV and host screens, and a cloud home page.
+- Database schema with row level security, private storage buckets and sample data.
+- `bun run admin:create` to make a dashboard admin.
+- Single-file console builds for Windows, macOS and Linux, with a "How to start" guide.
+- Setup, development and database scripts; CI and release workflows.
+- Git hooks that keep AI attribution out of commit messages.
+- Team documents, a repository guide, milestones and this changelog.
+- MIT licence, with third-party notices in release downloads.

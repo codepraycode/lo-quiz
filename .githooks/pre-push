@@ -7,12 +7,16 @@ source "$(git rev-parse --show-toplevel)/scripts/attribution.sh"
 
 remote="$1"
 failed=0
+user_facing=0
+changelog=0
 # git sends one line per ref being pushed.
 while read -r _ local_sha _ _; do
     # All zeros means the branch is being deleted.
     [[ $local_sha =~ ^0+$ ]] && continue
     commits="$(git rev-list "$local_sha" --not --remotes="$remote")"
     for commit in $commits; do
+        [[ $(git log -1 --format=%s "$commit") =~ ^(feat|fix)(\(.*\))?!?: ]] && user_facing=1
+        [[ -n $(git show --format= --name-only "$commit" -- CHANGELOG.md) ]] && changelog=1
         if found="$(git log -1 --format=%B "$commit" | find_attribution)"; then
             printf 'AI attribution in commit %s:\n%s\n' "$(git log -1 --format='%h %s' "$commit")" "$found" >&2
             failed=1
@@ -23,4 +27,9 @@ done
 if ((failed)); then
     echo "Push stopped. Reword those commits (git commit --amend, or git rebase -i)." >&2
     exit 1
+fi
+
+# A reminder only: not every change deserves an entry.
+if ((user_facing && !changelog)); then
+    echo "Reminder: this push has a feat or fix but CHANGELOG.md did not change." >&2
 fi

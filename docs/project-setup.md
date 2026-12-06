@@ -190,6 +190,7 @@ Types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`.
 ### Pull requests
 - Keep PRs small: one issue, one PR. Link it with "Closes #12".
 - Run `bun run check` before opening.
+- Add a changelog line under "Unreleased" for anything users or hosts would notice, and mark the task done in `docs/milestones.md`.
 - For anything visual, add a screenshot (phone width for the player screen).
 - The maintainer reviews every PR. Questions in review are normal, not criticism.
 - Merged with **squash**, so the PR title becomes the commit on `main`. Write it like a commit message.
@@ -236,6 +237,8 @@ A red check blocks merging. Click into the failed step to see why. It is usually
 Vercel deploys `apps/web` automatically: previews for PRs, production when `main` changes. No manual step.
 
 ### Console releases (`release.yml`)
+Before tagging, the maintainer renames "Unreleased" in `CHANGELOG.md` to the version and date. The release notes come from that section, and the workflow fails without it.
+
 Releases happen when the maintainer pushes a version tag:
 
 ```bash

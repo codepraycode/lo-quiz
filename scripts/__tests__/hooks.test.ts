@@ -59,6 +59,20 @@ describe("git hooks", () => {
         expect(result.output).toContain("Commit rejected");
     });
 
+    test("pre-push reminds about the changelog without blocking", async () => {
+        commit("feat: no changelog entry");
+        const reminded = git("push", "origin", "main");
+        expect(reminded.ok).toBe(true);
+        expect(reminded.output).toContain("CHANGELOG.md did not change");
+
+        await Bun.write(join(repo, "CHANGELOG.md"), "- a fix\n");
+        git("add", "CHANGELOG.md");
+        commit("fix: with a changelog entry");
+        const quiet = git("push", "origin", "main");
+        expect(quiet.ok).toBe(true);
+        expect(quiet.output).not.toContain("Reminder");
+    });
+
     test("pre-push stops a commit that skipped commit-msg", () => {
         expect(commit(`feat: sneaky\n\n${trailer}`, "--no-verify").ok).toBe(true);
         expect(commit("feat: clean commit on top").ok).toBe(true);

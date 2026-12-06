@@ -17,7 +17,9 @@ jobs:
                   bun-version-file: package.json
             - run: bun install --frozen-lockfile
             - run: bun run check
+            # Fails early if the changelog has no section for this version.
+            - run: bash scripts/release-notes.sh "${GITHUB_REF_NAME#v}" > "$RUNNER_TEMP/notes.md"
             - run: LOQUIZ_VERSION="${GITHUB_REF_NAME#v}" bun run build:console --all
-            - run: gh release create "$GITHUB_REF_NAME" dist/*.zip --verify-tag --generate-notes
+            - run: gh release create "$GITHUB_REF_NAME" dist/*.zip --verify-tag --notes-file "$RUNNER_TEMP/notes.md"
               env:
                   GH_TOKEN: ${{ github.token }}

@@ -27,6 +27,8 @@ The one idea to hold on to: **the game runs on the laptop.** The internet is use
 
 ## 2. Where things stand
 
+The plan is in [Milestones](https://github.com/codepraycode/lo-quiz/blob/main/docs/milestones.md); what has changed is in the [Changelog](https://github.com/codepraycode/lo-quiz/blob/main/CHANGELOG.md).
+
 The skeleton is in place. Most of the product is still to be built, which means there is plenty to pick up.
 
 | Area | Works today | Not built yet |
@@ -155,10 +157,10 @@ Breaking one of these is a bug, even if every test passes.
 
 ## 7. How we work
 
-1. Pick or open a GitHub issue and say "I'll take this".
+1. Take a task from [Ready now](https://github.com/codepraycode/lo-quiz/blob/main/docs/milestones.md#ready-now), open a GitHub issue with its ID and say "I'll take this".
 2. Branch from `main`: `feat/lobby-counts`, `fix/phone-format`.
 3. Make one small change, with tests.
-4. `bun run check` (types, lint, tests).
+4. `bun run check` (types, lint, tests). Add a changelog line if users or hosts would notice.
 5. Commit like this: `fix(shared): keep leading zero in phone numbers`
 6. Open a pull request with "Closes #12". Add a screenshot for anything visual.
 

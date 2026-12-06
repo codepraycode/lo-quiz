@@ -91,5 +91,6 @@ Use the rule helpers in `packages/shared` for all of this. Never re-implement sc
 - Make small changes that do one thing. If a task turns out bigger than it looked, stop and say so.
 - If the docs don't answer a product question, **ask**. Don't guess a rule.
 - Run `bun run check` before you say you're done, and say what you ran.
+- In the same change, add a `CHANGELOG.md` line under "Unreleased" for anything a user or host would notice, and mark the finished task ✅ in `docs/milestones.md`, updating its "Ready now" list. How to write entries is at the top of the changelog.
 - Commit messages follow Conventional Commits: `feat(console): …`, `fix(shared): …`. Nothing after the message body: no trailers, no attribution.
 - When you finish, explain briefly what changed and why, in plain words a learner can follow.

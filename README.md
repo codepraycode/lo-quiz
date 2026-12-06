@@ -72,6 +72,8 @@ Before opening a pull request, run `bun run check`. Stuck? See
 
 ## Docs
 
+- [Repository guide](docs/repository-guide.md): start here if you are new
+- [Milestones](docs/milestones.md) and [Changelog](CHANGELOG.md)
 - [System architecture](docs/system-architecture.md)
 - [Technical specification](docs/technical-spec.md)
 - [Domain model](docs/domain-model.md)

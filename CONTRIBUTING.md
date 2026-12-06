@@ -1,7 +1,7 @@
 # Contributing
 
 Welcome. Nobody expects you to know everything. Get the project running with the
-[README](README.md), then pick a `good first issue`.
+[README](README.md), then take a task from [Ready now](docs/milestones.md#ready-now).
 
 ## Issues
 
@@ -18,6 +18,8 @@ Welcome. Nobody expects you to know everything. Get the project running with the
 
 - One issue, one PR. Link it with "Closes #12".
 - Run `bun run check` before opening.
+- Add a line to [CHANGELOG.md](CHANGELOG.md) under "Unreleased" if someone using or running
+  Lo! Quiz would notice the change, and mark the task done in [Milestones](docs/milestones.md).
 - Add a screenshot for anything visual (phone width for the player screen).
 - PRs are squash-merged, so write the title like a commit message.
 

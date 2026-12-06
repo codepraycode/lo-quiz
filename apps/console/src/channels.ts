@@ -21,7 +21,7 @@ export type Context = {
     join: () => { url: string | null; wifiName: string };
 };
 
-type ReplyBody = { ok: true; [key: string]: unknown } | { ok: false; code: ErrorCode };
+export type ReplyBody = { ok: true; [key: string]: unknown } | { ok: false; code: ErrorCode };
 
 export const fail = (code: ErrorCode) => ({ ok: false as const, code });
 

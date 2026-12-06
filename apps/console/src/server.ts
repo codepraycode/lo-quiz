@@ -2,9 +2,13 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { extname } from "node:path";
 import { HEALTH_RESPONSE } from "@lo-quiz/shared";
 import { Server } from "socket.io";
-import { addChannels, type Context } from "./channels";
+import { addChannels } from "./channels";
 import { createGame, type Game } from "./game";
+import { hostChannel } from "./host-channel";
+import { createHostPin } from "./host-pin";
 import { createImageLinks, type ImageLinks } from "./image-links";
+import { createPinLockout } from "./pin-lockout";
+import { memorySettings, type Settings } from "./store";
 
 /** URL path → file on disk (inside the executable in a release). */
 export type Assets = ReadonlyMap<string, string>;
@@ -52,13 +56,18 @@ async function handleRequest(
 type Options = {
     assets?: Assets;
     game?: Game;
-    join?: Context["join"];
+    /** Where phones should go, or null if the laptop is on no network. */
+    joinUrl?: () => string | null;
+    settings?: Settings;
+    exercisesDir?: string;
 };
 
 export function createConsoleServer({
     assets = new Map(),
     game = createGame(),
-    join = () => ({ url: null, wifiName: "" }),
+    joinUrl = () => null,
+    settings = memorySettings(),
+    exercisesDir = "",
 }: Options = {}) {
     const images = createImageLinks();
     const http = createServer((req, res) => {
@@ -69,8 +78,11 @@ export function createConsoleServer({
     });
     const io = new Server(http, { serveClient: false });
 
-    // `/host` is added together with the host PIN (spec §4.1), never without it.
-    addChannels(io, { game, images, join });
+    const join = () => ({ url: joinUrl(), wifiName: settings.get("wifiName") ?? "" });
+    const context = { game, images, join };
+    addChannels(io, context);
+    const pin = createHostPin(settings, createPinLockout(), () => game.now());
+    hostChannel(io.of("/host"), { ...context, pin, settings, exercisesDir });
 
     return { http, io, game };
 }

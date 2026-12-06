@@ -85,7 +85,10 @@ export type Action =
     // Sent when the time given by `nextTickAt` arrives.
     | { type: "tick" };
 
-export type RejectionCode = Exclude<ErrorCode, "protocol_mismatch" | "bad_pin" | "locked_out">;
+export type RejectionCode = Exclude<
+    ErrorCode,
+    "protocol_mismatch" | "bad_pin" | "locked_out" | "pin_not_set" | "laptop_only"
+>;
 
 /** Something that happened. What each screen may see of it is decided elsewhere. */
 export type GameEvent =

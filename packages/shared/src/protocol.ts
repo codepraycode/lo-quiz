@@ -7,6 +7,8 @@ export const handshakeSchema = z.object({
     v: z.literal(PROTOCOL_VERSION),
     /** A phone that has joined before. */
     sessionToken: z.string().max(200).optional(),
+    /** The host dashboard's PIN. */
+    pin: z.string().max(20).optional(),
 });
 
 export const syncClockSchema = z.object({ serverNow: z.number() });

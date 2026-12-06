@@ -1,5 +1,6 @@
 // Messages from the screens to the console, and the replies (spec §4.2).
 import { z } from "zod";
+import { hostPinSchema } from "./settings";
 
 export const ERROR_CODES = [
     "protocol_mismatch",
@@ -13,6 +14,8 @@ export const ERROR_CODES = [
     "not_eligible",
     "bad_pin",
     "locked_out",
+    "pin_not_set",
+    "laptop_only",
     "wrong_state",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
@@ -31,6 +34,8 @@ export const playerMessages = {
 } as const;
 
 export const hostMessages = {
+    /** Accepted only from a browser on the laptop. */
+    "host:setPin": z.object({ pin: hostPinSchema }),
     /** Lists the exercise files and the remembered Wi-Fi name. */
     "host:exercises": nothing,
     /** `settings` is checked by the engine against the exercise. */

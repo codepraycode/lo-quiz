@@ -16,7 +16,8 @@ export default defineConfig({
         port: 5173,
         strictPort: true,
         proxy: {
-            "/socket.io": { target: consoleUrl, ws: true },
+            // `xfwd` tells the console who is really connecting: only the laptop may set the PIN.
+            "/socket.io": { target: consoleUrl, ws: true, xfwd: true },
             "/health": consoleUrl,
             "/files": consoleUrl,
         },

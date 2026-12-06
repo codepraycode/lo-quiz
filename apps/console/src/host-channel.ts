@@ -1,0 +1,134 @@
+// The `/host` channel: the game dashboard, behind the host PIN (spec §4.1).
+
+import { randomUUID } from "node:crypto";
+import { type HostEvent, type HostState, hostMessages } from "@lo-quiz/shared";
+import type { Namespace, Socket } from "socket.io";
+import type { z } from "zod";
+import {
+    type Context,
+    fail,
+    handle,
+    onProtocol,
+    type ReplyBody,
+    sendState,
+    withImageUrls,
+} from "./channels";
+import { clientOf } from "./client-address";
+import type { Action } from "./engine/types";
+import { hostView } from "./engine/views";
+import { listExercises, loadExercise } from "./exercises";
+import type { HostPin } from "./host-pin";
+import type { Settings } from "./store";
+
+export type HostContext = Context & {
+    pin: HostPin;
+    settings: Settings;
+    exercisesDir: string;
+};
+
+export function hostState({ game, images, join }: Context): HostState {
+    const view = withImageUrls(hostView(game.state()), images);
+    return view.screen === "lobby" ? { ...view, join: join() } : view;
+}
+
+export function hostChannel(namespace: Namespace, context: HostContext) {
+    const { game, pin, settings, exercisesDir } = context;
+    const signedIn = () => [...namespace.sockets.values()].filter((s) => s.data.signedIn);
+
+    onProtocol(namespace);
+    namespace.use(async (socket, next) => {
+        const client = clientOf(socket.handshake);
+        socket.data.onLaptop = client.onLaptop;
+
+        const given = socket.handshake.auth.pin;
+        if (typeof given !== "string") {
+            // The laptop may connect without a PIN, but only to set one.
+            if (client.onLaptop) return next();
+            return next(new Error(pin.isSet() ? "bad_pin" : "pin_not_set"));
+        }
+        const checked = await pin.check(given, client.address);
+        if (checked !== "ok") return next(new Error(checked));
+        socket.data.signedIn = true;
+        next();
+    });
+
+    const update = (socket: Socket) => sendState(socket, hostState(context));
+
+    namespace.on("connection", (socket) => {
+        socket.emit("sync:clock", { serverNow: game.now() });
+        if (socket.data.signedIn) update(socket);
+
+        /** Every message but setting the PIN needs a signed-in dashboard. */
+        const on = <E extends Exclude<HostEvent, "host:setPin">>(
+            event: E,
+            run: (payload: z.output<(typeof hostMessages)[E]>) => ReplyBody | Promise<ReplyBody>,
+        ) => {
+            const schema: z.ZodType<z.output<(typeof hostMessages)[E]>> = hostMessages[
+                event
+            ] as never; // TypeScript can't follow a schema picked by a generic key.
+            handle(socket, event, schema, (payload) =>
+                socket.data.signedIn ? run(payload) : fail("bad_pin"),
+            );
+        };
+
+        const apply = (action: Action): ReplyBody => {
+            const applied = game.apply(action);
+            return applied.ok ? { ok: true } : applied;
+        };
+
+        handle(socket, "host:setPin", hostMessages["host:setPin"], async (payload) => {
+            if (!socket.data.onLaptop) return fail("laptop_only");
+            await pin.set(payload.pin);
+            // A new PIN signs every other dashboard out.
+            for (const other of signedIn()) if (other !== socket) other.disconnect(true);
+            socket.data.signedIn = true;
+            update(socket);
+            return { ok: true };
+        });
+
+        on("host:exercises", async () => ({
+            ok: true,
+            exercises: await listExercises(exercisesDir),
+            wifiName: settings.get("wifiName") ?? "",
+        }));
+
+        on("host:openLobby", async ({ file, settings: chosen }) => {
+            const loaded = await loadExercise(exercisesDir, file);
+            if (!loaded.ok) return fail("invalid_payload");
+            const applied = game.apply(
+                { type: "load_exercise", package: loaded.exercise },
+                { type: "open_lobby", sessionId: randomUUID(), settings: chosen },
+            );
+            return applied.ok ? { ok: true } : applied;
+        });
+
+        on("host:setWifiName", ({ wifiName }) => {
+            settings.set("wifiName", wifiName);
+            game.refresh();
+            return { ok: true };
+        });
+
+        on("host:newGame", () => {
+            const { phase } = game.state();
+            if (phase !== "ended" && phase !== "submitted") return fail("wrong_state");
+            game.reset();
+            return { ok: true };
+        });
+
+        on("host:configure", (payload) => apply({ type: "configure", settings: payload.settings }));
+        on("host:start", () => apply({ type: "start" }));
+        on("host:next", () => apply({ type: "next" }));
+        on("host:skip", () => apply({ type: "skip" }));
+        on("host:pause", () => apply({ type: "pause" }));
+        on("host:resume", () => apply({ type: "resume" }));
+        on("host:end", () => apply({ type: "end" }));
+        on("host:moveParticipant", (payload) => apply({ type: "move_participant", ...payload }));
+        on("host:removeParticipant", (payload) =>
+            apply({ type: "remove_participant", ...payload }),
+        );
+    });
+
+    game.subscribe(() => {
+        for (const socket of signedIn()) update(socket);
+    });
+}

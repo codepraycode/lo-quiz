@@ -70,6 +70,13 @@ export function createGame({ clock = systemClock }: { clock?: Clock } = {}) {
     return {
         apply,
         state: () => state,
+        /** Sends the screens their state again: something outside the game has changed. */
+        refresh: publish,
+        /** Forgets this session, ready for the next. */
+        reset() {
+            state = initialState;
+            publish();
+        },
         now: () => clock.now(),
         /** Calls `listener` after every change. */
         subscribe(listener: () => void) {

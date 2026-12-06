@@ -1,5 +1,5 @@
 import { mkdirSync } from "node:fs";
-import { join as joinPath } from "node:path";
+import { join } from "node:path";
 import { loadConfig } from "./config";
 import { lanAddress } from "./join-address";
 import { type Assets, createConsoleServer } from "./server";
@@ -18,16 +18,16 @@ function openBrowser(url: string) {
 
 export function start(options: { assets?: Assets; version?: string; open?: boolean } = {}) {
     const { port, dataDir } = loadConfig();
-    const exercisesDir = joinPath(dataDir, "exercises");
+    const exercisesDir = join(dataDir, "exercises");
     mkdirSync(exercisesDir, { recursive: true });
 
     // In development the screens come from Vite, not from this program.
     const screensPort = options.assets ? port : 5173;
-    const join = () => {
+    const joinUrl = () => {
         const address = lanAddress();
-        return { url: address ? `http://${address}:${screensPort}` : null, wifiName: "" };
+        return address ? `http://${address}:${screensPort}` : null;
     };
-    const { http } = createConsoleServer({ assets: options.assets, join });
+    const { http } = createConsoleServer({ assets: options.assets, joinUrl, exercisesDir });
     const url = `http://localhost:${port}`;
 
     http.once("error", (error: NodeJS.ErrnoException) => {

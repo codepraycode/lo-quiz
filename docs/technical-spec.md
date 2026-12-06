@@ -160,7 +160,9 @@ Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated w
 | --- | --- | --- |
 | `/play` | Student phones | `{ v, sessionToken? }` |
 | `/screen` | TV (read-only) | `{ v }` |
-| `/host` | Game dashboard | `{ v, pin }`. 5 wrong PINs from one address in a minute → locked for 60 s |
+| `/host` | Game dashboard | `{ v, pin? }`. 5 wrong PINs from one address in a minute → locked for 60 s |
+
+**Host PIN.** It is set with `host:setPin`, accepted only from a browser on the laptop itself, opened as `localhost` (`laptop_only` otherwise). The laptop can set a new PIN at any time without the old one, which signs out every other dashboard. A browser on the laptop may connect without a PIN, but can do nothing except set one and gets no game state. Other devices are refused with `bad_pin`, `locked_out` or `pin_not_set`. Behind ngrok, wrong tries are counted for the address ngrok forwards.
 
 On connecting, every client gets `sync:clock { serverNow }` (to correct countdowns for clock differences), then the current state for its audience.
 
@@ -187,6 +189,7 @@ A `state` message names its `screen`: `waiting`, `lobby`, `question_ready`, `que
 | `player:resume` | phone | `{ sessionToken }` |
 | `group:choose` | phone | `{ groupIndex }` |
 | `answer:submit` | phone | `{ questionIndex, option }` |
+| `host:setPin` | dashboard on the laptop | `{ pin }` (4–6 digits) |
 | `host:exercises` | dashboard | `{}` → also `exercises` (files, with any problem), `wifiName` |
 | `host:openLobby` | dashboard | `{ file, settings }` |
 | `host:setWifiName` | dashboard | `{ wifiName }` (up to 32 characters, remembered) |
@@ -197,7 +200,7 @@ A `state` message names its `screen`: `waiting`, `lobby`, `question_ready`, `que
 
 Groups are identified by their index, counting from 0.
 
-**Error codes:** `protocol_mismatch`, `invalid_payload`, `invalid_phone`, `invalid_name`, `lobby_closed`, `session_ended`, `late`, `duplicate`, `not_eligible`, `bad_pin`, `locked_out`, `wrong_state`.
+**Error codes:** `protocol_mismatch`, `invalid_payload`, `invalid_phone`, `invalid_name`, `lobby_closed`, `session_ended`, `late`, `duplicate`, `not_eligible`, `bad_pin`, `locked_out`, `pin_not_set`, `laptop_only`, `wrong_state`.
 
 ### 4.3 Reconnection
 

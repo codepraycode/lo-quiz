@@ -18,7 +18,7 @@ const time = fakeClock();
 const game = createGame({ clock: time.clock });
 const server = createConsoleServer({
     game,
-    join: () => ({ url: "http://192.168.1.20:4747", wifiName: "Church" }),
+    joinUrl: () => "http://192.168.1.20:4747",
 });
 let url = "";
 const sockets: Socket[] = [];
@@ -81,7 +81,7 @@ describe("a game over sockets", () => {
         expect(await ada.last()).toEqual({ screen: "join" } as Screen);
         expect(await tv.last()).toMatchObject({
             screen: "lobby",
-            join: { url: "http://192.168.1.20:4747", wifiName: "Church" },
+            join: { url: "http://192.168.1.20:4747", wifiName: "" },
         });
 
         const joined = await ada.send("player:register", {

@@ -64,6 +64,10 @@ These are product decisions. Change them only with the project lead's agreement,
 | TV sound | on · off | off |
 | Host PIN | 4–6 digits | required |
 
+- If 5 is outside the exercise's limits, the default group count is the nearest limit.
+- A group left unnamed keeps its default name. No two groups in a session may share a name, ignoring case and extra spaces.
+- The host PIN is kept apart from the other settings, so it is never stored or uploaded with them.
+
 Settings and group changes are accepted only in the lobby, while paused, or between questions; never while a question is open.
 
 ### 2.4 Groups

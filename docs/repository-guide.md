@@ -33,7 +33,7 @@ The skeleton is in place. Most of the product is still to be built, which means 
 
 | Area | Works today | Not built yet |
 |---|---|---|
-| Shared rules | Phone and name checks, scoring, rounding, ranking, question rules, protocol version, colours | Group assignment, game and API message formats |
+| Shared rules | Phone and name checks, scoring, rounding, ranking, question rules, session settings, protocol version, colours | Group assignment, game and API message formats |
 | Console | Web server, `/health`, Socket.IO handshake, single-file executable | Game engine, host PIN, SQLite storage, cloud bridge |
 | Game screens | Three routes; player and TV connect to the console | All the real screens |
 | Cloud app | Home page | Admin sign-in and dashboard, `/join`, `/submit`, laptop API |

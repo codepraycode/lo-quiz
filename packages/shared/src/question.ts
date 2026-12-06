@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cleanText, fits } from "./text";
 
 /** What differs between the question types (spec §2.2). */
 export const QUESTION_TYPE_RULES = {
@@ -34,12 +35,6 @@ export const TRUE_FALSE_OPTIONS = ["True", "False"] as const;
 export function questionTimeLimitS(type: QuestionType, timeLimitS: number | null): number {
     return timeLimitS ?? QUESTION_TYPE_RULES[type].defaultTimeS;
 }
-
-// Counts characters as the database does, not UTF-16 units as `.length` does.
-const fits = (max: number) => (value: string) => [...value].length <= max;
-
-// NFC joins letters and their tone marks, so "ọ" counts once however it was typed.
-const cleanText = z.string().transform((value) => value.normalize("NFC").trim());
 
 const requiredText = (max: number) =>
     cleanText.pipe(z.string().min(1).refine(fits(max), `At most ${max} characters`));

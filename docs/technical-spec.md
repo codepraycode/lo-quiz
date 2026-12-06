@@ -230,6 +230,15 @@ HTTPS JSON under `/api/console` on the cloud app. Responses: `{ ok: true, data }
 
 Downloaded any time before the session and kept locally with its `packageVersion`. At start, if online, the console compares versions and offers a refresh when a newer one exists.
 
+| Part | Fields |
+| --- | --- |
+| `packageVersion` | whole number |
+| `exercise` | `id`, `title`, `date` (YYYY-MM-DD), `lessonNo`, `lessonTopic`, `biblePassage`, `memoryVerse`, `groupMin`, `groupMax` |
+| `questions` | at least one, in playing order: `id`, `type`, `category`, `prompt`, `options`, `correctIndex`, `timeLimitS`, `bibleRef`, `imageUrl` |
+| `branding` | `churchName`, `logoUrl`, `logoWideUrl` |
+
+Lesson details, `timeLimitS`, `bibleRef`, links and every branding field may be empty. Questions follow §2.2. Nothing about submitters, and no submission token, goes in the package. A package loaded from a file uses the same format.
+
 ### 5.4 Results upload
 
 Sent when the game ends; retried with growing delays (5 s up to 5 min) until `received`; kept across restarts; idempotent on `sessionId`. The record contains:

@@ -32,11 +32,21 @@ export type Session = {
     runs: QuestionRun[];
 };
 
-/** One shape per phase (spec §3), so code can't read what a phase doesn't have. */
+// Later tasks give these phases fields of their own.
+export type SessionPhase =
+    | "lobby"
+    | "question_ready"
+    | "question_open"
+    | "question_closed"
+    | "paused"
+    | "ended"
+    | "submitted";
+
+/** The phases of spec §3. Only a phase with a session has participants. */
 export type GameState =
     | { phase: "idle" }
     | { phase: "loaded"; exercise: ExercisePackage }
-    | (Session & { phase: "lobby" });
+    | (Session & { phase: SessionPhase });
 
 /**
  * Something that is asked of the engine. Whatever must be random (ids, tokens) is made by
@@ -45,14 +55,32 @@ export type GameState =
 export type Action =
     // Checked by the engine, so both are unknown until then.
     | { type: "load_exercise"; package: unknown }
-    | { type: "open_lobby"; sessionId: string; settings: unknown };
+    | { type: "open_lobby"; sessionId: string; settings: unknown }
+    // `participantId` and `sessionToken` are used only if the phone number is new.
+    | {
+          type: "register";
+          participantId: string;
+          sessionToken: string;
+          fullName: string;
+          phone: string;
+      };
 
-export type RejectionCode = "wrong_state" | "invalid_payload";
+// The error codes of spec §4.2 that the engine uses.
+export type RejectionCode =
+    | "wrong_state"
+    | "invalid_payload"
+    | "invalid_name"
+    | "invalid_phone"
+    | "lobby_closed"
+    | "session_ended"
+    | "not_eligible";
 
 /** Something that happened. What each screen may see of it is decided elsewhere. */
 export type GameEvent =
     | { type: "exercise_loaded" }
     | { type: "lobby_opened" }
+    | { type: "participant_registered"; participantId: string }
+    | { type: "participant_resumed"; participantId: string }
     | { type: "rejected"; code: RejectionCode };
 
 export type Step = { state: GameState; events: GameEvent[] };

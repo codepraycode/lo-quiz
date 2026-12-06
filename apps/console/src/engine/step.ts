@@ -1,14 +1,10 @@
 import { exercisePackageSchema, sessionSettingsSchema } from "@lo-quiz/shared";
 import { z } from "zod";
-import type { Action, GameState, RejectionCode, Step } from "./types";
+import { register } from "./register";
+import { reject } from "./reject";
+import type { Action, GameState, Step } from "./types";
 
 export const initialState: GameState = { phase: "idle" };
-
-// A rejected action changes nothing: the very same state goes back.
-const reject = (state: GameState, code: RejectionCode): Step => ({
-    state,
-    events: [{ type: "rejected", code }],
-});
 
 /**
  * The game engine (spec §3). Pure: no clock, network, disk or randomness.
@@ -27,6 +23,8 @@ export function step(state: GameState, action: Action, _now: number): Step {
                 events: [{ type: "exercise_loaded" }],
             };
         }
+        case "register":
+            return register(state, action);
         case "open_lobby": {
             if (state.phase !== "loaded") return reject(state, "wrong_state");
 

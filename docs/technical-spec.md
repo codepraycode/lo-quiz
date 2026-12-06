@@ -31,7 +31,7 @@ These are product decisions. Change them only with the project lead's agreement,
 - Registration fields: **full name** and **phone number**. Nothing is verified.
 - **Full name:** trimmed, repeated spaces collapsed, 2–60 characters; letters (any script), spaces, hyphen, apostrophe, full stop.
 - **Phone:** Nigerian mobile numbers only. Accepted input: `0803 123 4567`, `08031234567`, `2348031234567`, `+234 803 123 4567`, `8031234567`; spaces, dashes, dots and brackets ignored. The 10-digit national number must match `^[789][01]\d{8}$`. Stored as E.164: `+2348031234567`.
-- Phone is unique **within a session**. Entering a phone already registered in the session resumes that participant (name and group unchanged).
+- Phone is unique **within a session**. Entering a phone already registered in the session resumes that participant (name and group unchanged), even when late joining is off. A removed participant can't rejoin with that number (`not_eligible`).
 - Nothing about a participant carries over to another session.
 
 ### 2.2 Questions

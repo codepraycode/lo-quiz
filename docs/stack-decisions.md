@@ -48,6 +48,8 @@ Passed on: Node.js (clunkier single-file packaging), Go (second language, rules 
 
 Passed on: Svelte, Vue, Preact, three separate apps, plain CSS, MUI/Mantine, laptop-only access.
 
+*7 Dec 2026:* the game screens start with plain Tailwind and a few small components of our own. shadcn/ui waits until a screen needs more than buttons, fields and lists.
+
 ## 3. TV screen (local) — decided 6 Dec 2026
 
 | Decision | Choice | Why |

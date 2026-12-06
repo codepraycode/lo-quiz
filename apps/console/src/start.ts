@@ -1,6 +1,8 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { loadConfig } from "./config";
+import { openDatabase } from "./database";
+import { createGame } from "./game";
 import { lanAddress } from "./join-address";
 import { type Assets, createConsoleServer } from "./server";
 
@@ -27,7 +29,18 @@ export function start(options: { assets?: Assets; version?: string; open?: boole
         const address = lanAddress();
         return address ? `http://${address}:${screensPort}` : null;
     };
-    const { http } = createConsoleServer({ assets: options.assets, joinUrl, exercisesDir });
+    const database = openDatabase(join(dataDir, "lo-quiz.sqlite"));
+    if (database.setAside) {
+        console.warn(`The saved data was damaged. It is kept at ${database.setAside}`);
+    }
+    const game = createGame({ log: database.log });
+    const { http } = createConsoleServer({
+        assets: options.assets,
+        game,
+        joinUrl,
+        settings: database.settings,
+        exercisesDir,
+    });
     const url = `http://localhost:${port}`;
 
     http.once("error", (error: NodeJS.ErrnoException) => {
@@ -40,6 +53,14 @@ export function start(options: { assets?: Assets; version?: string; open?: boole
     });
     // 0.0.0.0 so phones on the same Wi-Fi can reach the laptop.
     http.listen(port, "0.0.0.0", () => {
+        // Only once the port is ours: a second copy must not touch a running game.
+        const problem = game.restore();
+        if (problem) {
+            console.warn(`The saved game could not be read, so it was set aside: ${problem}`);
+        }
+        const { phase } = game.state();
+        if (phase === "paused") console.log("A game was recovered. Resume it from the dashboard.");
+
         console.log(`Lo! Quiz ${options.version ?? "dev"} is running at ${url}`);
         console.log(`Put exercise files in ${exercisesDir}`);
         console.log("Keep this window open.");

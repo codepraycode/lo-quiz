@@ -373,7 +373,10 @@ Storage buckets (private, signed URLs): `branding`, `question-images`.
 | `setting` | device id, credential, last status check, cloud URL, hash of the host PIN |
 | `package` | downloaded exercise packages and their image and logo files |
 | `event` | every accepted action of the current session, in order (for crash recovery) |
+| `archive` | earlier sessions' actions: moved here when the host starts a new game, or when they can't be read |
 | `submission` | the pending results record, attempts, last error |
+
+The file uses WAL with normal sync: nothing is lost if the program dies, though a power cut may lose the last writes. On starting, once the port is free, the console replays the saved game. A log that can't be read is moved to `archive` and a new game can start; a file that isn't a readable database is renamed and replaced.
 
 Stored in the OS app-data folder: `%APPDATA%\LoQuiz` (Windows), `~/Library/Application Support/LoQuiz` (macOS), `~/.local/share/lo-quiz` (Linux).
 

@@ -1,8 +1,9 @@
 // The one running game: holds the engine's state, gives it the time and runs its timer.
 
 import type { ErrorCode } from "@lo-quiz/shared";
+import type { GameLog } from "./database";
 import { nextTickAt } from "./engine/question-cycle";
-import type { SavedAction } from "./engine/recovery";
+import { replay, type SavedAction } from "./engine/recovery";
 import { initialState, step } from "./engine/step";
 import type { Action, GameEvent, GameState } from "./engine/types";
 
@@ -22,7 +23,8 @@ export const systemClock: Clock = {
 
 export type Applied = { ok: true; events: GameEvent[] } | { ok: false; code: ErrorCode };
 
-export function createGame({ clock = systemClock }: { clock?: Clock } = {}) {
+/** Without a log, nothing is saved (tests). */
+export function createGame({ clock = systemClock, log }: { clock?: Clock; log?: GameLog } = {}) {
     let state: GameState = initialState;
     let cancelTimer: (() => void) | undefined;
     const listeners = new Set<() => void>();
@@ -32,13 +34,17 @@ export function createGame({ clock = systemClock }: { clock?: Clock } = {}) {
         cancelTimer?.();
         const due = nextTickAt(state);
         if (due === null) return;
-        cancelTimer = clock.schedule(
-            () => {
-                // Timers can fire a little early: the engine refuses, so wait again.
-                if (!apply({ type: "tick" }).ok) arm();
-            },
-            Math.max(0, due - clock.now()),
-        );
+        cancelTimer = clock.schedule(tick, Math.max(0, due - clock.now()));
+    }
+
+    function tick() {
+        try {
+            // Timers can fire a little early: the engine refuses, so wait again.
+            if (!apply({ type: "tick" }).ok) arm();
+        } catch (error) {
+            console.error("Could not save the game. Trying again.", error);
+            cancelTimer = clock.schedule(tick, 1000);
+        }
     }
 
     function publish() {
@@ -62,6 +68,8 @@ export function createGame({ clock = systemClock }: { clock?: Clock } = {}) {
             events.push(...result.events);
         }
 
+        // Saved before any screen hears of it (spec §3). If saving fails, nothing happens.
+        log?.save(accepted);
         state = next;
         publish();
         return { ok: true, events };
@@ -74,8 +82,25 @@ export function createGame({ clock = systemClock }: { clock?: Clock } = {}) {
         refresh: publish,
         /** Forgets this session, ready for the next. */
         reset() {
+            log?.archive("new_game", clock.now());
             state = initialState;
             publish();
+        },
+        /**
+         * Brings back the saved game, paused. Returns what went wrong if it can't be read,
+         * after keeping it aside.
+         */
+        restore(): string | null {
+            try {
+                state = replay(log?.read() ?? []);
+            } catch (error) {
+                log?.archive("unreadable", clock.now());
+                state = initialState;
+                publish();
+                return error instanceof Error ? error.message : String(error);
+            }
+            if (!apply({ type: "recover" }).ok) publish();
+            return null;
         },
         now: () => clock.now(),
         /** Calls `listener` after every change. */

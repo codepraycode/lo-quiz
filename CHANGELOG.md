@@ -31,3 +31,6 @@ How to keep this file:
 - Git hooks that keep AI attribution out of commit messages.
 - Team documents, a repository guide, milestones and this changelog.
 - MIT licence, with third-party notices in release downloads.
+- The console can run a game from an exercise file in its `exercises` folder, with the host
+  controls behind a PIN set on the laptop. It saves the game as it goes and brings it back paused
+  after a restart. The game screens themselves are still to come.

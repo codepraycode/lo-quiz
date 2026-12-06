@@ -19,6 +19,6 @@ export const answerOptions = [
 
 /** Bundled with the screens (no Google Fonts: the room may be offline). */
 export const fonts = {
-    display: ["Bricolage Grotesque", "system-ui", "sans-serif"],
-    body: ["Inter", "system-ui", "sans-serif"],
+    display: ["Bricolage Grotesque Variable", "Bricolage Grotesque", "system-ui", "sans-serif"],
+    body: ["Inter Variable", "Inter", "system-ui", "sans-serif"],
 };

@@ -1,4 +1,5 @@
 import { Stage } from "../components/Stage";
+import "../fonts";
 import { strings } from "../strings";
 import { useConnection } from "../useConnection";
 import { useWakeLock } from "../useWakeLock";

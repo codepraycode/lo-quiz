@@ -26,7 +26,7 @@ export function Stage({ children }: { children: ReactNode }) {
     return (
         <div className="fixed inset-0 overflow-hidden bg-night">
             <div
-                className="absolute left-1/2 top-1/2 overflow-hidden"
+                className="absolute left-1/2 top-1/2 overflow-hidden font-body"
                 style={{
                     width: STAGE.width,
                     height: STAGE.height,

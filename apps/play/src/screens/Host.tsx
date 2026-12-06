@@ -1,3 +1,4 @@
+import "../fonts";
 import { strings } from "../strings";
 import { Screen } from "./Screen";
 

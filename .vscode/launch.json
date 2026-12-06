@@ -1,0 +1,12 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug console",
+            "type": "bun",
+            "request": "launch",
+            "program": "${workspaceFolder}/apps/console/src/main.ts",
+            "cwd": "${workspaceFolder}/apps/console"
+        }
+    ]
+}

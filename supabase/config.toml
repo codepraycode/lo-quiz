@@ -1,0 +1,11 @@
+# Lo! Quiz runs on hosted Supabase projects (development and production).
+# This file only describes the throwaway database CI builds to test the migrations.
+# Auth settings of the hosted projects are set in the Supabase dashboard.
+project_id = "lo-quiz"
+
+[db]
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]

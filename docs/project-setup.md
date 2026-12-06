@@ -1,0 +1,312 @@
+# Lo! Quiz — Project Setup
+
+[TOC]
+
+> **What this is:** how the code is laid out, how to get it running on your machine, and how we work together.
+> **Read first:** the Project Brief (what and why), then System Architecture (how the parts fit). The Technical Specification is the reference you look things up in.
+> **Status:** v1.1 · 6 Dec 2026
+
+---
+
+## 1. The repository at a glance
+
+One GitHub repository, `lo-quiz`, holds everything. It is a small monorepo using **Bun workspaces**.
+
+```
+lo-quiz/
+├── apps/
+│   ├── console/      Game engine + local server (Bun, Socket.IO, SQLite)
+│   ├── play/         Game screens: player /, TV /tv, host /host (React + Vite)
+│   └── web/          Cloud: admin dashboard, /join, /submit, laptop API (Next.js)
+├── packages/
+│   └── shared/       Rules used everywhere: scoring, ranking, phone & name checks,
+│                     Zod schemas, message formats, design tokens
+├── supabase/
+│   ├── migrations/   SQL migrations (the only way the database changes)
+│   ├── seed.sql      Sample data for the development project
+│   ├── tests/        Access (row level security) tests, run by CI
+│   └── config.toml
+├── docs/             Copies of the team docs (spec, architecture, domain model,
+│                     ERD, stack decisions, this setup) so code and AI tools
+│                     can read them. HackMD stays the place to read and discuss.
+├── scripts/          Bash and TypeScript chores, run through `bun run`
+├── release/          "How to start" guide shipped with the console
+├── .claude/
+│   └── settings.json Team Claude Code settings (turns off AI attribution)
+├── .github/
+│   └── workflows/    ci.yml (every PR) · release.yml (on version tag)
+├── README.md         Short intro + link to these docs
+├── CONTRIBUTING.md   The "how we work" part of this doc, for newcomers
+├── CLAUDE.md         Instructions for AI assistants
+└── package.json      Workspace root and shared scripts
+```
+
+**How the parts connect in development**
+
+| Part | Runs at | Talks to |
+|---|---|---|
+| `apps/web` | `http://localhost:3000` | The development Supabase project |
+| `apps/console` | `http://localhost:4747` | `apps/web` (laptop API), serves `apps/play` |
+| `apps/play` (dev) | `http://localhost:5173` | Proxies Socket.IO to the console on 4747 |
+| Supabase (development) | `https://<project-ref>.supabase.co` | — |
+
+In a real release, `apps/play` is built and **bundled inside the console executable**. The Vite dev server is only there to give fast reloads while you work.
+
+---
+
+## 2. What you need installed
+
+| Tool | Version | Why |
+|---|---|---|
+| Git | any recent | Source control |
+| Bun | latest 1.x | Package manager, test runner, runs the console |
+| Node.js | current LTS | Next.js runs on Node (Vercel does too) |
+| A supabase.com account | free plan | Hosts the development and production databases |
+| A code editor | VS Code recommended | Install the Tailwind CSS and Biome extensions |
+
+The Supabase CLI does not need a separate install. It runs through `bunx supabase`. Docker is **not** needed.
+
+On Windows, install Git for Windows and run the commands in **Git Bash**.
+
+**Your laptop** should meet the console's own minimum (see System Architecture → Minimum device requirements).
+
+**A phone** on the same Wi-Fi is handy for testing the player screen. Your laptop's browser at a narrow width covers most of it.
+
+---
+
+## 3. First-time setup
+
+### The two Supabase projects (maintainer, once)
+
+| Project | Used by | Keys live in |
+|---|---|---|
+| Development | Your machine and Vercel previews | `apps/web/.env.local`, Vercel "Preview" |
+| Production | The real quiz | Vercel "Production" only |
+
+In **both** projects, switch off **Authentication → Sign In / Providers → Allow new users to sign up**.
+
+### Your machine
+
+1. **Clone and set up**
+
+   ```bash
+   git clone https://github.com/codepraycode/lo-quiz.git
+   cd lo-quiz
+   bun run setup
+   ```
+
+   This installs dependencies and creates your env files.
+
+2. **Fill in `apps/web/.env.local`** from the development project (Settings → API Keys)
+
+   | Variable | Where it comes from |
+   |---|---|
+   | `NEXT_PUBLIC_SUPABASE_URL` | "Project URL" |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | "Publishable key" |
+   | `SUPABASE_SECRET_KEY` | "Secret key". **Server only. Never in client code, never committed.** |
+
+   `apps/console/.env` works as shipped:
+
+   | Variable | Default | Meaning |
+   |---|---|---|
+   | `LOQUIZ_CLOUD_URL` | `http://localhost:3000` | Where the console finds the laptop API |
+   | `LOQUIZ_PORT` | `4747` | Port the console listens on |
+   | `LOQUIZ_DATA_DIR` | `./.data` | Keeps dev data in the repo folder (ignored by Git), not in your real app-data folder |
+
+3. **Create the tables and your admin account**
+
+   ```bash
+   bunx supabase login      # once per computer
+   bun run db:push
+   bun run admin:create
+   ```
+
+   The seed adds a branding row and one sample exercise. It creates **no account**: the repository is public, so a shared password would be public too.
+
+4. **Run everything**
+
+   ```bash
+   bun run dev
+   ```
+
+   Open <http://localhost:3000>, <http://localhost:5173> (player), <http://localhost:5173/tv> and <http://localhost:5173/host>.
+
+If any step fails, check **Troubleshooting** at the end before asking.
+
+---
+
+## 4. Everyday scripts
+
+All run from the repository root.
+
+| Script | What it does |
+|---|---|
+| `bun run setup` | First-time setup |
+| `bun run dev` | Starts web, console and play together |
+| `bun run dev:web` · `dev:console` · `dev:play` | Starts one part |
+| `bun run test` | Runs all tests (`bun test`) |
+| `bun run test:watch` | Re-runs tests as you save |
+| `bun run typecheck` | TypeScript check across all workspaces |
+| `bun run lint` | Biome lint and format check |
+| `bun run format` | Biome formats your files |
+| `bun run check` | typecheck + lint + test, the same as CI. **Run before opening a PR.** |
+| `bun run db:push` | Apply new migrations to the development project |
+| `bun run db:reset` | Wipe and rebuild the development database (asks you to confirm) |
+| `bun run db:new <name>` | Create a new empty migration file |
+| `bun run db:types` | Regenerate database types after a migration |
+| `bun run admin:create` | Create a dashboard admin in the development project |
+| `bun run build:console` | Build the console executable for your own OS into `dist/` |
+| `bun run clean` | Remove build output |
+
+> **Small new choice:** formatting and linting use **Biome**: one fast tool, one config file, no plugin setup. Say if you'd rather have ESLint + Prettier.
+
+---
+
+## 5. Working on each part
+
+### Shared rules (`packages/shared`)
+Any rule that more than one app needs lives here and nowhere else: scoring, rounding to 0.00, dense ranking, Nigerian phone normalisation, name checks, Zod schemas and the versioned message formats. **Every rule here has tests.** Change a rule → change its test in the same PR.
+
+### Console (`apps/console`)
+- The game engine is a **pure state machine**: given the current state, an action and the time, it returns the new state and events. It never reads the clock, the network or the disk itself, which is what makes it easy to test.
+- The server around it (Socket.IO, SQLite, the cloud bridge) is kept thin.
+- Changing a Socket.IO message? Update the schema in `shared`, bump the protocol version, and update the Technical Specification §4.
+
+### Game screens (`apps/play`)
+- One React app, three routes: `/` player, `/tv` TV, `/host` host.
+- Keep the player screen light. It must work on Android 8 / Chrome and iOS 15 / Safari. The Vite build target is set on purpose; **don't remove it.**
+- Test the player screen at 360 px wide.
+- To test on a real phone: run `bun run dev`, connect the phone to the same Wi-Fi, and open `http://<your-laptop-IP>:5173`. On Windows, allow Bun through the firewall for **Private** networks when asked.
+
+### Cloud (`apps/web`)
+- Next.js App Router. Load data on the server, change data with server actions.
+- Every table has row level security. The secret key is used only in server code, for the laptop API.
+- Pages to know: `(admin)/…` dashboard, `/join`, `/submit/[token]`, and `/api/console/…`.
+
+### Database (`supabase/`)
+- The database changes **only** through migration files. Never edit tables in Studio and leave it there.
+- Flow: `bun run db:new add_x` → write SQL → `bun run db:push` → `bun run db:types` → commit the migration and the regenerated types together.
+- The development database is shared. Tell others before `bun run db:reset`.
+- CI builds a throwaway database from the migrations and runs `supabase/tests`.
+- Production migrations are applied by the maintainer only (`bunx supabase db push --remote=<production-ref>`, without the seed), after the PR is merged.
+
+---
+
+## 6. How we work together
+
+### Issues
+- Work starts from a **GitHub Issue**. If you want to do something with no issue, open one first. A two-line issue is fine.
+- Labels: `good first issue`, `bug`, `feature`, `docs`, plus the part it touches: `console`, `play`, `web`, `shared`, `db`.
+- Comment "I'll take this" before you start, so two people don't do the same thing.
+
+### Branches
+- `main` is always working and protected. Nobody pushes to it directly.
+- Branch from `main` with a short name: `feat/lobby-counts`, `fix/phone-format`, `docs/setup-typo`.
+
+### Commits
+Short, present tense, with a type in front ([Conventional Commits](https://www.conventionalcommits.org)):
+
+```
+feat(console): pause between questions
+fix(shared): keep leading zero in phone numbers
+docs: add troubleshooting for Docker on Windows
+```
+
+Types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`.
+
+### Pull requests
+- Keep PRs small: one issue, one PR. Link it with "Closes #12".
+- Run `bun run check` before opening.
+- For anything visual, add a screenshot (phone width for the player screen).
+- The maintainer reviews every PR. Questions in review are normal, not criticism.
+- Merged with **squash**, so the PR title becomes the commit on `main`. Write it like a commit message.
+- Vercel posts a preview link on PRs that touch `apps/web`.
+
+### AI assistants
+You're welcome to use Claude or any other assistant. `CLAUDE.md` at the root tells it the rules of this project. You are still responsible for code you submit. Read it, run it, and be able to explain it.
+
+**No AI attribution, anywhere.** Commits, PRs, issues, code comments and docs carry no `Co-Authored-By: Claude`, no `noreply@anthropic.com`, no "Generated with Claude Code", no session links and no 🤖 footers. The person who submits the work is its author. Remove any such line before you commit or open a PR.
+
+The repository turns Claude Code's attribution off for everyone in `.claude/settings.json`:
+
+```json
+{
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  }
+}
+```
+
+This object form works across Claude Code versions. Newer versions also accept `"attribution": false`. If you use another AI tool, switch off its attribution or co-author option in that tool's settings.
+
+---
+
+## 7. Checks and releases
+
+### On every pull request (`ci.yml`)
+1. `bun install`
+2. typecheck, lint, test
+3. Build `apps/web` and `apps/play`
+4. **Attribution check:** fails if any commit message or the PR description contains AI attribution (`Co-Authored-By:` naming Claude or an AI tool, `noreply@anthropic.com`, `Generated with Claude`, `Claude-Session:`). Fix it by rewording the commit (`git commit --amend` or an interactive rebase) or editing the PR description.
+
+A red check blocks merging. Click into the failed step to see why. It is usually a type error or formatting (`bun run format` fixes the latter).
+
+### Cloud deploys
+Vercel deploys `apps/web` automatically: previews for PRs, production when `main` changes. No manual step.
+
+### Console releases (`release.yml`)
+Releases happen when the maintainer pushes a version tag:
+
+```bash
+git tag v0.3.0
+git push origin v0.3.0
+```
+
+The workflow then:
+1. Builds `apps/play` and embeds it.
+2. Compiles the console for **Windows x64, macOS arm64, macOS x64 and Linux x64**.
+3. Zips each one with its "How to start" guide.
+4. Publishes them to **GitHub Releases**, where the admin dashboard links to them.
+
+**Versions** follow `MAJOR.MINOR.PATCH`. The console checks for a newer version when it starts. If a change breaks old consoles (for example a new laptop API rule), the maintainer raises the **minimum supported version** in the cloud settings, and older consoles will ask to be updated.
+
+> Builds are unsigned. The "How to start" guide explains the one-time "open anyway" step on Windows and macOS.
+
+---
+
+## 8. Getting started as a volunteer
+
+New here? Welcome. Nobody expects you to know everything.
+
+1. Read the **Project Brief** (10 minutes).
+2. Skim **System Architecture**. The diagrams matter more than the text.
+3. Get the project running (section 3). If you get stuck, that's a useful bug report about this doc.
+4. Pick a `good first issue`. Docs fixes, small UI tweaks and extra tests are great starts.
+5. Ask questions in the issue or the team chat. Asking early is better than staying stuck.
+
+---
+
+## 9. Troubleshooting
+
+| Problem | Try this |
+|---|---|
+| A `db:` command is refused | Run `bunx supabase login`, and check the URL in `apps/web/.env.local` is your development project. |
+| Port 4747, 3000 or 5173 already in use | Stop the other program, or change the port in that app's env file. |
+| Phone can't open the player page | Same Wi-Fi as the laptop? Firewall allowing Private networks? Using the laptop's IP, not `localhost`? Some routers block devices from seeing each other ("client isolation"). |
+| Type errors about database tables after pulling | Someone added a migration. Run `bun run db:push` then `bun run db:types`. |
+| Console says "device not activated" | `.data` was cleared or you switched databases. Create a new activation code and activate again. |
+| CI fails on formatting | Run `bun run format` and commit. |
+| CI fails the attribution check | A commit or the PR description has an AI attribution line. Remove it, then force-push your branch (never `main`). |
+
+---
+
+## Related docs
+
+- **Project Brief**: what we're building and why
+- **System Architecture**: the parts and how they talk
+- **Domain Model**: the shared vocabulary
+- **Entity Relationship Diagram**: the database
+- **Technical Specification**: rules, messages, API and data in detail
+- **Stack Decisions**: what we chose and why

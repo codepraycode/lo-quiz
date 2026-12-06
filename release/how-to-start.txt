@@ -1,0 +1,15 @@
+Lo! Quiz: how to start
+
+IMPORTANT (Windows): when Windows Firewall asks on the first run, allow Lo! Quiz on
+PRIVATE networks. Without this, students' phones cannot reach the laptop.
+
+1. Unzip this folder.
+2. Open "lo-quiz".
+   The program is not signed yet, so your computer may warn you the first time:
+     Windows: click "More info", then "Run anyway".
+     macOS:   open System Settings > Privacy & Security, then click "Open anyway".
+     Linux:   run  ./lo-quiz  from a terminal.
+3. A small window says Lo! Quiz is running. Keep it open.
+4. The game dashboard opens in your browser.
+
+If your antivirus blocks the program, please report it to the project lead.

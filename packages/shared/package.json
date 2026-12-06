@@ -1,0 +1,16 @@
+{
+    "name": "@lo-quiz/shared",
+    "private": true,
+    "license": "MIT",
+    "type": "module",
+    "exports": {
+        ".": "./src/index.ts",
+        "./tokens": "./src/tokens.ts"
+    },
+    "scripts": {
+        "typecheck": "tsc -p ."
+    },
+    "dependencies": {
+        "zod": "^4.6.7"
+    }
+}

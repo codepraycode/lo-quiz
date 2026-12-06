@@ -1,0 +1,23 @@
+name: Release
+
+on:
+    push:
+        tags: ["v*.*.*"]
+
+permissions:
+    contents: write
+
+jobs:
+    release:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+            - uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version-file: package.json
+            - run: bun install --frozen-lockfile
+            - run: bun run check
+            - run: LOQUIZ_VERSION="${GITHUB_REF_NAME#v}" bun run build:console --all
+            - run: gh release create "$GITHUB_REF_NAME" dist/*.zip --verify-tag --generate-notes
+              env:
+                  GH_TOKEN: ${{ github.token }}

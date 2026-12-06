@@ -1,0 +1,33 @@
+{
+    "name": "@lo-quiz/web",
+    "private": true,
+    "license": "MIT",
+    "type": "module",
+    "browserslist": [
+        "chrome >= 87",
+        "edge >= 88",
+        "firefox >= 78",
+        "safari >= 15",
+        "ios_saf >= 15"
+    ],
+    "scripts": {
+        "dev": "next dev --port 3000",
+        "build": "next build",
+        "start": "next start",
+        "typecheck": "next typegen && tsc -p ."
+    },
+    "dependencies": {
+        "@lo-quiz/shared": "workspace:*",
+        "next": "16",
+        "react": "19",
+        "react-dom": "19"
+    },
+    "devDependencies": {
+        "@types/node": "22",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
+        "autoprefixer": "^10.7.1",
+        "postcss": "^8.5.34",
+        "tailwindcss": "3.4.19"
+    }
+}

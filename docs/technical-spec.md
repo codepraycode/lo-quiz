@@ -1,0 +1,363 @@
+# Lo! Quiz — technical specification
+
+Version 1.0 · 6 December 2026
+
+What builders need to implement Lo! Quiz correctly. The product brief explains *what* and *why*; `architecture.md` maps the parts; `stack-decisions.md` records the choices. This document defines the rules, states, data and messages precisely. If the code and this document disagree, fix one of them in the same pull request.
+
+---
+
+## 1. Terms
+
+| Term | Meaning |
+| --- | --- |
+| Exercise | One quiz: details (title, date, lesson) plus an ordered set of approved questions. Created on the admin dashboard. |
+| Session | One live run of an exercise on one laptop. At most one live session per exercise. |
+| Participant | A student registered in a session: full name + Nigerian phone number. |
+| Group | A team inside a session (Group A, B, C…). Every participant is in exactly one group. |
+| Host | Whoever runs the game dashboard on the day, authenticated by a host PIN. |
+| Admin | A Sunday School leader with an account on the admin dashboard. |
+| Teacher | Anyone submitting questions through an exercise's submission link. No account. |
+| Console | The Lo! Quiz program running on a laptop (engine + local screens + bridge). |
+| Device | An activated console installation on one physical laptop. |
+
+---
+
+## 2. Game rules
+
+These are product decisions. Change them only with the project lead's agreement, and update this section in the same change.
+
+### 2.1 Participants
+
+- Registration fields: **full name** and **phone number**. Nothing is verified.
+- **Full name:** trimmed, repeated spaces collapsed, 2–60 characters; letters (any script), spaces, hyphen, apostrophe, full stop.
+- **Phone:** Nigerian mobile numbers only. Accepted input: `0803 123 4567`, `08031234567`, `2348031234567`, `+234 803 123 4567`, `8031234567`; spaces, dashes, dots and brackets ignored. The 10-digit national number must match `^[789][01]\d{8}$`. Stored as E.164: `+2348031234567`.
+- Phone is unique **within a session**. Entering a phone already registered in the session resumes that participant (name and group unchanged).
+- Nothing about a participant carries over to another session.
+
+### 2.2 Questions
+
+| Type | Options | Correct answer | Scored | Default time |
+| --- | --- | --- | --- | --- |
+| `multiple_choice` | 2–4 | exactly one | yes | 20 s |
+| `true_false` | fixed: True, False | exactly one | yes | 15 s |
+| `complete_verse` | 2–4 (normally 4) | exactly one | yes | 25 s |
+| `poll` | 2–4 | none | no | 20 s |
+
+- Time limit 5–120 s; empty means the type's default.
+- Prompt ≤ 160 characters; each option ≤ 75 characters; Bible reference ≤ 40 characters.
+- Category: `memory_verse`, `bible_passage`, `teaching`, `application`, `general`.
+- Optional image: JPG, PNG or WebP, ≤ 1 MB after the phone shrinks it (longest side about 1280 px).
+- Options keep the same order on the TV and every phone, labelled A–D with shapes ▲ ◆ ● ■.
+
+### 2.3 Session settings (set on the game dashboard)
+
+| Setting | Values | Default |
+| --- | --- | --- |
+| Group count | exercise's min–max (defaults 2–20) | 5 |
+| Group names | ≤ 24 characters each | Group A, Group B, … |
+| Assignment mode | `auto` · `self_select` | `auto` |
+| Reveal mode | `answer_and_stats` · `stats_only` | `answer_and_stats` |
+| Advance mode | `autopilot` · `manual` | `autopilot` |
+| Autopilot delay | 3–60 s | 8 s |
+| Get-ready countdown | 0–5 s | 3 s |
+| Late joining | on · off | on |
+| TV sound | on · off | off |
+| Host PIN | 4–6 digits | required |
+
+Settings and group changes are accepted only in the lobby, while paused, or between questions; never while a question is open.
+
+### 2.4 Groups
+
+- `auto`: a new participant joins the group with the fewest members; ties go to the lowest group index.
+- `self_select`: after registering, the participant picks a group from the list.
+- The host can move or remove a participant only between questions.
+
+### 2.5 Answering
+
+- One answer per participant per question; the first accepted answer counts and cannot be changed.
+- An answer is accepted if the engine receives it before the question's deadline + 250 ms. Deadlines are the laptop's clock.
+- A question closes when its timer ends or when every eligible participant has answered.
+- **Eligible** for a question means registered, not removed, and in a group when the question opens. The eligible list (participant → group) is recorded at that moment and never changes.
+- A skipped question is closed immediately and is not scored.
+
+### 2.6 Group scoring
+
+- For a scored question *q* and group *g*: **score = correct answers ÷ eligible members**. No answer counts as wrong.
+- If a group had no eligible members, its score for that question is empty: shown as "—", adds 0.
+- **Total** = sum of the group's question scores. Maximum = number of scored questions.
+- Speed never affects scores. Polls and skipped questions are never scored.
+- **Display:** two decimals, round half up (7/9 → 0.78; 8.665 → 8.67). Snap to 9 decimals before rounding to remove floating-point noise.
+- **Ranking:** dense ranking on the displayed total. Equal displayed totals share a place, and the next place doesn't skip (1, 2, 2, 3).
+- No individual score, rank, or name-with-score ever goes to the TV or to another student's phone.
+
+### 2.7 Individual results (transcripts only)
+
+- Eligible count = scored questions the participant was eligible for.
+- Correct count = those answered correctly.
+- **Percentage** = correct ÷ eligible × 100, two decimals, round half up; empty if eligible count is 0. A late joiner isn't penalised for questions asked before they arrived.
+- Position: dense ranking on displayed percentage; participants with no percentage are unranked.
+- Best student(s): everyone in position 1.
+
+### 2.8 What each screen shows
+
+| Moment | TV | Student's phone | Game dashboard |
+| --- | --- | --- | --- |
+| Lobby | Exercise details, logos, registered count, groups with member counts, join QR code, Wi-Fi name | Join form; then "You're in, Group C" | Everything on the TV + participant list + settings |
+| Get ready | "Question 4 of 12" countdown | Same | Same |
+| Question open | Question, options, countdown, answered count | Question, options, countdown; "Locked in" after tapping | Same as TV + answered count per group + correct answer |
+| Between questions, answer shown | Correct option, how many chose each option, each group's score for the question, standings | Right or wrong (own answer only); group's position | Same |
+| Between questions, stats only | How many chose each option (no correct marking), each group's score, standings | "Answer received"; group's position | Same + correct answer |
+| Paused | "Paused" over the last screen | "Paused" | Resume control |
+| Ended | Final standings and top-three podium | Group's final position | Results upload status |
+
+---
+
+## 3. Game states
+
+The engine is a pure function: **(state, action, now) → (new state, events)**. It never reads the clock or does I/O itself; the server passes in `now`, schedules timers, and sends `tick` actions. Every accepted action is saved to SQLite before its events are sent out.
+
+| From | Action or trigger | To | Condition |
+| --- | --- | --- | --- |
+| `idle` | load exercise | `loaded` | package valid |
+| `loaded` | open lobby (settings, PIN) | `lobby` | settings valid |
+| `lobby` | start | `question_ready` | ≥ 1 participant |
+| `question_ready` | get-ready timer ends | `question_open` | — |
+| `question_open` | timer ends, all eligible answered, or skip | `question_closed` | — |
+| `question_closed` | next (host, or autopilot delay) | `question_ready` | more questions remain |
+| `question_closed` | next (host, or autopilot delay) | `ended` | last question |
+| `lobby`, `question_closed` | pause | `paused` | — |
+| `paused` | resume | previous state | autopilot timer restarts |
+| any except `ended` | end (confirmed) | `ended` | — |
+| `ended` | cloud confirms results | `submitted` | — |
+
+Registration is accepted in `lobby`, and in any later state before `ended` if late joining is on. After a crash, the engine replays the saved actions and resumes in `paused`.
+
+---
+
+## 4. Messages between the engine and the screens
+
+Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **1**); a mismatch is refused with `protocol_mismatch`.
+
+### 4.1 Channels
+
+| Namespace | Used by | Handshake |
+| --- | --- | --- |
+| `/play` | Student phones | `{ v, sessionToken? }` |
+| `/screen` | TV (read-only) | `{ v }` |
+| `/host` | Game dashboard | `{ v, pin }`. 5 wrong PINs from one address in a minute → locked for 60 s |
+
+On connecting, every client gets `sync:clock { serverNow }` (to correct countdowns for clock differences), then the current state for its audience.
+
+### 4.2 Events
+
+| Event | Direction | Payload |
+| --- | --- | --- |
+| `player:register` (ack) | phone → engine | `{ fullName, phone }` → `{ ok, participantId, sessionToken, group }` or `{ ok, groups }` (self-select) or `{ ok: false, code }` |
+| `player:resume` (ack) | phone → engine | `{ sessionToken }` → current state for that participant |
+| `group:choose` (ack) | phone → engine | `{ groupId }` |
+| `answer:submit` (ack) | phone → engine | `{ questionIndex, option }` → `{ ok }` or `{ ok: false, code }` |
+| `host:configure` | dashboard → engine | session settings |
+| `host:start`, `host:next`, `host:skip`, `host:pause`, `host:resume`, `host:end` | dashboard → engine | `{}` |
+| `host:moveParticipant`, `host:removeParticipant` | dashboard → engine | `{ participantId, groupId? }` |
+| `state:lobby` | engine → all | exercise details, groups with counts, registered count, join URLs, Wi-Fi name |
+| `state:questionReady` | engine → all | `{ index, total, startsAt }` |
+| `state:questionOpen` | engine → all | `{ index, total, type, prompt, options, imageUrl?, endsAt }` |
+| `state:answerCount` | engine → TV, dashboard | `{ answered, eligible }` (+ per group for the dashboard) |
+| `state:questionClosed` | engine → all | `{ index, distribution, correct? , groupScores, standings }`; `correct` only in `answer_and_stats` (always for the dashboard) |
+| `you:result` | engine → one phone | `{ index, correct? , groupPosition }` |
+| `state:paused`, `state:resumed` | engine → all | `{}` |
+| `state:ended` | engine → all | `{ standings, podium }` |
+| `error` | engine → one client | `{ code, message }` |
+
+**Error codes:** `protocol_mismatch`, `invalid_payload`, `invalid_phone`, `invalid_name`, `lobby_closed`, `session_ended`, `late`, `duplicate`, `not_eligible`, `bad_pin`, `locked_out`, `wrong_state`.
+
+### 4.3 Reconnection
+
+Phones keep `sessionToken` in local storage and send `player:resume` on reconnect. If the token is unknown, the join form returns, and re-entering the same phone number resumes the participant. An answer that wasn't acknowledged is re-sent once on reconnect if the question is still open.
+
+### 4.4 Local web routes
+
+| Route | For | Notes |
+| --- | --- | --- |
+| `/` | Students | Under 150 KB on first load; build target Chrome 87, Safari 15, iOS 15 |
+| `/tv` | The TV | 1920×1080 stage scaled to fit; fullscreen button; screen kept awake |
+| `/host` | The host | Asks for the host PIN |
+| `/health` | Join page check | `200 {"ok":true,"app":"lo-quiz"}`, open to any origin |
+
+Default port: **4747**.
+
+---
+
+## 5. Laptop ↔ cloud API
+
+HTTPS JSON under `/api/console` on the cloud app. Responses: `{ ok: true, data }` or `{ ok: false, code, message }`. After activation, every request carries:
+
+- `Authorization: Bearer <device credential>`
+- `X-LoQuiz-Fingerprint: <machine fingerprint>`
+- `X-LoQuiz-Version: <console version>`
+
+| Method and path | When | Request → response |
+| --- | --- | --- |
+| `POST /activate` | First run | `{ code, deviceProfile }` → `{ deviceId, credential }` or `{ ok: false, code: "ineligible", reasons[] }` |
+| `GET /status` | At start, before downloads | → `{ status: "active" \| "revoked", latestVersion, minimumVersion, serverTime }` |
+| `GET /exercises` | Choosing an exercise | → `[{ id, title, date, questionCount, packageVersion }]` (exercises marked ready) |
+| `GET /exercises/{id}/package` | Download | → `{ packageVersion, exercise, questions[], branding }`; image and logo links are signed, valid 10 minutes; the console saves the files locally |
+| `POST /sessions` | Lobby opens | `{ exerciseId, sessionId, settings }` → `{ accepted }`; `409 session_live` if another session is live for that exercise |
+| `POST /sessions/{id}/heartbeat` | Every 5 s while live | `{ phase, wifiName, localUrl, onlineUrl?, lobbyOpen, registered, groups[] }` → `{}` |
+| `POST /sessions/{id}/results` | Game ends | full results record (§5.4) → `{ received: true }` |
+
+### 5.1 Activation and device registration
+
+1. An admin generates a one-time code on the dashboard: 8 characters from an unambiguous alphabet (no 0/O, 1/I/L), valid 15 minutes, single use. Only its hash is stored.
+2. The console collects a **device profile**: device name (computer name, editable later by an admin), OS name and version, architecture, CPU model, CPU cores, total memory, free disk, console version, and the **fingerprint**: SHA-256 of the OS machine ID (Windows `MachineGuid`, macOS `IOPlatformUUID`, Linux `/etc/machine-id`) plus a fixed app salt. The raw machine ID never leaves the laptop.
+3. The console checks eligibility locally and refuses early with plain reasons. The cloud repeats the check and refuses with `ineligible` and `reasons[]` if it fails.
+   - **Minimum (refused below this):** 64-bit Windows 10+, macOS 12+ or 64-bit Linux; 4 GB memory; 1 GB free disk; 2 CPU cores.
+   - **Recommended (warning below this):** 8 GB memory; 2 GB free disk.
+4. On success the cloud returns a **credential** (`lqd_` + 32 random bytes, base64url) and stores only its SHA-256 hash with the fingerprint and profile.
+5. The credential is valid only with the matching fingerprint. A request with the right credential but a different fingerprint is refused (`device_mismatch`).
+
+### 5.2 Start-up and offline grace
+
+- On every start the console runs a pre-flight check (free memory and disk, network connected, port 4747 free) and shows warnings on the dashboard.
+- It calls `GET /status`. Revoked → stop with a message. Below `minimumVersion` → stop with an update link. Below `latestVersion` → show "Update available".
+- If the cloud can't be reached, an activated console may run an exercise it already downloaded for up to **7 days** since its last successful status check.
+
+### 5.3 Exercise package
+
+Downloaded any time before the session and kept locally with its `packageVersion`. At start, if online, the console compares versions and offers a refresh when a newer one exists.
+
+### 5.4 Results upload
+
+Sent when the game ends; retried with growing delays (5 s up to 5 min) until `received`; kept across restarts; idempotent on `sessionId`. The record contains:
+
+- session id, exercise id, console version, start and end times, settings;
+- questions (index, the question as played, skipped or not);
+- groups (id, name);
+- participants (id, full name, phone, group, removed or not);
+- eligibility for each question (participant → group at opening);
+- answers (participant, question index, option, received time);
+- group results (per-question scores, total, position).
+
+The cloud **recomputes** scores and positions from answers and eligibility using the shared rules, and refuses the record (`inconsistent_results`) if they differ. Records from revoked devices are refused (`device_revoked`).
+
+**Fallback:** the dashboard can save the same record as a file (`lo-quiz-results-<exercise>-<date>.json`). An admin uploads it on the admin dashboard, where it goes through the same checks and is marked as uploaded by file.
+
+---
+
+## 6. Cloud app
+
+One Next.js app (App Router) on Vercel.
+
+### 6.1 Routes
+
+| Route | Access | Purpose |
+| --- | --- | --- |
+| `/` | Public | What Lo! Quiz is; link to join |
+| `/join` | Public | Live quiz status, Wi-Fi name, Join and Join online buttons |
+| `/submit/[token]` | Anyone with the link | Teachers' question submission |
+| `/admin/login` | Public | Admin sign-in |
+| `/admin` | Admin | Exercises |
+| `/admin/exercises/[id]` | Admin | Details, submission link, question review and ordering, mark ready |
+| `/admin/exercises/[id]/results` | Admin | Group results, reports, transcript downloads, results-file upload |
+| `/admin/devices` | Admin | Activation codes, device profiles, rename, revoke |
+| `/admin/branding` | Admin | Church name, logos |
+| `/admin/download` | Admin | Console downloads and pre-flight checklist |
+| `/api/console/*` | Device credential | §5 |
+| `/api/submit/[token]` | Submission token | Create and edit own submissions |
+| `/api/join/status` | Public | Live quiz info for `/join` |
+
+### 6.2 Access
+
+- Supabase Auth, email + password, **sign-ups disabled**. The project lead creates admin users; each needs an `admin_profile` row.
+- Row-level security on **every** table. Signed-in admins with an `admin_profile` row have full access; the public has none.
+- Public routes and the laptop API run on the server with the service-role key (never sent to a browser) and do their own validation.
+
+### 6.3 Question submission
+
+- Link `/submit/[token]`; the token is random and an admin can replace it.
+- Open until the exercise's cut-off or until it's marked ready.
+- The teacher enters name and phone once (remembered in that browser), then submits questions one at a time. Drafts auto-save in the browser.
+- A submission returns an edit key stored in that browser; the teacher can view and edit their own **pending** questions from the same browser only.
+- Limits: 50 questions per teacher per exercise; repeated rapid posts are throttled. Turnstile bot check is built but switched off unless spam appears.
+- Images are shrunk in the browser, then uploaded with a signed upload URL to Supabase Storage.
+
+### 6.4 Join page
+
+- Polls `/api/join/status` every 5 seconds. A session is live if its last heartbeat is under 30 seconds old.
+- Live: title, Wi-Fi name, **Join** (link to the laptop's local address), and **Join online** (ngrok link) if present, with a note to tap "Visit Site" on ngrok's warning page.
+- Best-effort check: fetch `<localUrl>/health` (no-cors, 2 s timeout). Success highlights Join; failure shows "Connect to Wi-Fi *name* first" and keeps the button.
+- Returns nothing but title, Wi-Fi name and links.
+
+### 6.5 Transcripts and reports
+
+- **General transcript** (PDF and CSV): exercise header; best student(s); one row per participant (position, name, phone, group, correct/eligible, percentage); group results; class average.
+- **Individual transcript** (PDF): participant details, score, percentage, position; each question with their answer, the correct answer, right or wrong.
+- **Reports:** participation, group results, most-missed questions, performance by category.
+- CSV: UTF-8 with BOM (opens correctly in Excel). Generated on request.
+
+### 6.6 Data export (later, low priority)
+
+An admin-only button that downloads an exercise's data (questions and results) as a file.
+
+---
+
+## 7. Data
+
+### 7.1 Cloud (Supabase Postgres)
+
+Migrations live in `supabase/migrations/`; this table summarises them.
+
+| Table | Main columns |
+| --- | --- |
+| `admin_profile` | `user_id` → auth.users, `name` |
+| `branding` | one row: `church_name`, `logo_path`, `logo_wide_path` |
+| `exercise` | `id`, `title`, `exercise_date`, `lesson_no`, `lesson_topic`, `bible_passage`, `memory_verse`, `submission_token`, `submission_cutoff`, `status` (draft, collecting, ready, played, archived), `group_min`, `group_max`, `package_version` |
+| `question` | `id`, `exercise_id`, `type`, `category`, `prompt`, `options` (json), `correct_index`, `time_limit_s`, `bible_ref`, `image_path`, `status` (pending, approved, rejected), `position`, `submitter_name`, `submitter_phone`, `edit_key_hash` |
+| `activation_code` | `code_hash`, `expires_at`, `used_at`, `created_by` |
+| `device` | `id`, `name`, `profile` (json), `fingerprint_hash`, `credential_hash`, `status` (active, revoked), `last_seen_at`, `console_version` |
+| `session` | `id`, `exercise_id`, `device_id`, `status` (live, ended, submitted), `settings` (json), `live_state` (json), `last_heartbeat_at`, `started_at`, `ended_at` |
+| `participant` | `id`, `session_id`, `full_name`, `phone`, `group_name`, `removed` |
+| `answer` | `session_id`, `participant_id`, `question_index`, `option`, `is_correct`, `received_at` |
+| `question_result` | `session_id`, `question_index`, `question_id`, `eligible` (json), `skipped` |
+| `group_result` | `session_id`, `group_name`, `per_question` (json), `total`, `position` |
+| `results_upload` | `session_id`, `payload` (json), `source` (console, file), `received_at` |
+
+Storage buckets (private, signed URLs): `branding`, `question-images`.
+
+### 7.2 Laptop (SQLite)
+
+| Table | Holds |
+| --- | --- |
+| `setting` | device id, credential, last status check, cloud URL |
+| `package` | downloaded exercise packages and their image and logo files |
+| `event` | every accepted action of the current session, in order (for crash recovery) |
+| `submission` | the pending results record, attempts, last error |
+
+Stored in the OS app-data folder: `%APPDATA%\LoQuiz` (Windows), `~/Library/Application Support/LoQuiz` (macOS), `~/.local/share/lo-quiz` (Linux).
+
+---
+
+## 8. Quality targets
+
+| Area | Target |
+| --- | --- |
+| Players | 100+ per session; load-tested with 150 simulated phones |
+| Speed | A question appears on phones within 500 ms of the TV on the local Wi-Fi |
+| Student page | Under 150 KB on first load |
+| Devices | As in `architecture.md`, Minimum device requirements |
+| Resilience | Phones reconnect and keep their registration and answers; the engine recovers from a crash by replaying its saved actions |
+| Offline | No internet needed between exercise download and results upload |
+| Accessibility | Colour + letter + shape on every option; TV text at least 32 px at 1080p; WCAG AA contrast |
+
+## 9. Testing
+
+| Level | Covers |
+| --- | --- |
+| Unit | Every rule in §2 (scoring, rounding, ranking, percentages, phone and name rules, question validation) and every row of the state table in §3 |
+| Integration | The engine with simulated phones: a full game, late joiners, reconnection, pause rules, both reveal modes |
+| Cloud | Laptop API (activation, eligibility, fingerprint mismatch, revoked devices, results re-check), submission limits, join status |
+| Security | The public can't read any table; admins can |
+| End to end | Join → play → end across player, TV and dashboard |
+| Field | Real phones on the church Wi-Fi before the first Sunday |
+
+No change to the rules or the engine is merged without tests.

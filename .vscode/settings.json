@@ -1,0 +1,29 @@
+{
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true,
+    "editor.detectIndentation": false,
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "biomejs.biome",
+    "editor.codeActionsOnSave": {
+        "source.fixAll.biome": "explicit",
+        "source.organizeImports.biome": "explicit"
+    },
+    "[markdown]": { "editor.formatOnSave": false },
+    "[sql]": { "editor.formatOnSave": false },
+    "[toml]": { "editor.formatOnSave": false },
+    "[yaml]": { "editor.formatOnSave": false },
+    "files.eol": "\n",
+    "files.insertFinalNewline": true,
+    "js/ts.tsdk.path": "node_modules/typescript/lib",
+    "typescript.tsdk": "node_modules/typescript/lib",
+    "css.lint.unknownAtRules": "ignore",
+    "tailwindCSS.experimental.configFile": {
+        "apps/play/tailwind.config.ts": "apps/play/**",
+        "apps/web/tailwind.config.ts": "apps/web/**"
+    },
+    "search.exclude": {
+        "**/dist": true,
+        "**/.next": true,
+        "bun.lock": true
+    }
+}

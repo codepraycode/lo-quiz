@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+
+# Secrets and local data
+.env
+.env.*
+!.env.example
+.data/
+
+supabase/.temp/
+supabase/.branches/
+
+.claude/settings.local.json
+.DS_Store

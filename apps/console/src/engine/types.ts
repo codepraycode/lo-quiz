@@ -65,6 +65,7 @@ export type Action =
     | { type: "choose_group"; participantId: string; groupIndex: number }
     | { type: "move_participant"; participantId: string; groupIndex: number }
     | { type: "remove_participant"; participantId: string }
+    | { type: "answer"; participantId: string; questionIndex: number; option: number }
     | { type: "start" }
     | { type: "next" }
     // Sent when the time given by `nextTickAt` arrives.
@@ -79,7 +80,8 @@ export type RejectionCode =
     | "lobby_closed"
     | "session_ended"
     | "not_eligible"
-    | "duplicate";
+    | "duplicate"
+    | "late";
 
 /** Something that happened. What each screen may see of it is decided elsewhere. */
 export type GameEvent =
@@ -92,6 +94,7 @@ export type GameEvent =
     | { type: "participant_removed"; participantId: string }
     | { type: "question_ready"; questionIndex: number }
     | { type: "question_opened"; questionIndex: number }
+    | { type: "answer_accepted"; participantId: string; questionIndex: number }
     | { type: "question_closed"; questionIndex: number }
     | { type: "game_ended" }
     | { type: "rejected"; code: RejectionCode };

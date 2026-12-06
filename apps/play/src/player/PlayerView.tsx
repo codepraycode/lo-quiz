@@ -15,6 +15,7 @@ export type PlayerActions = {
 type Props = PlayerActions & {
     state: PlayerState;
     clockOffset: number;
+    online: boolean;
     sending: number | null;
     problem: string | null;
 };
@@ -38,7 +39,7 @@ function Countdown({ until, clockOffset }: { until: number; clockOffset: number 
 const place = (group: string | null, position: number | null) =>
     group !== null && position !== null ? strings.place(group, ordinal(position)) : group;
 
-export function PlayerView({ state, clockOffset, sending, problem, ...actions }: Props) {
+export function PlayerView({ state, online, clockOffset, sending, problem, ...actions }: Props) {
     switch (state.screen) {
         case "waiting":
             return (
@@ -99,6 +100,7 @@ export function PlayerView({ state, clockOffset, sending, problem, ...actions }:
                     // A fresh countdown for each question.
                     key={state.index}
                     state={state}
+                    online={online}
                     clockOffset={clockOffset}
                     sending={sending}
                     problem={problem}

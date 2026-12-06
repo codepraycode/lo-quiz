@@ -36,3 +36,5 @@ How to keep this file:
   after a restart. The TV and host screens are still to come.
 - Player screens: join with a name and phone number, choose a group, answer, and see your result
   and your group's place.
+- A phone that drops off the Wi-Fi shows "Reconnecting…", comes back as the same student and sends
+  an answer that didn't get through, if the question is still open.

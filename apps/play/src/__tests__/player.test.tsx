@@ -35,11 +35,12 @@ const closed = (own: Partial<Closed["you"]>, skipped = false): Closed => ({
 });
 
 /** The screen as text, after checking that the console could really send it. */
-function show(state: PlayerState, sending: number | null = null) {
+function show(state: PlayerState, sending: number | null = null, online = true) {
     playerStateSchema.parse(state);
     return renderToStaticMarkup(
         <PlayerView
             state={state}
+            online={online}
             clockOffset={0}
             sending={sending}
             problem={null}
@@ -82,6 +83,12 @@ describe("player screens", () => {
             expect(screen).toContain("Locked in");
             expect(screen).toContain('disabled=""');
         }
+    });
+
+    test("offline, a tap is not called locked in until the console has it", () => {
+        expect(show(open(), 1, false)).toContain("Not sent yet");
+        expect(show(open(), 1, false)).not.toContain("Locked in");
+        expect(show(open({ option: 1 }), null, false)).toContain("Locked in");
     });
 
     test("a late joiner is told why they can't answer", () => {

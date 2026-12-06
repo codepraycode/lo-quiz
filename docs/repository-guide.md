@@ -35,7 +35,7 @@ The skeleton is in place. Most of the product is still to be built, which means 
 |---|---|---|
 | Shared rules | Phone and name checks, scoring, rounding, ranking, question rules, session settings, group assignment, exercise package, protocol version, colours | Game and API message formats |
 | Console | Web server, `/health`, Socket.IO handshake, single-file executable, the complete game engine, exercise files, player, TV and host channels, host PIN, saving and recovering a game | Cloud bridge |
-| Game screens | Three routes, the player screens, the TV stage | TV and host screens, the phone's reconnecting banner |
+| Game screens | Three routes, the player screens, the TV stage | TV and host screens |
 | Cloud app | Home page | Admin sign-in and dashboard, `/join`, `/submit`, laptop API |
 | Database | All tables, access rules, sample data, access tests | |
 | Tooling | CI, release workflow, git hooks, setup scripts | |

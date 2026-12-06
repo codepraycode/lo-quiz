@@ -20,6 +20,8 @@ export function useChannel<State>(
     namespace: "/play" | "/screen" | "/host",
     schema: z.ZodType<State>,
     auth: () => object = () => ({}),
+    /** Called with the first state after each connection and reconnection. */
+    onFresh?: (state: State) => void,
 ): Channel<State> {
     const [state, setState] = useState<State | null>(null);
     const [connected, setConnected] = useState(false);
@@ -29,14 +31,18 @@ export function useChannel<State>(
     // Read at every (re)connection, so it can change without a new socket.
     const authRef = useRef(auth);
     authRef.current = auth;
+    const onFreshRef = useRef(onFresh);
+    onFreshRef.current = onFresh;
 
     useEffect(() => {
         const connection = io(namespace, {
             auth: (done) => done({ v: PROTOCOL_VERSION, ...authRef.current() }),
         });
         socket.current = connection;
+        let awaitingState = true;
 
         connection.on("connect", () => {
+            awaitingState = true;
             setConnected(true);
             setRefused(null);
         });
@@ -49,8 +55,11 @@ export function useChannel<State>(
         connection.on("state", (data) => {
             const parsed = schema.safeParse(data);
             // A state this page can't read means it is from another version.
-            if (parsed.success) setState(parsed.data);
-            else setRefused("protocol_mismatch");
+            if (!parsed.success) return setRefused("protocol_mismatch");
+            setState(parsed.data);
+            if (!awaitingState) return;
+            awaitingState = false;
+            onFreshRef.current?.(parsed.data);
         });
         return () => {
             connection.close();
@@ -58,8 +67,10 @@ export function useChannel<State>(
     }, [namespace, schema]);
 
     const send = useCallback(async (event: string, payload: object = {}) => {
+        // Socket.IO would queue it and send it later by itself. Sending late is our decision.
+        if (!socket.current?.connected) return null;
         try {
-            return await socket.current?.timeout(5000).emitWithAck(event, payload);
+            return await socket.current.timeout(5000).emitWithAck(event, payload);
         } catch {
             return null;
         }

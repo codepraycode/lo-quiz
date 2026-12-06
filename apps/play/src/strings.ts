@@ -23,6 +23,7 @@ export const strings = {
     paused: "Paused",
     questionOf: (n: number, total: number) => `Question ${n} of ${total}`,
     lockedIn: "Locked in",
+    notSent: "Not sent yet. It will go when you're back online.",
     timeUp: "Time's up",
     nextQuestion: "You'll play from the next question",
     correct: "Correct!",

@@ -60,12 +60,21 @@ bun run dev
 | Open | You should see |
 | --- | --- |
 | <http://localhost:3000> | The Lo! Quiz home page |
-| <http://localhost:5173> | Player screen, saying **Connected** |
-| <http://localhost:5173/tv> | TV screen, saying **Connected** |
-| <http://localhost:5173/host> | Game dashboard placeholder |
+| <http://localhost:5173> | Player screen, saying **Not started yet** |
+| <http://localhost:5173/tv> | TV screen, saying **Not started yet** |
+| <http://localhost:5173/host> | Game dashboard, asking for the host PIN |
 | <http://localhost:4747/health> | `{"ok":true,"app":"lo-quiz"}` |
 
-Stop with `Ctrl+C`. The screens are placeholders for now: the game is still being built.
+To try a game, copy the sample exercise to where the console looks for them:
+
+```bash
+cp apps/console/sample/sample-exercise.json apps/console/.data/exercises/
+```
+
+Then open the dashboard, choose **Set a new PIN**, open a lobby and join from another tab. The
+cloud app and its question editor are still being built.
+
+Stop with `Ctrl+C`.
 
 Before opening a pull request, run `bun run check`. Stuck? See
 [Troubleshooting](docs/project-setup.md#9-troubleshooting).

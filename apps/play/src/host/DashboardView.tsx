@@ -1,0 +1,58 @@
+import { strings } from "../strings";
+import { canChange, controlsFor, type Session } from "./controls";
+import { LiveView } from "./LiveView";
+import { Participants } from "./Participants";
+import { SettingsForm } from "./SettingsForm";
+import { BUTTON, PANEL, PRIMARY, type Run } from "./ui";
+
+type Props = { state: Session; clockOffset: number; busy: boolean; run: Run };
+
+/** A game in progress: two columns on the laptop, one on a phone. */
+export function DashboardView({ state, clockOffset, busy, run }: Props) {
+    const text = strings.dashboard;
+    const paused = "paused" in state && state.paused;
+
+    return (
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <div className="space-y-4">
+                <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 bg-night py-2">
+                    {controlsFor(state).map((control) => (
+                        <button
+                            key={control.event}
+                            type="button"
+                            className={control.primary ? PRIMARY : BUTTON}
+                            disabled={busy || control.disabled}
+                            onClick={() => {
+                                if (control.confirm && !window.confirm(control.confirm)) return;
+                                run(control.event);
+                            }}
+                        >
+                            {control.label}
+                        </button>
+                    ))}
+                    {paused && <span className="font-bold text-gold">{strings.paused}</span>}
+                </div>
+                <LiveView state={state} clockOffset={clockOffset} run={run} />
+                {state.screen !== "ended" && (
+                    <details className={PANEL} open={state.screen === "lobby"}>
+                        <summary className="cursor-pointer text-lg font-semibold">
+                            {text.settings}
+                        </summary>
+                        <div className="pt-3">
+                            <SettingsForm
+                                // Starts again from what the console has, whenever that changes.
+                                key={JSON.stringify(state.settings)}
+                                settings={state.settings}
+                                groupLimits={state.groupLimits}
+                                started={state.screen !== "lobby"}
+                                disabled={busy || !canChange(state)}
+                                run={run}
+                            />
+                        </div>
+                    </details>
+                )}
+            </div>
+            <Participants state={state} run={run} />
+        </div>
+    );
+}

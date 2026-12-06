@@ -33,10 +33,12 @@ How to keep this file:
 - MIT licence, with third-party notices in release downloads.
 - The console can run a game from an exercise file in its `exercises` folder, with the host
   controls behind a PIN set on the laptop. It saves the game as it goes and brings it back paused
-  after a restart. The host screen is still to come.
+  after a restart.
 - Player screens: join with a name and phone number, choose a group, answer, and see your result
   and your group's place.
 - A phone that drops off the Wi-Fi shows "Reconnecting…", comes back as the same student and sends
   an answer that didn't get through, if the question is still open.
 - TV screens: a lobby with a QR code to join, the question and countdown, answer counts with
   group standings, and a final podium.
+- Game dashboard for the host: choose an exercise, change the settings, move or remove people, and
+  start, pause, skip and end the game. It works on the laptop or a phone.

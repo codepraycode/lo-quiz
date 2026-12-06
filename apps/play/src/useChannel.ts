@@ -46,7 +46,11 @@ export function useChannel<State>(
             setConnected(true);
             setRefused(null);
         });
-        connection.on("disconnect", () => setConnected(false));
+        connection.on("disconnect", (reason) => {
+            setConnected(false);
+            // The console closed it on purpose, so it won't reconnect by itself.
+            if (reason === "io server disconnect") setRefused("signed_out");
+        });
         connection.on("connect_error", (error) => setRefused(error.message));
         connection.on("sync:clock", (data) => {
             const clock = syncClockSchema.safeParse(data);

@@ -4,6 +4,7 @@ import { answer } from "./answer";
 import { control } from "./controls";
 import { changeGroup } from "./groups";
 import { runQuestionCycle } from "./question-cycle";
+import { recover } from "./recovery";
 import { register } from "./register";
 import { reject } from "./reject";
 import type { Action, GameState, Step } from "./types";
@@ -45,6 +46,8 @@ export function step(state: GameState, action: Action, now: number): Step {
         case "end":
         case "results_received":
             return control(state, action, now);
+        case "recover":
+            return recover(state);
         case "open_lobby": {
             if (state.phase !== "loaded") return reject(state, "wrong_state");
 

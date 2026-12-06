@@ -137,7 +137,7 @@ The engine is a pure function: **(state, action, now) → (new state, events)**.
 | any with a session, except `ended` | end (confirmed) | `ended` | — |
 | `ended` | cloud confirms results | `submitted` | — |
 
-Registration is accepted in `lobby`, and in any later state before `ended` if late joining is on; pausing in the lobby doesn't count as later. After a crash, the engine replays the saved actions and resumes in `paused`.
+Registration is accepted in `lobby`, and in any later state before `ended` if late joining is on; pausing in the lobby doesn't count as later. After a crash, the engine replays the saved actions and resumes in `paused`. A question that was open is dropped with its answers, and resuming counts down to it again. The recovery is saved like any action, so a second crash recovers too. An ended game stays ended.
 
 ---
 

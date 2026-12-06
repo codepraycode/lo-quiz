@@ -1,4 +1,4 @@
-import { closeQuestion, session } from "./question-cycle";
+import { closeQuestion, getReady, session } from "./question-cycle";
 import { reject } from "./reject";
 import type { Action, GameState, Session, Step } from "./types";
 
@@ -37,6 +37,11 @@ export function control(state: GameState, action: ControlAction, now: number): S
             };
         case "resume":
             if (state.phase !== "paused") return reject(state, "wrong_state");
+            // Only after a crash: count down to the question again.
+            if (state.resumeTo === "question_ready") {
+                const ready = getReady(state, now);
+                return { state: ready.state, events: [{ type: "resumed" }, ...ready.events] };
+            }
             return {
                 state:
                     state.resumeTo === "lobby"

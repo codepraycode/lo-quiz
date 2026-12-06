@@ -43,7 +43,7 @@ export type GameState =
     // The question about to open is number `runs.length`.
     | (Session & { phase: "question_ready"; opensAt: number })
     | (Session & { phase: "question_closed"; closedAt: number })
-    | (Session & { phase: "paused"; resumeTo: "lobby" | "question_closed" });
+    | (Session & { phase: "paused"; resumeTo: "lobby" | "question_ready" | "question_closed" });
 
 export type SessionPhase = Exclude<GameState["phase"], "idle" | "loaded">;
 
@@ -75,6 +75,8 @@ export type Action =
     | { type: "end" }
     // The cloud has confirmed that it has the results.
     | { type: "results_received" }
+    // Sent once after replaying a saved game.
+    | { type: "recover" }
     | { type: "next" }
     // Sent when the time given by `nextTickAt` arrives.
     | { type: "tick" };
@@ -107,6 +109,7 @@ export type GameEvent =
     | { type: "game_ended" }
     | { type: "paused" }
     | { type: "resumed" }
+    | { type: "recovered" }
     | { type: "results_submitted" }
     | { type: "rejected"; code: RejectionCode };
 

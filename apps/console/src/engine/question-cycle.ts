@@ -22,7 +22,7 @@ export const session = ({
 });
 
 /** The next question is the one after those already run. */
-function getReady(state: InSession, now: number): Step {
+export function getReady(state: InSession, now: number): Step {
     return {
         state: {
             ...session(state),

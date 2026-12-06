@@ -42,12 +42,29 @@ function latestRun(state: Session): QuestionRun {
     return run;
 }
 
-const getReady = (state: InSession & { phase: "question_ready" }) => ({
+// The question about to open.
+const upcoming = (state: Session) => ({
     screen: "question_ready" as const,
     index: state.runs.length,
     total: state.exercise.questions.length,
+});
+
+const getReady = (state: InSession & { phase: "question_ready" }) => ({
+    ...upcoming(state),
     startsAt: state.opensAt,
 });
+
+/** The screen that "Paused" goes over. */
+function behindPause(state: InSession & { phase: "paused" }, reveal: boolean) {
+    switch (state.resumeTo) {
+        case "lobby":
+            return lobby(state);
+        case "question_ready":
+            return upcoming(state);
+        case "question_closed":
+            return closedQuestion(state, reveal);
+    }
+}
 
 /** The question without its answer. */
 function openQuestion(state: Session) {
@@ -133,13 +150,7 @@ export function tvView(state: GameState) {
         case "question_closed":
             return closedQuestion(state, revealed(state));
         case "paused":
-            // "Paused" goes over the last screen.
-            return {
-                ...(state.resumeTo === "lobby"
-                    ? lobby(state)
-                    : closedQuestion(state, revealed(state))),
-                paused: true,
-            };
+            return { ...behindPause(state, revealed(state)), paused: true };
         case "ended":
         case "submitted":
             return ended(state);
@@ -251,10 +262,7 @@ function hostScreen(state: InSession) {
         case "question_closed":
             return closedQuestion(state, true);
         case "paused":
-            return {
-                ...(state.resumeTo === "lobby" ? lobby(state) : closedQuestion(state, true)),
-                paused: true,
-            };
+            return { ...behindPause(state, true), paused: true };
         case "ended":
         case "submitted":
             return ended(state);

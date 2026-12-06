@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { hostStateSchema, playerStateSchema, tvStateSchema } from "@lo-quiz/shared";
 import { step } from "../step";
 import type { Action, GameState } from "../types";
 import { hostView, playerView, tvView } from "../views";
@@ -69,6 +70,27 @@ const expectNone = (view: unknown, secrets: string[]) => {
     const text = JSON.stringify(view);
     for (const secret of secrets) expect(text).not.toContain(secret);
 };
+
+describe("what is sent", () => {
+    const stagesToCheck = [
+        ...everyStage,
+        ...Object.values(hidden),
+        after(shown.lobby, { type: "pause" }),
+        after(shown.closed, { type: "pause" }),
+        after(shown.ready, { type: "recover" }),
+        after(shown.answered, { type: "skip" }),
+        play(load),
+    ];
+
+    // The schemas are strict, so an extra field fails here.
+    test("every view matches its message format", () => {
+        for (const state of stagesToCheck) {
+            tvStateSchema.parse(tvView(state));
+            hostStateSchema.parse(hostView(state));
+            for (const id of [null, ...ids]) playerStateSchema.parse(playerView(state, id));
+        }
+    });
+});
 
 describe("no leaks, at any stage", () => {
     test("the TV never has anything about a person", () => {

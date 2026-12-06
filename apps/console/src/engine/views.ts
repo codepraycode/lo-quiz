@@ -4,6 +4,7 @@
 // participant, a question, a run or the exercise into a view, or something added to them
 // later (or the correct answer today) goes out with it.
 
+import type { HostState, PlayerState, TvState } from "@lo-quiz/shared";
 import { standings } from "./standings";
 import type { GameState, Participant, QuestionRun, Session } from "./types";
 
@@ -139,7 +140,7 @@ function ended(state: InSession) {
 }
 
 /** The TV: groups only, never a person. */
-export function tvView(state: GameState) {
+export function tvView(state: GameState): TvState {
     if (state.phase === "idle" || state.phase === "loaded") return { screen: "waiting" as const };
 
     switch (state.phase) {
@@ -175,7 +176,7 @@ function ownResult(state: Session, participant: Participant) {
 }
 
 /** One student's phone: the room's information, plus their own and nobody else's. */
-export function playerView(state: GameState, participantId: string | null) {
+export function playerView(state: GameState, participantId: string | null): PlayerState {
     if (state.phase === "idle" || state.phase === "loaded") return { screen: "waiting" as const };
 
     const participant = state.participants.find((p) => p.id === participantId);
@@ -272,12 +273,16 @@ function hostScreen(state: InSession) {
 }
 
 /** The game dashboard: the correct answer and who is here, but never anyone's results. */
-export function hostView(state: GameState) {
+export function hostView(state: GameState): HostState {
     if (state.phase === "idle" || state.phase === "loaded") return { screen: "waiting" as const };
 
     return {
         ...hostScreen(state),
         settings: structuredClone(state.settings),
+        groupLimits: {
+            min: state.exercise.exercise.groupMin,
+            max: state.exercise.exercise.groupMax,
+        },
         participants: roster(state),
     };
 }

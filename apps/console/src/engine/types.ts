@@ -1,4 +1,4 @@
-import type { ExercisePackage, SessionSettings } from "@lo-quiz/shared";
+import type { ErrorCode, ExercisePackage, SessionSettings } from "@lo-quiz/shared";
 
 // Names follow docs/domain-model.md. Everything here is plain JSON data.
 // A group is its index in `settings.groupNames`.
@@ -85,17 +85,7 @@ export type Action =
     // Sent when the time given by `nextTickAt` arrives.
     | { type: "tick" };
 
-// The error codes of spec §4.2 that the engine uses.
-export type RejectionCode =
-    | "wrong_state"
-    | "invalid_payload"
-    | "invalid_name"
-    | "invalid_phone"
-    | "lobby_closed"
-    | "session_ended"
-    | "not_eligible"
-    | "duplicate"
-    | "late";
+export type RejectionCode = Exclude<ErrorCode, "protocol_mismatch" | "bad_pin" | "locked_out">;
 
 /** Something that happened. What each screen may see of it is decided elsewhere. */
 export type GameEvent =

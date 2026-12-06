@@ -152,7 +152,7 @@ Registration is accepted in `lobby`, and in any later state before `ended` if la
 
 ## 4. Messages between the engine and the screens
 
-Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **1**); a mismatch is refused with `protocol_mismatch`.
+Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **2**); a mismatch is refused with `protocol_mismatch`.
 
 ### 4.1 Channels
 
@@ -166,24 +166,37 @@ On connecting, every client gets `sync:clock { serverNow }` (to correct countdow
 
 ### 4.2 Events
 
-| Event | Direction | Payload |
+**Console → screens**
+
+| Event | To | Payload |
 | --- | --- | --- |
-| `player:register` (ack) | phone → engine | `{ fullName, phone }` → `{ ok, participantId, sessionToken, group }` or `{ ok, groups }` (self-select) or `{ ok: false, code }` |
-| `player:resume` (ack) | phone → engine | `{ sessionToken }` → current state for that participant |
-| `group:choose` (ack) | phone → engine | `{ groupId }` |
-| `answer:submit` (ack) | phone → engine | `{ questionIndex, option }` → `{ ok }` or `{ ok: false, code }` |
-| `host:configure` | dashboard → engine | all session settings (§2.3) |
-| `host:start`, `host:next`, `host:skip`, `host:pause`, `host:resume`, `host:end` | dashboard → engine | `{}` |
-| `host:moveParticipant`, `host:removeParticipant` | dashboard → engine | `{ participantId, groupId? }` |
-| `state:lobby` | engine → all | exercise details, groups with counts, registered count, join URLs, Wi-Fi name |
-| `state:questionReady` | engine → all | `{ index, total, startsAt }` |
-| `state:questionOpen` | engine → all | `{ index, total, type, prompt, options, imageUrl?, endsAt }` |
-| `state:answerCount` | engine → TV, dashboard | `{ answered, eligible }` (+ per group for the dashboard) |
-| `state:questionClosed` | engine → all | `{ index, distribution, correct?, skipped, groupScores, standings }`; `correct` only in `answer_and_stats` (always for the dashboard) |
-| `you:result` | engine → one phone | `{ index, correct? , groupPosition }` |
-| `state:paused`, `state:resumed` | engine → all | `{}` |
-| `state:ended` | engine → all | `{ standings, podium }` |
-| `error` | engine → one client | `{ code, message }` |
+| `sync:clock` | each client, on connect | `{ serverNow }` |
+| `state` | each client | Everything that screen may show now (§2.8). Sent on connect and after every change |
+| `error` | one client | `{ code, message }` |
+
+A `state` message names its `screen`: `waiting`, `lobby`, `question_ready`, `question_open`, `question_closed` or `ended`; a phone may also get `join`, `removed`, `choose_group` or `paused`. The TV and dashboard get `paused: true` over the screen behind the pause. The exact fields are the Zod schemas in `packages/shared/src/screen-states.ts`:
+
+- The TV never gets anything about a person. A phone gets its own details under `you`, and nothing about anyone else.
+- `correct` is present only when it may be shown: after the question closes in `answer_and_stats`, and always (for scored questions) on the dashboard.
+- Lobby screens carry `join: { url, wifiName }` for the TV and dashboard.
+
+**Screens → console.** Every message is acknowledged with `{ ok: true }` or `{ ok: false, code }`.
+
+| Event | From | Payload |
+| --- | --- | --- |
+| `player:register` | phone | `{ fullName, phone }` → also `participantId`, `sessionToken` |
+| `player:resume` | phone | `{ sessionToken }` |
+| `group:choose` | phone | `{ groupIndex }` |
+| `answer:submit` | phone | `{ questionIndex, option }` |
+| `host:exercises` | dashboard | `{}` → also `exercises` (files, with any problem), `wifiName` |
+| `host:openLobby` | dashboard | `{ file, settings }` |
+| `host:setWifiName` | dashboard | `{ wifiName }` (up to 32 characters, remembered) |
+| `host:configure` | dashboard | `{ settings }`: all session settings (§2.3) |
+| `host:start`, `host:next`, `host:skip`, `host:pause`, `host:resume`, `host:end`, `host:newGame` | dashboard | `{}` |
+| `host:moveParticipant` | dashboard | `{ participantId, groupIndex }` |
+| `host:removeParticipant` | dashboard | `{ participantId }` |
+
+Groups are identified by their index, counting from 0.
 
 **Error codes:** `protocol_mismatch`, `invalid_payload`, `invalid_phone`, `invalid_name`, `lobby_closed`, `session_ended`, `late`, `duplicate`, `not_eligible`, `bad_pin`, `locked_out`, `wrong_state`.
 

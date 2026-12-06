@@ -1,7 +1,16 @@
+import { Stage } from "../components/Stage";
 import { strings } from "../strings";
 import { useConnection } from "../useConnection";
+import { useWakeLock } from "../useWakeLock";
 import { Screen } from "./Screen";
 
 export default function Tv() {
-    return <Screen title={strings.tv} status={useConnection("/screen")} />;
+    useWakeLock();
+    const status = useConnection("/screen");
+
+    return (
+        <Stage>
+            <Screen title={strings.tv} status={status} />
+        </Stage>
+    );
 }

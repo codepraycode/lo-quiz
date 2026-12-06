@@ -29,7 +29,6 @@ Everything these need is finished.
 
 | Level | ID | Task |
 | --- | --- | --- |
-| 🟢 Starter | M2-02 | TV stage: fixed 1920×1080 scaled to fit, fullscreen button, screen kept awake (§4.4) |
 | 🟢 Starter | M2-03 | Bundle the two fonts for the TV; the player page stays under 150 KB |
 | 🟢 Starter | M3-07 | Shrink an image in the browser: longest side about 1280 px, under 1 MB (§2.2) |
 | 🟢 Starter | M4-01 | Activation code generator: 8 unambiguous characters, stored as a hash (§5.1) |
@@ -42,6 +41,7 @@ Everything these need is finished.
 | 🟡 Intermediate | M6-01 | Load test with 150 simulated phones (§8) |
 | 🟡 Intermediate | M4-03 | Collect the device profile and machine fingerprint (§5.1) |
 | 🟡 Intermediate | M2-09 | Player screens: join, group, answer, result |
+| 🟡 Intermediate | M2-11 | TV screens: lobby with QR code, question, statistics, standings, podium |
 | 🔴 Advanced | M3-01 | Admin sign-in and protected `/admin` pages (§6.2) |
 
 ## Milestones
@@ -101,7 +101,7 @@ The exercise is loaded from a file here, in the same format the cloud will send 
 | Done | ID | Task | Level | Needs | Where |
 | --- | --- | --- | --- | --- | --- |
 | ✅ | M2-01 | Answer option button: letter, shape and colour, readable at 360 px (§2.2, §8) | 🟢 Starter | — | `apps/play` |
-| ⬜ | M2-02 | TV stage: fixed 1920×1080 scaled to fit, fullscreen button, screen kept awake (§4.4) | 🟢 Starter | — | `apps/play` |
+| ✅ | M2-02 | TV stage: fixed 1920×1080 scaled to fit, fullscreen button, screen kept awake (§4.4) | 🟢 Starter | — | `apps/play` |
 | ⬜ | M2-03 | Bundle the two fonts for the TV; the player page stays under 150 KB | 🟢 Starter | — | `apps/play` |
 | ✅ | M2-04 | Host PIN lockout rule: 5 wrong in a minute locks for 60 s (§4.1) | 🟢 Starter | — | `apps/console` |
 | ✅ | M2-05 | Socket.IO message schemas (§4.2) | 🟡 Intermediate | M1-11 | `packages/shared` |

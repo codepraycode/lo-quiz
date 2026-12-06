@@ -7,4 +7,5 @@ export const strings = {
     connected: "Connected",
     reconnecting: "Reconnecting…",
     outdated: "Please reload this page",
+    fullscreen: "Full screen",
 } as const;

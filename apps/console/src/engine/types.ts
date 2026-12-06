@@ -32,21 +32,19 @@ export type Session = {
     runs: QuestionRun[];
 };
 
-// Later tasks give these phases fields of their own.
-export type SessionPhase =
-    | "lobby"
-    | "question_ready"
-    | "question_open"
-    | "question_closed"
-    | "paused"
-    | "ended"
-    | "submitted";
+// Phases that have no fields of their own (so far).
+type PlainPhase = "lobby" | "question_open" | "paused" | "ended" | "submitted";
 
 /** The phases of spec §3. Only a phase with a session has participants. */
 export type GameState =
     | { phase: "idle" }
     | { phase: "loaded"; exercise: ExercisePackage }
-    | (Session & { phase: SessionPhase });
+    | (Session & { phase: PlainPhase })
+    // The question about to open is number `runs.length`.
+    | (Session & { phase: "question_ready"; opensAt: number })
+    | (Session & { phase: "question_closed"; closedAt: number });
+
+export type SessionPhase = Exclude<GameState["phase"], "idle" | "loaded">;
 
 /**
  * Something that is asked of the engine. Whatever must be random (ids, tokens) is made by
@@ -66,7 +64,11 @@ export type Action =
       }
     | { type: "choose_group"; participantId: string; groupIndex: number }
     | { type: "move_participant"; participantId: string; groupIndex: number }
-    | { type: "remove_participant"; participantId: string };
+    | { type: "remove_participant"; participantId: string }
+    | { type: "start" }
+    | { type: "next" }
+    // Sent when the time given by `nextTickAt` arrives.
+    | { type: "tick" };
 
 // The error codes of spec §4.2 that the engine uses.
 export type RejectionCode =
@@ -88,6 +90,10 @@ export type GameEvent =
     | { type: "group_chosen"; participantId: string }
     | { type: "participant_moved"; participantId: string }
     | { type: "participant_removed"; participantId: string }
+    | { type: "question_ready"; questionIndex: number }
+    | { type: "question_opened"; questionIndex: number }
+    | { type: "question_closed"; questionIndex: number }
+    | { type: "game_ended" }
     | { type: "rejected"; code: RejectionCode };
 
 export type Step = { state: GameState; events: GameEvent[] };

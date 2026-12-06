@@ -1,6 +1,7 @@
 import { exercisePackageSchema, sessionSettingsSchema } from "@lo-quiz/shared";
 import { z } from "zod";
 import { changeGroup } from "./groups";
+import { runQuestionCycle } from "./question-cycle";
 import { register } from "./register";
 import { reject } from "./reject";
 import type { Action, GameState, Step } from "./types";
@@ -11,7 +12,7 @@ export const initialState: GameState = { phase: "idle" };
  * The game engine (spec §3). Pure: no clock, network, disk or randomness.
  * `now` is the laptop's time in milliseconds. Save accepted actions with it, for replay.
  */
-export function step(state: GameState, action: Action, _now: number): Step {
+export function step(state: GameState, action: Action, now: number): Step {
     switch (action.type) {
         case "load_exercise": {
             if (state.phase !== "idle") return reject(state, "wrong_state");
@@ -30,6 +31,10 @@ export function step(state: GameState, action: Action, _now: number): Step {
         case "move_participant":
         case "remove_participant":
             return changeGroup(state, action);
+        case "start":
+        case "next":
+        case "tick":
+            return runQuestionCycle(state, action, now);
         case "open_lobby": {
             if (state.phase !== "loaded") return reject(state, "wrong_state");
 

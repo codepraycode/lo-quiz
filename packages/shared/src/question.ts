@@ -29,6 +29,9 @@ export const QUESTION_LIMITS = {
     maxTimeS: 120,
 } as const;
 
+/** An answer this long after the deadline still counts (spec §2.5). */
+export const ANSWER_GRACE_MS = 250;
+
 export const TRUE_FALSE_OPTIONS = ["True", "False"] as const;
 
 /** The time to play a question for: its own limit, or the type's default. */

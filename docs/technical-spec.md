@@ -82,7 +82,7 @@ Settings and group changes are accepted only in the lobby, while paused, or betw
 
 - One answer per participant per question; the first accepted answer counts and cannot be changed.
 - An answer is accepted if the engine receives it before the question's deadline + 250 ms. Deadlines are the laptop's clock.
-- A question closes when its timer ends or when every eligible participant has answered.
+- A question closes when its timer ends or when every eligible participant has answered. The timer closes it 250 ms after the deadline, so the grace applies.
 - **Eligible** for a question means registered, not removed, and in a group when the question opens. The eligible list (participant → group) is recorded at that moment and never changes.
 - A skipped question is closed immediately and is not scored.
 

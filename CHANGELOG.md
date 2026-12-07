@@ -20,6 +20,7 @@ How to keep this file:
 
 ### Added
 
+- Link previews: sharing the Lo! Quiz address in WhatsApp, Facebook, X, Slack or Telegram shows the title, a short description and a 1200 × 630 picture with the RCCG and YAYA logos. Set `NEXT_PUBLIC_SITE_URL` if the site gets a custom domain.
 - Game PIN: when a quiz is on in the cloud, the TV and the host dashboard show a six-digit PIN, and students can type it on the Lo! Quiz home page to find their room's quiz.
 - A real home page, with a game PIN box, how it works, and the quizzes that are live.
 - Project foundations: console, game screens, cloud app and shared rules in one repository.

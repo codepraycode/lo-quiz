@@ -10,7 +10,7 @@ import { SubmitForm } from "./SubmitForm";
 
 // The address holds the secret: keep it out of search engines and other sites' logs.
 export const metadata: Metadata = {
-    title: "Send a question · Lo! Quiz",
+    title: "Send a question",
     robots: { index: false, follow: false },
     referrer: "no-referrer",
 };

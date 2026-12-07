@@ -7,7 +7,7 @@ import { renameDevice, revokeDevice } from "./actions";
 import { NewCodePanel } from "./NewCodePanel";
 import { RevokeButton } from "./RevokeButton";
 
-export const metadata: Metadata = { title: "Devices · Lo! Quiz" };
+export const metadata: Metadata = { title: "Devices" };
 
 export default async function DevicesPage() {
     await requireAdmin();

@@ -40,6 +40,7 @@ Edit `apps/web/.env.local` with the values from your project (**Settings → API
 | `NEXT_PUBLIC_SUPABASE_URL` | Project URL, `https://<project-ref>.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key |
 | `SUPABASE_SECRET_KEY` | Secret key. Never commit it or paste it anywhere public |
+| `NEXT_PUBLIC_SITE_URL` | Optional. The public address, only when the site has a custom domain. Used for link previews |
 
 `apps/console/.env` works as it is.
 

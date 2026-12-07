@@ -208,7 +208,7 @@ export default async function HomePage() {
                             <Logos size="lg" />
                             <p className={EYEBROW}>Why Lo! Quiz</p>
                             <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
-                                Made for a room full of friends
+                                Made for students of scripture
                             </h2>
                             <p className="text-mist">
                                 Built for the RCCG Young Adults &amp; Youths Sunday School, so every

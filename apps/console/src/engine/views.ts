@@ -21,11 +21,11 @@ const groups = (state: Session) =>
 function lobby(state: Session) {
     // No memory verse: a question may be about it.
     const { title, date, lessonNo, lessonTopic, biblePassage } = state.exercise.exercise;
-    const { churchName, logoUrl, logoWideUrl } = state.exercise.branding;
+    const { churchName } = state.exercise.branding;
     return {
         screen: "lobby" as const,
         exercise: { title, date, lessonNo, lessonTopic, biblePassage },
-        branding: { churchName, logoUrl, logoWideUrl },
+        branding: { churchName },
         registered: members(state).length,
         groups: groups(state),
     };

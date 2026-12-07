@@ -31,17 +31,14 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
         if (exercise.error) throw new Error(exercise.error.message);
         if (!exercise.data) return send(notReady());
 
-        const branding = await supabase
-            .from("branding")
-            .select("church_name, logo_path, logo_wide_path")
-            .maybeSingle();
+        const branding = await supabase.from("branding").select("church_name").maybeSingle();
         if (branding.error) throw new Error(branding.error.message);
 
-        const sign: Sign = async (bucket, path) => {
+        const sign: Sign = async (path) => {
             const { data, error } = await supabase.storage
-                .from(bucket)
+                .from("question-images")
                 .createSignedUrl(path, LINK_SECONDS);
-            if (error) console.error(`No link for a file in ${bucket}:`, error.message);
+            if (error) console.error("No link for a question picture:", error.message);
             return data?.signedUrl ?? null;
         };
         const data = await buildPackage(exercise.data, branding.data, sign);

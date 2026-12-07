@@ -29,7 +29,6 @@ Everything these need is finished.
 
 | Level | ID | Task |
 | --- | --- | --- |
-| 🟢 Starter | M3-07 | Shrink an image in the browser: longest side about 1280 px, under 1 MB (§2.2) |
 | 🟢 Starter | M5-01 | CSV writer: UTF-8 with BOM, phone numbers keep their + in Excel (§6.5) |
 | 🟢 Starter | M5-02 | Result summaries: positions, best students, class average (§2.7) |
 | 🟡 Intermediate | M6-01 | Load test with 150 simulated phones (§8) |
@@ -124,7 +123,7 @@ The exercise is loaded from a file here, in the same format the cloud will send 
 | ✅ | M3-04 | Question editor with TV preview | 🟡 Intermediate | M1-01, M3-02 | `apps/web` |
 | ✅ | M3-05 | Review, approve, reorder and mark ready | 🟡 Intermediate | M3-04 | `apps/web` |
 | ⬜ | M3-06 | Teacher submission page with drafts and own edits (§6.3) | 🔴 Advanced | M3-04 | `apps/web` |
-| ⬜ | M3-07 | Shrink an image in the browser: longest side about 1280 px, under 1 MB (§2.2) | 🟢 Starter | — | `apps/web` |
+| ✅ | M3-07 | Shrink an image in the browser: longest side about 1280 px, under 1 MB (§2.2) | 🟢 Starter | — | `apps/web` |
 | ⬜ | M3-08 | Submission limits and throttling (§6.3) | 🟡 Intermediate | M3-06 | `apps/web` |
 
 ## M4 Laptop meets cloud

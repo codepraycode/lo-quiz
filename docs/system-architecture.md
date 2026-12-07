@@ -64,7 +64,7 @@ flowchart LR
         subgraph Supa["Supabase"]
             pg[("Postgres<br/>row-level security")]
             auth["Auth<br/>admins only"]
-            store[("Storage<br/>logos, images")]
+            store[("Storage<br/>question images")]
         end
         adminui --> pg
         adminui --> auth

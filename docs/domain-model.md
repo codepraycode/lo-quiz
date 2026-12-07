@@ -91,8 +91,6 @@ classDiagram
     }
     class Branding {
         +churchName
-        +logo
-        +logoWide
     }
     class Admin {
         +id
@@ -205,7 +203,7 @@ The teacher behind a question. Not an account: a name, a phone number and an edi
 
 ### Branding
 
-The church's name and logos. One per installation. Admins set the name on the dashboard; it is required before an exercise can be marked ready, and goes into every exercise package. Lo! Quiz is the product; the RCCG and YAYA logos are its hosts', built into the screens, with no page to change them. The TV ignores any logos in a package.
+The church's name, and the logos of the game's hosts. One per installation. Admins set the name on the dashboard; it is required before an exercise can be marked ready, and goes into every exercise package. Lo! Quiz is the product; the RCCG and YAYA logos are its hosts', built into the screens, with no page to change them.
 
 ### Admin
 

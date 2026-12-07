@@ -29,14 +29,10 @@ export type ExerciseRow = {
     }[];
 };
 
-export type BrandingRow = {
-    church_name: string;
-    logo_path: string | null;
-    logo_wide_path: string | null;
-} | null;
+export type BrandingRow = { church_name: string } | null;
 
-/** A short-lived link to a stored file, or null if it can't be made. */
-export type Sign = (bucket: "question-images" | "branding", path: string) => Promise<string | null>;
+/** A short-lived link to a stored question picture, or null if it can't be made. */
+export type Sign = (path: string) => Promise<string | null>;
 
 type Question = ExerciseRow["question"][number];
 
@@ -54,7 +50,7 @@ export async function buildPackage(
         [...exercise.question].sort(playingOrder).map(async (question) => {
             let imageUrl: string | null = null;
             if (question.image_path) {
-                imageUrl = await sign("question-images", question.image_path);
+                imageUrl = await sign(question.image_path);
                 // The question may make no sense without its picture.
                 if (!imageUrl) throw new Error(`No link for ${question.image_path}`);
             }
@@ -71,8 +67,6 @@ export async function buildPackage(
             };
         }),
     );
-    const logo = async (path: string | null | undefined) => (path ? sign("branding", path) : null);
-
     // Checked here too, so a laptop is never sent something it can't play.
     return exercisePackageSchema.parse({
         packageVersion: exercise.package_version,
@@ -88,10 +82,6 @@ export async function buildPackage(
             groupMax: exercise.group_max,
         },
         questions,
-        branding: {
-            churchName: branding?.church_name ?? null,
-            logoUrl: await logo(branding?.logo_path),
-            logoWideUrl: await logo(branding?.logo_wide_path),
-        },
+        branding: { churchName: branding?.church_name ?? null },
     });
 }

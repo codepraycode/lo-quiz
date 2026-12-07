@@ -23,7 +23,7 @@ const lobby: Of<"lobby"> = {
         lessonTopic: null,
         biblePassage: "Hebrews 11",
     },
-    branding: { churchName: "Sample Parish", logoUrl: null, logoWideUrl: null },
+    branding: { churchName: "Sample Parish" },
     registered: 7,
     groups: [{ name: "Lions", members: 4 }],
     join: { url: "http://192.168.1.20:4747", wifiName: "Youth Wi-Fi" },

@@ -26,7 +26,7 @@ const lobby: Session = {
         lessonTopic: null,
         biblePassage: null,
     },
-    branding: { churchName: null, logoUrl: null, logoWideUrl: null },
+    branding: { churchName: null },
     registered: 1,
     groups: [
         { name: "Group A", members: 1 },

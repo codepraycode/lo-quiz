@@ -29,14 +29,6 @@ export const fail = (code: ErrorCode) => ({ ok: false as const, code });
 export function withImageUrls<T extends object>(view: T, images: ImageLinks): T {
     const result = { ...view } as Record<string, unknown>;
     if ("imageUrl" in view) result.imageUrl = images.urlFor(view.imageUrl as string | null);
-    if ("branding" in view) {
-        const branding = view.branding as Record<string, string | null>;
-        result.branding = {
-            ...branding,
-            logoUrl: images.urlFor(branding.logoUrl ?? null),
-            logoWideUrl: images.urlFor(branding.logoWideUrl ?? null),
-        };
-    }
     return result as T;
 }
 

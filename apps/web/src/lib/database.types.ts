@@ -123,23 +123,17 @@ export type Database = {
         Row: {
           church_name: string
           id: number
-          logo_path: string | null
-          logo_wide_path: string | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           church_name: string
           id?: number
-          logo_path?: string | null
-          logo_wide_path?: string | null
           updated_at?: string
         }
         Update: {
           church_name?: string
           id?: number
-          logo_path?: string | null
-          logo_wide_path?: string | null
           updated_at?: string
         }
         Relationships: []

@@ -165,7 +165,7 @@ Registration is accepted in `lobby`, and in any later state before `ended` if la
 
 ## 4. Messages between the engine and the screens
 
-Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **8**); a mismatch is refused with `protocol_mismatch`.
+Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **9**); a mismatch is refused with `protocol_mismatch`.
 
 ### 4.1 Channels
 
@@ -260,7 +260,7 @@ HTTPS JSON under `/api/console` on the cloud app. Responses: `{ ok: true, data }
 | `POST /activate` | First run | `{ code, deviceProfile }` → `{ deviceId, credential }` or `{ ok: false, code: "ineligible", reasons[] }` |
 | `GET /status` | At start, before downloads | → `{ status: "active" \| "revoked", latestVersion, minimumVersion, serverTime }` |
 | `GET /exercises` | Choosing an exercise | → `[{ id, title, date, questionCount, packageVersion }]` (exercises marked ready) |
-| `GET /exercises/{id}/package` | Download | → `{ packageVersion, exercise, questions[], branding }`; image and logo links are signed, valid 10 minutes; the console saves the files locally |
+| `GET /exercises/{id}/package` | Download | → `{ packageVersion, exercise, questions[], branding }`; image links are signed, valid 10 minutes; the console saves the files locally |
 | `POST /sessions` | Lobby opens | `{ exerciseId, sessionId, settings }` → `{ accepted }`; `409 session_live` if another session is live for that exercise |
 | `POST /sessions/{id}/heartbeat` | Every 5 s while live | `{ phase, wifiName, localUrl, onlineUrl?, lobbyOpen, registered, groups[] }` → `{}` |
 | `POST /sessions/{id}/results` | Game ends | full results record (§5.4) → `{ received: true }` |
@@ -297,18 +297,18 @@ The exact shapes are the Zod schemas in `packages/shared/src/console-api.ts`. Ti
 
 Downloaded any time before the session and kept locally with its `packageVersion`. Changing an exercise's details (§2.9) or its approved questions, or marking it ready, raises the version, and so does setting or changing the church name (for ready exercises); the database does this. The dashboard compares versions whenever it shows the cloud's list, and offers an update when the cloud's differs.
 
-The console keeps each download in `downloads/<exercise id>/` in its data folder, as `package.json` beside the images, and replaces the earlier copy only once the whole new one is saved. A question whose picture can't be saved fails the download; a logo that can't is left out. A downloaded exercise stays on the laptop if it stops being ready, and can be played only while the laptop is confirmed (§5.2).
+The console keeps each download in `downloads/<exercise id>/` in its data folder, as `package.json` beside the images, and replaces the earlier copy only once the whole new one is saved. A question whose picture can't be saved fails the download. A downloaded exercise stays on the laptop if it stops being ready, and can be played only while the laptop is confirmed (§5.2).
 
 | Part | Fields |
 | --- | --- |
 | `packageVersion` | whole number |
 | `exercise` | `id`, `title`, `date` (YYYY-MM-DD), `lessonNo`, `lessonTopic`, `biblePassage`, `memoryVerse`, `groupMin`, `groupMax` |
 | `questions` | at least one, in playing order: `id`, `type`, `category`, `prompt`, `options`, `correctIndex`, `timeLimitS`, `bibleRef`, `imageUrl` |
-| `branding` | `churchName`, `logoUrl`, `logoWideUrl` |
+| `branding` | `churchName` |
 
 Lesson details, `timeLimitS`, `bibleRef`, links and every branding field may be empty. Questions follow §2.2. Nothing about submitters, and no submission token, goes in the package. A package loaded from a file uses the same format.
 
-Before the cloud is connected (M2), the console reads packages from `*.json` files in the `exercises` folder of its data folder (§7.2). Image and logo paths are relative to the file, must stay inside that folder, and may be JPG, PNG or WebP. Screens get a random `/files/…` address for each image: they can't ask for a file by name, because the package files hold the correct answers.
+Before the cloud is connected (M2), the console reads packages from `*.json` files in the `exercises` folder of its data folder (§7.2). Image paths are relative to the file, must stay inside that folder, and may be JPG, PNG or WebP. Screens get a random `/files/…` address for each image: they can't ask for a file by name, because the package files hold the correct answers.
 
 ### 5.4 Results upload
 
@@ -401,7 +401,7 @@ Migrations live in `supabase/migrations/`; this table summarises them.
 | Table | Main columns |
 | --- | --- |
 | `admin_profile` | `user_id` → auth.users, `name` |
-| `branding` | one row: `church_name`, `logo_path`, `logo_wide_path` |
+| `branding` | one row: `church_name` |
 | `exercise` | `id`, `title`, `exercise_date`, `lesson_no`, `lesson_topic`, `bible_passage`, `memory_verse`, `submission_token`, `submission_cutoff`, `status` (draft, collecting, ready, played, archived), `group_min`, `group_max`, `package_version` |
 | `question` | `id`, `exercise_id`, `type`, `category`, `prompt`, `options` (json), `correct_index`, `time_limit_s`, `bible_ref`, `image_path`, `status` (pending, approved, rejected), `position`, `submitter_name`, `submitter_phone`, `edit_key_hash` |
 | `activation_code` | `code_hash`, `expires_at`, `used_at`, `created_by` |
@@ -413,14 +413,14 @@ Migrations live in `supabase/migrations/`; this table summarises them.
 | `group_result` | `session_id`, `group_name`, `per_question` (json), `total`, `position` |
 | `results_upload` | `session_id`, `payload` (json), `source` (console, file), `received_at` |
 
-Storage buckets (private, signed URLs): `branding`, `question-images`.
+Storage buckets (private, signed URLs): `question-images`.
 
 ### 7.2 Laptop (SQLite)
 
 | Table | Holds |
 | --- | --- |
 | `setting` | device id, credential, last status check, cloud URL, hash of the host PIN |
-| `package` | downloaded exercise packages and their image and logo files |
+| `package` | downloaded exercise packages and their image files |
 | `event` | every accepted action of the current session, in order (for crash recovery) |
 | `archive` | earlier sessions' actions: moved here when the host starts a new game, or when they can't be read |
 | `submission` | the pending results record, attempts, last error |

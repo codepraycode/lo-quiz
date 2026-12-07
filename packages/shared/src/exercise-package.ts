@@ -32,12 +32,8 @@ const exerciseSchema = z
 const packageQuestionSchema = z.intersection(questionSchema, z.object({ id, imageUrl: fileLink }));
 export type PackageQuestion = z.infer<typeof packageQuestionSchema>;
 
-// Every part may be missing: branding must never stop a game.
-const brandingSchema = z.object({
-    churchName: optionalText,
-    logoUrl: fileLink,
-    logoWideUrl: fileLink,
-});
+// May be missing: branding must never stop a game.
+const brandingSchema = z.object({ churchName: optionalText });
 
 /**
  * What the laptop downloads before a game (spec §5.3). Unknown fields are dropped.

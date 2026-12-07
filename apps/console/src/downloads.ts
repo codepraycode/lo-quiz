@@ -92,12 +92,6 @@ export function createDownloads({ cloud, folder, fetch = globalThis.fetch }: Opt
             for (const question of exercise.questions) {
                 if (question.imageUrl) question.imageUrl = await image(question.imageUrl);
             }
-            // A missing logo must never stop a game.
-            const { branding } = exercise;
-            for (const key of ["logoUrl", "logoWideUrl"] as const) {
-                const link = branding[key];
-                if (link) branding[key] = await image(link).catch(() => null);
-            }
             // Written aside and moved into place: until then the earlier copy still plays.
             await Bun.write(join(into, `${FILE}.new`), JSON.stringify(exercise));
             await rename(join(into, `${FILE}.new`), join(into, FILE));

@@ -36,7 +36,7 @@ describe("exercisePackageSchema", () => {
         const parsed = exercisePackageSchema.parse(sample);
 
         expect(parsed.exercise).toMatchObject({ lessonNo: null, memoryVerse: null });
-        expect(parsed.branding).toEqual({ churchName: null, logoUrl: null, logoWideUrl: null });
+        expect(parsed.branding).toEqual({ churchName: null });
         expect(parsed.questions[0]).toEqual({
             ...question,
             type: "multiple_choice",
@@ -45,6 +45,12 @@ describe("exercisePackageSchema", () => {
             bibleRef: null,
             imageUrl: null,
         });
+    });
+
+    test("drops the logos an older file may still carry", () => {
+        const parsed = exercisePackageSchema.parse({ ...sample, branding: { logoUrl: "a.png" } });
+
+        expect(parsed.branding).toEqual({ churchName: null });
     });
 
     test("keeps the playing order and the image links", () => {

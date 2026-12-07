@@ -33,7 +33,7 @@ const row = (questions: ExerciseRow["question"]) => ({
     question: questions,
 });
 
-const sign: Sign = async (bucket, path) => `https://files.example.com/${bucket}/${path}`;
+const sign: Sign = async (path) => `https://files.example.com/question-images/${path}`;
 
 describe("the exercise package", () => {
     test("holds the questions in playing order, and nothing about submitters", async () => {
@@ -56,27 +56,23 @@ describe("the exercise package", () => {
             "Question 4",
         ]);
         expect(JSON.stringify(built)).not.toMatch(/Teacher|secret-token/);
-        expect(built.branding).toEqual({ churchName: null, logoUrl: null, logoWideUrl: null });
+        expect(built.branding).toEqual({ churchName: null });
     });
 
-    test("links pictures and logos", async () => {
+    test("links pictures and carries the church name", async () => {
         const built = await buildPackage(
             row([question(1, { image_path: "a.png" })]),
-            { church_name: "Sample Parish", logo_path: "logo.png", logo_wide_path: null },
+            { church_name: "Sample Parish" },
             sign,
         );
         expect(built.questions[0]?.imageUrl).toBe(
             "https://files.example.com/question-images/a.png",
         );
-        expect(built.branding.logoUrl).toBe("https://files.example.com/branding/logo.png");
+        expect(built.branding).toEqual({ churchName: "Sample Parish" });
     });
 
-    test("fails without a question's picture, but not without a logo", async () => {
+    test("fails without a question's picture", async () => {
         const none: Sign = async () => null;
-        const branding = { church_name: "P", logo_path: "logo.png", logo_wide_path: null };
-        expect(
-            (await buildPackage(row([question(1)]), branding, none)).branding.logoUrl,
-        ).toBeNull();
         expect(
             buildPackage(row([question(1, { image_path: "a.png" })]), null, none),
         ).rejects.toThrow();

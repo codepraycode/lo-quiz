@@ -41,8 +41,6 @@ erDiagram
     branding {
         int id PK
         text church_name
-        text logo_path
-        text logo_wide_path
         timestamptz updated_at
     }
     exercise {
@@ -155,7 +153,7 @@ erDiagram
 | --- | --- | --- |
 | `auth_users` | Supabase's built-in users (`auth.users`) | Admins only; sign-ups disabled |
 | `admin_profile` | Who is an admin | A user without a row here has no access |
-| `branding` | Church name and logos | Single row (`id = 1`) |
+| `branding` | Church name | Single row (`id = 1`) |
 | `exercise` | Quizzes | `status`: draft, collecting, ready, played, archived |
 | `question` | Questions per exercise | `status`: pending, approved, rejected; `options` is a JSON array of 2–4 strings; `correct_index` empty for polls |
 | `activation_code` | One-time laptop codes | Only the hash is stored; single use, 15 minutes |
@@ -183,7 +181,6 @@ erDiagram
 
 | Bucket | Holds | Access |
 | --- | --- | --- |
-| `branding` | Logos | Private; signed URLs |
 | `question-images` | Question images | Private; signed upload and download URLs |
 
 ## Laptop storage (SQLite)
@@ -191,6 +188,6 @@ erDiagram
 | Table | Holds |
 | --- | --- |
 | `setting` | Device id, credential, last status check, cloud URL |
-| `package` | Downloaded exercise packages and their image and logo files |
+| `package` | Downloaded exercise packages and their image files |
 | `event` | Every accepted action of the current session, in order (for crash recovery) |
 | `submission` | The pending results record, attempts, last error |

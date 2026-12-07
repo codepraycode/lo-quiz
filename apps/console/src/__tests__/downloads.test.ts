@@ -9,7 +9,7 @@ import { createDownloads } from "../downloads";
 const ID = "11111111-1111-1111-1111-111111111111";
 const PICTURE = "https://files.example.com/q.png?token=abc";
 
-const pack = (version: number, changes: { imageUrl?: string; logoUrl?: string } = {}) => ({
+const pack = (version: number, changes: { imageUrl?: string } = {}) => ({
     packageVersion: version,
     exercise: { id: ID, title: `Version ${version}`, date: "2026-12-13", groupMin: 2, groupMax: 4 },
     questions: [
@@ -23,7 +23,7 @@ const pack = (version: number, changes: { imageUrl?: string; logoUrl?: string } 
             imageUrl: changes.imageUrl ?? null,
         },
     ],
-    branding: { churchName: "Sample Parish", logoUrl: changes.logoUrl ?? null },
+    branding: { churchName: "Sample Parish" },
 });
 
 let folder = "";
@@ -74,7 +74,7 @@ const filesOf = () => readdir(join(folder, ID));
 describe("downloading an exercise", () => {
     test("saves the package and its pictures, and plays from them", async () => {
         const { downloads, cloudSide } = setup();
-        cloudSide.pack = pack(1, { imageUrl: PICTURE, logoUrl: PICTURE });
+        cloudSide.pack = pack(1, { imageUrl: PICTURE });
 
         expect(await downloads.download(ID)).toEqual({ problems: [] });
 
@@ -94,7 +94,7 @@ describe("downloading an exercise", () => {
         expect(await Bun.file(picture).text()).toBe("picture");
         // No signed link is left behind.
         expect(await Bun.file(join(folder, ID, "package.json")).text()).not.toContain("token=");
-        expect(await filesOf()).toHaveLength(3);
+        expect(await filesOf()).toHaveLength(2);
     });
 
     test("a refresh replaces the copy and drops old pictures", async () => {
@@ -117,13 +117,6 @@ describe("downloading an exercise", () => {
         expect((await downloads.download(ID)).problems).toHaveLength(1);
         expect((await downloads.list())[0]).toMatchObject({ title: "Version 1" });
         expect(await filesOf()).toEqual(["package.json"]);
-    });
-
-    test("a logo that fails is left out, not fatal", async () => {
-        const { downloads, cloudSide } = setup();
-        cloudSide.pack = pack(1, { logoUrl: PICTURE });
-        cloudSide.pictures = false;
-        expect(await downloads.download(ID)).toEqual({ problems: [] });
     });
 
     test("never fetches a picture over plain http or by an odd name", async () => {

@@ -27,7 +27,7 @@ const lobby = z.strictObject({
         lessonTopic: text,
         biblePassage: text,
     }),
-    branding: z.strictObject({ churchName: text, logoUrl: text, logoWideUrl: text }),
+    branding: z.strictObject({ churchName: text }),
     registered: count,
     groups: z.array(group),
     /** Added by the console, for the QR code. */

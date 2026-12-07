@@ -54,8 +54,6 @@ export async function loadExercise(folder: string, name: string): Promise<Loaded
         return path;
     };
     for (const question of exercise.questions) question.imageUrl = locate(question.imageUrl);
-    exercise.branding.logoUrl = locate(exercise.branding.logoUrl);
-    exercise.branding.logoWideUrl = locate(exercise.branding.logoWideUrl);
 
     return missing.length === 0
         ? { ok: true, exercise }

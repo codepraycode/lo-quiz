@@ -53,7 +53,7 @@ export function Dashboard({ pin, onSignOut }: Props) {
 
     return (
         <main className="min-h-screen bg-wash bg-fixed font-body">
-            <div className="mx-auto max-w-6xl space-y-5 p-4">
+            <div className="mx-auto w-full max-w-[110rem] space-y-5 p-4 sm:px-6 lg:px-8">
                 <header className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-dawn px-5 py-4 text-white shadow-card">
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                         <Logos size="sm" />

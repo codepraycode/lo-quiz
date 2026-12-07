@@ -95,6 +95,7 @@ How to keep this file:
 - Backgrounds have texture instead of flat colour: fine grain on the paper pages, grain, a dot grid and rays of light on the blue stage.
 - Settings use the right control for each choice: − and + steppers for numbers (groups, seconds to wait, get-ready countdown, and on the cloud the group limits and each question's time), switches for on/off choices, and side-by-side buttons for two or three options. The cloud question form's type and category use them too.
 - The TV now only shows information. The full-screen button and the "click for sound" bar are gone (press F or double-click the TV page for full screen; the host dashboard explains the sound click). Options on the TV are flat read-only lines, not button-like cards. While a question is open a progress bar shows how many have answered, and the results show each option's share and how many of those who answered got it right.
+- The host dashboard uses the whole width of a laptop screen: during a game the live view, settings and participants sit in three columns, and the set-up screen has two. Settings are grouped under Groups, Questions and The room, and renaming a group is a tidy lettered row that shows when a name has been changed and can be set back to the usual one.
 - The Lo! Quiz laptop and the website now speak protocol 11 (the lobby carries the game PIN). Reload any open screens after updating.
 
 ### Fixed

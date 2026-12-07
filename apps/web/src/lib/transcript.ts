@@ -161,7 +161,7 @@ export function transcriptCsv(transcript: Transcript): string {
     return toCsv(rows);
 }
 
-const slug = (text: string) =>
+export const slug = (text: string) =>
     text
         .normalize("NFD")
         .replace(/\p{M}/gu, "")

@@ -1,6 +1,6 @@
 "use client";
 
-import { HEARTBEAT, type JoinStatus as Status, joinStatusSchema } from "@lo-quiz/shared";
+import { HEARTBEAT, joinStatusSchema, type JoinStatus as Status } from "@lo-quiz/shared";
 import { useEffect, useState } from "react";
 
 const BUTTON = "block rounded-lg px-5 py-4 text-center text-lg font-bold";

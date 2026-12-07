@@ -6,6 +6,8 @@ import { openDatabase } from "./database";
 import { collectDeviceProfile, fingerprint } from "./device-profile";
 import { createGame } from "./game";
 import { lanAddress } from "./join-address";
+import { choosePort, PORT_TRIES } from "./port";
+import { createPreflight } from "./preflight";
 import { type Assets, createConsoleServer } from "./server";
 
 function openBrowser(url: string) {
@@ -22,10 +24,25 @@ function openBrowser(url: string) {
 
 type Options = { assets?: Assets; version?: string; cloudUrl?: string; open?: boolean };
 
-export function start(options: Options = {}) {
-    const { port, dataDir, cloudUrl } = loadConfig(process.env, options.cloudUrl);
+export async function start(options: Options = {}) {
+    const { port: wantedPort, dataDir, cloudUrl } = loadConfig(process.env, options.cloudUrl);
     const exercisesDir = join(dataDir, "exercises");
     mkdirSync(exercisesDir, { recursive: true });
+
+    // In development the screens' dev server expects the console on the port asked for.
+    let port = wantedPort;
+    if (options.assets) {
+        const chosen = await choosePort(wantedPort);
+        if (!chosen.ok) {
+            console.error(
+                chosen.reason === "lo_quiz_running"
+                    ? "Lo! Quiz is already running on this laptop. Close it before starting another copy."
+                    : `Ports ${wantedPort} to ${wantedPort + PORT_TRIES} are all in use. Close other programs and try again.`,
+            );
+            process.exit(1);
+        }
+        port = chosen.port;
+    }
 
     // In development the screens come from Vite, not from this program.
     const screensPort = options.assets ? port : 5173;
@@ -57,6 +74,7 @@ export function start(options: Options = {}) {
         submissions: database.submissions,
         oldGames: database.oldGames,
         resultsDir: join(dataDir, "results"),
+        preflight: createPreflight({ dataDir, wantedPort, port }),
         version,
     });
     const url = `http://localhost:${port}`;
@@ -83,6 +101,9 @@ export function start(options: Options = {}) {
             cloud.check().catch((error) => console.error("The status check failed:", error));
         }
 
+        if (port !== wantedPort) {
+            console.warn(`Port ${wantedPort} is in use by another program, so using ${port}.`);
+        }
         console.log(`Lo! Quiz ${options.version ?? "dev"} is running at ${url}`);
         console.log(`Put exercise files in ${exercisesDir}`);
         console.log("Keep this window open.");

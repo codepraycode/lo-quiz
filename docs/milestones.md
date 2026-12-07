@@ -29,11 +29,8 @@ Everything these need is finished.
 
 | Level | ID | Task |
 | --- | --- | --- |
-| 🟡 Intermediate | M6-01 | Load test with 150 simulated phones (§8) |
 | 🟢 Starter | M6-02 | Check on older phones: Android 8 and iOS 15 |
 | 🟢 Starter | M2-13 | Test the hall's Wi-Fi with as many phones as possible. Do it early: new hardware takes time |
-| 🟡 Intermediate | M4-12 | Start-up pre-flight check: memory, disk, network and port warnings on the dashboard (§5.2) |
-| 🟡 Intermediate | M5-05 | Reports: participation, groups, most-missed, categories (§6.5) |
 | 🟡 Intermediate | M6-03 | First tagged release, tried on Windows and macOS (maintainer) |
 
 ## Milestones
@@ -139,7 +136,7 @@ The exercise is loaded from a file here, in the same format the cloud will send 
 | ✅ | M4-09 | Retry delays for uploads: growing from 5 s to 5 min (§5.4) | 🟢 Starter | — | `apps/console` |
 | ✅ | M4-10 | Results upload with cloud re-check and file fallback (§5.4) | 🔴 Advanced | M2-08, M4-07, M4-09 | console, web |
 | ✅ | M4-11 | Delete a session's names and phone numbers from the laptop once the cloud has its results, and add Delete old games (§7.2) | 🟡 Intermediate | M4-10 | `apps/console` |
-| ⬜ | M4-12 | Start-up pre-flight check: memory, disk, network and port warnings on the dashboard (§5.2) | 🟡 Intermediate | M4-05 | `apps/console` |
+| ✅ | M4-12 | Start-up pre-flight check: memory, disk, network and port warnings on the dashboard (§5.2) | 🟡 Intermediate | M4-05 | `apps/console` |
 
 ## M5 Results
 
@@ -151,7 +148,7 @@ The exercise is loaded from a file here, in the same format the cloud will send 
 | ✅ | M5-02 | Result summaries: positions, best students, class average (§2.7) | 🟢 Starter | — | `packages/shared` |
 | ✅ | M5-03 | General transcript, PDF and CSV (§6.5) | 🟡 Intermediate | M4-10, M5-01, M5-02 | `apps/web` |
 | ✅ | M5-04 | Individual transcript, PDF (§6.5) | 🟡 Intermediate | M4-10, M5-02 | `apps/web` |
-| ⬜ | M5-05 | Reports: participation, groups, most-missed, categories (§6.5) | 🟡 Intermediate | M4-10 | `apps/web` |
+| ✅ | M5-05 | Reports: participation, groups, most-missed, categories (§6.5) | 🟡 Intermediate | M4-10 | `apps/web` |
 
 ## M6 First Sunday
 
@@ -159,7 +156,7 @@ The exercise is loaded from a file here, in the same format the cloud will send 
 
 | Done | ID | Task | Level | Needs | Where |
 | --- | --- | --- | --- | --- | --- |
-| ⬜ | M6-01 | Load test with 150 simulated phones (§8) | 🟡 Intermediate | M2-06 | `scripts/` |
+| ✅ | M6-01 | Load test with 150 simulated phones (§8) | 🟡 Intermediate | M2-06 | `scripts/` |
 | ⬜ | M6-02 | Check on older phones: Android 8 and iOS 15 | 🟢 Starter | M2-09 | real phones |
 | ⬜ | M6-03 | First tagged release, tried on Windows and macOS (maintainer) | 🟡 Intermediate | M4-10 | release |
 | ⬜ | M6-04 | Trial run in the hall | 🟡 Intermediate | M5-03, M6-01, M6-02, M6-03 | the hall |

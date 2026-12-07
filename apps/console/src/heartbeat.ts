@@ -2,11 +2,7 @@
 // reports: nothing here can delay or stop a game, and nothing is sent while a question is open
 // or about to open.
 
-import {
-    HEARTBEAT,
-    type heartbeatRequestSchema,
-    openSessionResponseSchema,
-} from "@lo-quiz/shared";
+import { HEARTBEAT, type heartbeatRequestSchema, openSessionResponseSchema } from "@lo-quiz/shared";
 import type { z } from "zod";
 import type { Cloud } from "./cloud";
 import type { GameState } from "./engine/types";
@@ -26,14 +22,18 @@ const QUIET = new Set([
     "submitted",
 ]);
 
-type LiveState = Extract<GameState, { phase: "lobby" | "question_closed" | "paused" }>;
+// An intersection, not `Extract`: the lobby shares one union member with `question_open`
+// (see `PlainPhase`), which `Extract` would leave out.
+type LiveState = GameState & { phase: "lobby" | "question_closed" | "paused" };
 const isLive = (state: GameState): state is LiveState =>
     state.phase === "lobby" || state.phase === "question_closed" || state.phase === "paused";
 
 function bodyFor(state: LiveState, localUrl: string, wifiName: string): Body {
     const { settings, participants, phase } = state;
     const here = participants.filter((p) => !p.removed);
-    const inLobby = phase === "lobby" || (phase === "paused" && state.resumeTo === "lobby");
+    // Asked of `state` itself, so that `resumeTo` is known to be there when paused.
+    const inLobby =
+        state.phase === "lobby" || (state.phase === "paused" && state.resumeTo === "lobby");
     return {
         phase,
         wifiName,

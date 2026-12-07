@@ -20,6 +20,7 @@ import type { Action } from "./engine/types";
 import { hostView } from "./engine/views";
 import { listExercises, loadExercise } from "./exercises";
 import type { HostPin } from "./host-pin";
+import type { Preflight } from "./preflight";
 import type { OldGames, Settings } from "./store";
 import type { Uploads } from "./uploads";
 
@@ -31,6 +32,7 @@ export type HostContext = Context & {
     downloads: Downloads;
     uploads: Uploads;
     oldGames: OldGames;
+    preflight: Preflight;
 };
 
 export function hostState({ game, images, join }: Context): HostState {
@@ -39,7 +41,8 @@ export function hostState({ game, images, join }: Context): HostState {
 }
 
 export function hostChannel(namespace: Namespace, context: HostContext) {
-    const { game, pin, settings, exercisesDir, cloud, downloads, uploads, oldGames } = context;
+    const { game, pin, settings, exercisesDir, cloud, downloads, uploads, oldGames, preflight } =
+        context;
     // The internet is only used between games (spec §5).
     const betweenGames = () => ["idle", "loaded"].includes(game.state().phase);
     const signedIn = () => [...namespace.sockets.values()].filter((s) => s.data.signedIn);
@@ -148,6 +151,9 @@ export function hostChannel(namespace: Namespace, context: HostContext) {
             oldGames.deleteAll();
             return { ok: true, count: oldGames.count() };
         });
+
+        // Only reads the laptop, so it is fine at any time, even during a game.
+        on("host:preflight", () => ({ ok: true, warnings: preflight() }));
 
         on("host:cloud", async () => ({ ok: true, ...(await cloud.status()) }));
 

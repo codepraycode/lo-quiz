@@ -167,7 +167,7 @@ Registration is accepted in `lobby`, and in any later state before `ended` if la
 
 ## 4. Messages between the engine and the screens
 
-Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **9**); a mismatch is refused with `protocol_mismatch`.
+Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **10**); a mismatch is refused with `protocol_mismatch`.
 
 ### 4.1 Channels
 
@@ -217,6 +217,7 @@ A `state` message names its `screen`: `waiting`, `lobby`, `question_ready`, `que
 | `host:download` | dashboard, between games only | `{ exerciseId }` → also `problems` |
 | `host:cloud` | dashboard | `{}` → also the cloud status (below) |
 | `host:checkCloud` | dashboard, between games only (`wrong_state` otherwise) | `{}` → also the cloud status |
+| `host:preflight` | dashboard | `{}` → also `warnings`, the pre-flight check's sentences (§5.2), empty when all is well |
 | `host:activate` | dashboard, between games only | `{ code }` → also the cloud status |
 | `host:setWifiName` | dashboard | `{ wifiName }` (up to 32 characters, remembered) |
 | `host:configure` | dashboard | `{ settings }`: all session settings (§2.3) |
@@ -289,7 +290,11 @@ The exact shapes are the Zod schemas in `packages/shared/src/console-api.ts`. Ti
 
 ### 5.2 Start-up and offline grace
 
-- On every start the console runs a pre-flight check (free memory and disk, network connected, port 4747 free) and shows warnings on the dashboard.
+- The console runs a pre-flight check and shows its warnings on the dashboard's setup screen. It only warns: it never stops the console or a game. It is measured each time the dashboard asks, so the answer is current.
+  - **Disk:** less than 1 GB free where the console keeps its data (the minimum in §5.1).
+  - **Memory:** less than 1 GB free right now.
+  - **Network:** the laptop has no address on a network phones could use.
+  - **Port:** if another program has port 4747, the console uses the next free port (up to 10 higher), and the dashboard says which. The TV's address and QR code use the port in use. If the port is held by another copy of Lo! Quiz, the console refuses to start a second one: both would write the same saved game. In development the screens' dev server expects the port asked for, so there is no fallback.
 - It calls `GET /status`. Revoked → stop with a message. Below `minimumVersion` → stop with an update link. Below `latestVersion` → show "Update available".
 - If the cloud can't be reached, an activated console may run an exercise it already downloaded for up to **7 days** since its last successful status check.
 - "Stop" means the cloud and exercises downloaded from it. Exercise files still play, as on a laptop that was never activated, and a game under way is never interrupted.
@@ -354,6 +359,7 @@ One Next.js app (App Router) on Vercel.
 | `/admin/exercises/[id]` | Admin | Details, submission link, question editor (with an optional picture, sent as in §6.3), review and ordering, mark ready (needs the church name) |
 | `/admin/branding` | Admin | Church name (required, up to 80 characters) |
 | `/admin/exercises/[id]/results` | Admin | Group results, reports, transcript downloads, results-file upload |
+| `/admin/exercises/[id]/results/[sessionId]/report` | Admin | The four reports for one game (§6.5), each with a CSV download at `…/report/[name]` |
 | `/admin/devices` | Admin | Activation codes, device profiles, rename, revoke |
 | `/admin/results` | Admin | Upload a results file |
 | `/admin/download` | Admin | Console downloads and pre-flight checklist |
@@ -389,7 +395,11 @@ One Next.js app (App Router) on Vercel.
 
 - **General transcript** (PDF and CSV): exercise header; best student(s); one row per participant (position, name, phone, group, correct/eligible, percentage); group results; class average.
 - **Individual transcript** (PDF): participant details, score, percentage, position; each question that counted for them (not polls, skipped questions or ones asked before they joined) with their answer, the correct answer, right or wrong. One file per student (`…/transcript/[participantId]`), from a list on the results page.
-- **Reports:** participation, group results, most-missed questions, performance by category.
+- **Reports:** participation, group results, most-missed questions, performance by category. One page per game (`…/results/[sessionId]/report`), with a CSV for each report (`…/report/participation|groups|most-missed|categories`). They count students and questions and never name a student. Like the transcripts, they leave out removed participants.
+  - **Participation:** students registered, and how many answered at least one scored question (polls and skipped questions don't count), as a whole and for each group. For each question that was asked: how many of those eligible answered.
+  - **Group results:** place, group, members and each scored question's score, then the total (§2.6).
+  - **Most-missed:** scored questions that at least one eligible student got wrong or left unanswered, worst first (share of eligible students who missed it). Ties keep the order asked.
+  - **By category:** for each category with a scored question, the questions asked and the share of right answers among all those eligible.
 - Transcripts are downloaded from the exercise's results page, one per game (`…/results/[sessionId]/transcript?format=pdf|csv`), and list those sharing a place by name. The CSV gives correct and eligible as two columns.
 - CSV: UTF-8 with BOM (opens correctly in Excel). Phone numbers keep their `+`, and typed text is never run as a formula. Generated on request.
 
@@ -447,7 +457,7 @@ Stored in the OS app-data folder: `%APPDATA%\LoQuiz` (Windows), `~/Library/Appli
 
 | Area | Target |
 | --- | --- |
-| Players | 100+ per session; load-tested with 150 simulated phones |
+| Players | 100+ per session; load-tested with 150 simulated phones (`bun run load-test`, which checks the next row on one computer, without a real network) |
 | Speed | A question appears on phones within 500 ms of the TV on the local Wi-Fi |
 | Student page | Under 150 KB on first load |
 | Devices | As in `architecture.md`, Minimum device requirements |

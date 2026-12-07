@@ -76,6 +76,17 @@ export default async function ExerciseResultsPage({
                                 Download CSV
                             </a>
                         </div>
+                        <p>
+                            <Link
+                                href={`/admin/exercises/${id.data}/results/${record.sessionId}/report`}
+                                className="underline"
+                            >
+                                Reports for this game
+                            </Link>{" "}
+                            <span className="opacity-70">
+                                (participation, groups, most-missed, categories)
+                            </span>
+                        </p>
                         <details>
                             <summary className="cursor-pointer py-2">
                                 Individual transcripts ({players.length})

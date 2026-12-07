@@ -85,7 +85,7 @@ Follow the **Quick start** in the [README](../README.md#quick-start). It is the 
 | Variable | Default | Meaning |
 |---|---|---|
 | `LOQUIZ_CLOUD_URL` | `http://localhost:3000`; in releases `https://loquiz-web.vercel.app` | Where the console finds the laptop API |
-| `LOQUIZ_PORT` | `4747` | Port the console listens on |
+| `LOQUIZ_PORT` | `4747` | Port the console listens on. In a release, if it is taken by another program, the next free port is used and the dashboard warns |
 | `LOQUIZ_DATA_DIR` | `./.data` | Keeps dev data in the repo folder (ignored by Git), not in your real app-data folder |
 
 The seed adds a branding row and one sample exercise. It creates **no account**: the repository is public, so a shared password would be public too.
@@ -118,6 +118,7 @@ All run from the repository root.
 | `bun run dev:web` · `dev:console` · `dev:play` | Starts one part |
 | `bun run test` | Runs all tests (`bun test`) |
 | `bun run test:watch` | Re-runs tests as you save |
+| `bun run load-test [phones]` | Plays a whole game with simulated phones (150 by default) against a console of its own, and fails if a question takes over 500 ms to reach a phone (§8). It uses its own data folder and port 4799 |
 | `bun run typecheck` | TypeScript check across all workspaces |
 | `bun run lint` | Biome lint and format check |
 | `bun run format` | Biome formats your files |
@@ -280,7 +281,7 @@ New here? Welcome. Nobody expects you to know everything.
 | Problem | Try this |
 |---|---|
 | A `db:` command is refused | Run `bunx supabase login`, and check `NEXT_PUBLIC_SUPABASE_URL` in `apps/web/.env.local` is your project. |
-| Port 4747, 3000 or 5173 already in use | Stop the other program, or change the port in that app's env file. |
+| Port 4747, 3000 or 5173 already in use | Stop the other program, or change the port in that app's env file. A release console moves to the next free port by itself and the dashboard says so; it refuses to start only if another Lo! Quiz is already running. |
 | Phone can't open the player page | Same Wi-Fi as the laptop? Firewall allowing Private networks? Using the laptop's IP, not `localhost`? Some routers block devices from seeing each other ("client isolation"). |
 | Type errors about database tables after pulling | Someone added a migration. Run `bun run db:push` then `bun run db:types`. |
 | Console says "device not activated" | `.data` was cleared or you switched databases. Create a new activation code and activate again. |

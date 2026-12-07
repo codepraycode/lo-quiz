@@ -44,7 +44,7 @@ export const liveStore: LiveStore = {
     async create(session) {
         const { error } = await createServiceClient()
             .from("session")
-            .insert({ ...session, settings: session.settings as unknown as Json });
+            .insert({ ...session, settings: session.settings as unknown as NonNullable<Json> });
         if (error?.code === TAKEN) return "taken";
         if (error) throw failed("open the session", error);
         return "created";

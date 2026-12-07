@@ -59,6 +59,7 @@ export const strings = {
         openTv: "Open TV screen",
         wifiName: "Wi-Fi name shown on the TV",
         save: "Save",
+        preflightHeading: "Before you start",
         cloud: "Cloud",
         activated: "This laptop is activated.",
         notActivated: "Not activated. You can still play exercise files.",

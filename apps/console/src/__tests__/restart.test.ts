@@ -16,7 +16,7 @@ await Bun.write(
 );
 
 const port = await new Promise<number>((resolve) => {
-    const probe = createServer().listen(0, () => {
+    const probe = createServer().listen(0, "127.0.0.1", () => {
         const { port } = probe.address() as AddressInfo;
         probe.close(() => resolve(port));
     });

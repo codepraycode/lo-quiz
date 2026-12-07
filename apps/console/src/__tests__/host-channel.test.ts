@@ -10,6 +10,7 @@ import { createConsoleServer } from "../server";
 import { memorySettings } from "../store";
 import { fakeClock } from "./fake-clock";
 
+const WARNINGS = ["Only 0.5 GB of disk space is free."];
 const time = fakeClock();
 const game = createGame({ clock: time.clock });
 const settings = memorySettings();
@@ -22,7 +23,12 @@ beforeAll(async () => {
     folder = await mkdtemp(join(tmpdir(), "loquiz-host-"));
     const sample = Bun.file(join(import.meta.dir, "../../sample/sample-exercise.json"));
     await Bun.write(join(folder, "sunday.json"), await sample.text());
-    server = createConsoleServer({ game, settings, exercisesDir: folder });
+    server = createConsoleServer({
+        game,
+        settings,
+        exercisesDir: folder,
+        preflight: () => WARNINGS,
+    });
     await new Promise<void>((resolve) => server.http.listen(0, "127.0.0.1", resolve));
     url = `http://127.0.0.1:${(server.http.address() as AddressInfo).port}`;
 });
@@ -172,6 +178,15 @@ describe("the /host channel", () => {
         expect(await host.send("host:end")).toEqual({ ok: true });
         expect(await host.send("host:newGame")).toEqual({ ok: true });
         expect(await host.last()).toEqual({ screen: "waiting" });
+    });
+
+    test("the start-up check's warnings go to a signed-in dashboard only", async () => {
+        expect(await (await dashboard()).send("host:preflight")).toEqual({
+            ok: false,
+            code: "bad_pin",
+        });
+        const host = await dashboard({ pin: "1357" });
+        expect(await host.send("host:preflight")).toEqual({ ok: true, warnings: WARNINGS });
     });
 
     test("activation: asked about any time, but only done between games", async () => {

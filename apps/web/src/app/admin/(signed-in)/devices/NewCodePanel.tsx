@@ -21,7 +21,7 @@ export function NewCodePanel() {
     }
 
     return (
-        <div className="space-y-3 rounded-2xl border border-ink/10 bg-white p-5 shadow-card">
+        <div className="space-y-3">
             <p>
                 To add a laptop, make a code, then type it into the laptop's game dashboard within
                 15 minutes.

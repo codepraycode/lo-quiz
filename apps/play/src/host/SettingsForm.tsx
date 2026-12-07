@@ -8,7 +8,7 @@ import { PRIMARY, type Run } from "./ui";
 // These grids count how many columns fit in the room they are given (not the screen), so the form
 // looks right in a narrow column on a laptop as well as full width on a phone.
 const STEPPERS =
-    "grid items-start gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,12.5rem),1fr))]";
+    "grid items-start gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,13.5rem),1fr))]";
 const CHOICES =
     "grid items-start gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,16.5rem),1fr))]";
 
@@ -71,124 +71,129 @@ export function SettingsForm({ settings, groupLimits, started, disabled, run }: 
 
     return (
         <form onSubmit={submit} noValidate>
-            <fieldset className="space-y-7" disabled={disabled}>
-                <Section title={text.groupsSection}>
-                    <div className={STEPPERS}>
-                        <Block label={text.groupCount}>
-                            <Stepper
-                                name="groupCount"
-                                label={text.groupCount}
-                                unit={text.groups}
-                                min={groupLimits.min}
-                                max={groupLimits.max}
-                                disabled={started}
-                                value={draft.groupCount}
-                                onChange={(groupCount) => change({ groupCount })}
-                            />
-                        </Block>
-                    </div>
-                    <div className={CHOICES}>
-                        <Block label={text.assignment}>
-                            <Segmented
-                                name="assignmentMode"
-                                label={text.assignment}
-                                value={draft.assignmentMode}
-                                options={[
-                                    { value: "auto", label: text.auto },
-                                    { value: "self_select", label: text.selfSelect },
-                                ]}
-                                onChange={(assignmentMode) => change({ assignmentMode })}
-                            />
-                        </Block>
-                    </div>
-                    <GroupNameCarousel
-                        count={draft.groupCount}
-                        names={draft.groupNames}
-                        maxLength={SESSION_LIMITS.groupNameLength}
-                        onChange={setName}
-                    />
-                </Section>
-
-                <Section title={text.questionsSection}>
-                    <div className={CHOICES}>
-                        <Block label={text.reveal}>
-                            <Segmented
-                                name="revealMode"
-                                label={text.reveal}
-                                value={draft.revealMode}
-                                options={[
-                                    { value: "answer_and_stats", label: text.answerAndStats },
-                                    { value: "stats_only", label: text.statsOnly },
-                                ]}
-                                onChange={(revealMode) => change({ revealMode })}
-                            />
-                        </Block>
-                        <Block label={text.advance}>
-                            <Segmented
-                                name="advanceMode"
-                                label={text.advance}
-                                value={draft.advanceMode}
-                                options={[
-                                    { value: "autopilot", label: text.autopilot },
-                                    { value: "manual", label: text.manual },
-                                ]}
-                                onChange={(advanceMode) => change({ advanceMode })}
-                            />
-                        </Block>
-                    </div>
-                    <div className={STEPPERS}>
-                        <Block label={text.delay}>
-                            <Stepper
-                                name="autopilotDelayS"
-                                label={text.delay}
-                                unit={text.seconds}
-                                min={SESSION_LIMITS.minAutopilotDelayS}
-                                max={SESSION_LIMITS.maxAutopilotDelayS}
-                                disabled={draft.advanceMode === "manual"}
-                                value={draft.autopilotDelayS}
-                                onChange={(autopilotDelayS) => change({ autopilotDelayS })}
-                            />
-                        </Block>
-                        <Block label={text.getReady}>
-                            <Stepper
-                                name="getReadyS"
-                                label={text.getReady}
-                                unit={text.seconds}
-                                min={0}
-                                max={SESSION_LIMITS.maxGetReadyS}
-                                value={draft.getReadyS}
-                                onChange={(getReadyS) => change({ getReadyS })}
-                            />
-                        </Block>
-                    </div>
-                </Section>
-
-                <Section title={text.roomSection}>
-                    <div className={CHOICES}>
-                        <Toggle
-                            name="lateJoining"
-                            label={text.lateJoining}
-                            checked={draft.lateJoining}
-                            onChange={(lateJoining) => change({ lateJoining })}
+            <fieldset className="space-y-6" disabled={disabled}>
+                {/* Side by side on a laptop, one under another on a phone. */}
+                <div className="grid gap-x-8 gap-y-7 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3fr)]">
+                    <Section title={text.groupsSection}>
+                        <div className={STEPPERS}>
+                            <Block label={text.groupCount}>
+                                <Stepper
+                                    name="groupCount"
+                                    label={text.groupCount}
+                                    unit={text.groups}
+                                    min={groupLimits.min}
+                                    max={groupLimits.max}
+                                    disabled={started}
+                                    value={draft.groupCount}
+                                    onChange={(groupCount) => change({ groupCount })}
+                                />
+                            </Block>
+                        </div>
+                        <div className={CHOICES}>
+                            <Block label={text.assignment}>
+                                <Segmented
+                                    name="assignmentMode"
+                                    label={text.assignment}
+                                    value={draft.assignmentMode}
+                                    options={[
+                                        { value: "auto", label: text.auto },
+                                        { value: "self_select", label: text.selfSelect },
+                                    ]}
+                                    onChange={(assignmentMode) => change({ assignmentMode })}
+                                />
+                            </Block>
+                        </div>
+                        <GroupNameCarousel
+                            count={draft.groupCount}
+                            names={draft.groupNames}
+                            maxLength={SESSION_LIMITS.groupNameLength}
+                            onChange={setName}
                         />
-                        <Toggle
-                            name="tvSound"
-                            label={text.tvSound}
-                            hint={text.tvSoundHint}
-                            checked={draft.tvSound}
-                            onChange={(tvSound) => change({ tvSound })}
-                        />
-                    </div>
-                </Section>
+                    </Section>
 
-                {problem && (
-                    <p role="alert" className="text-emberink">
-                        {problem}
-                    </p>
-                )}
-                <button type="submit" className={`${PRIMARY} w-full`}>
-                    {text.saveSettings}
-                </button>
+                    <Section title={text.questionsSection}>
+                        <div className={CHOICES}>
+                            <Block label={text.reveal}>
+                                <Segmented
+                                    name="revealMode"
+                                    label={text.reveal}
+                                    value={draft.revealMode}
+                                    options={[
+                                        { value: "answer_and_stats", label: text.answerAndStats },
+                                        { value: "stats_only", label: text.statsOnly },
+                                    ]}
+                                    onChange={(revealMode) => change({ revealMode })}
+                                />
+                            </Block>
+                            <Block label={text.advance}>
+                                <Segmented
+                                    name="advanceMode"
+                                    label={text.advance}
+                                    value={draft.advanceMode}
+                                    options={[
+                                        { value: "autopilot", label: text.autopilot },
+                                        { value: "manual", label: text.manual },
+                                    ]}
+                                    onChange={(advanceMode) => change({ advanceMode })}
+                                />
+                            </Block>
+                        </div>
+                        <div className={STEPPERS}>
+                            <Block label={text.delay}>
+                                <Stepper
+                                    name="autopilotDelayS"
+                                    label={text.delay}
+                                    unit={text.seconds}
+                                    min={SESSION_LIMITS.minAutopilotDelayS}
+                                    max={SESSION_LIMITS.maxAutopilotDelayS}
+                                    disabled={draft.advanceMode === "manual"}
+                                    value={draft.autopilotDelayS}
+                                    onChange={(autopilotDelayS) => change({ autopilotDelayS })}
+                                />
+                            </Block>
+                            <Block label={text.getReady}>
+                                <Stepper
+                                    name="getReadyS"
+                                    label={text.getReady}
+                                    unit={text.seconds}
+                                    min={0}
+                                    max={SESSION_LIMITS.maxGetReadyS}
+                                    value={draft.getReadyS}
+                                    onChange={(getReadyS) => change({ getReadyS })}
+                                />
+                            </Block>
+                        </div>
+                    </Section>
+
+                    <Section title={text.roomSection}>
+                        <div className={CHOICES}>
+                            <Toggle
+                                name="lateJoining"
+                                label={text.lateJoining}
+                                checked={draft.lateJoining}
+                                onChange={(lateJoining) => change({ lateJoining })}
+                            />
+                            <Toggle
+                                name="tvSound"
+                                label={text.tvSound}
+                                hint={text.tvSoundHint}
+                                checked={draft.tvSound}
+                                onChange={(tvSound) => change({ tvSound })}
+                            />
+                        </div>
+                    </Section>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-end gap-3 border-t border-ink/10 pt-4">
+                    {problem && (
+                        <p role="alert" className="mr-auto text-emberink">
+                            {problem}
+                        </p>
+                    )}
+                    <button type="submit" className={`${PRIMARY} w-full sm:w-auto sm:min-w-48`}>
+                        {text.saveSettings}
+                    </button>
+                </div>
             </fieldset>
         </form>
     );

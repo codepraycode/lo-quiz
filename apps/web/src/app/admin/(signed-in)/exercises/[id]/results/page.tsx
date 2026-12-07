@@ -43,83 +43,88 @@ export default async function ExerciseResultsPage({
                 </Link>
                 .
             </p>
-            {results.map((record) => {
-                const base = `/admin/exercises/${id.data}/results/${record.sessionId}/transcript`;
-                const players = record.participants
-                    .filter((p) => !p.removed)
-                    .sort((a, b) => a.fullName.localeCompare(b.fullName, "en"));
-                return (
-                    <section
-                        key={record.sessionId}
-                        className="space-y-3 rounded-2xl border border-ink/10 bg-white p-5 shadow-card"
-                    >
-                        <h2 className="font-display text-lg font-bold">
-                            Played {showTime(record.startedAt)} ·{" "}
-                            {players.length === 1
-                                ? "1 participant"
-                                : `${players.length} participants`}
-                        </h2>
-                        <ol className="divide-y divide-ink/10">
-                            {record.groupResults.map((result) => (
-                                <li key={result.groupIndex} className="flex gap-3 py-2">
-                                    <span className="w-8">{result.position}.</span>
-                                    <span className="min-w-0 flex-1 break-words">
-                                        {record.groups[result.groupIndex]?.name}
-                                    </span>
-                                    <span>{formatScore(result.total)}</span>
-                                </li>
-                            ))}
-                        </ol>
-                        <p>General transcript, with every participant's name and number:</p>
-                        <div className="flex flex-wrap gap-2">
-                            {/* Plain links: these are downloads, not pages. */}
-                            <a href={`${base}?format=pdf`} download className={BUTTON}>
-                                Download PDF
-                            </a>
-                            <a href={`${base}?format=csv`} download className={BUTTON}>
-                                Download CSV
-                            </a>
-                        </div>
-                        <p>
-                            <Link
-                                href={`/admin/exercises/${id.data}/results/${record.sessionId}/report`}
-                                className="underline"
-                            >
-                                Reports for this game
-                            </Link>{" "}
-                            <span className="text-mist">
-                                (participation, groups, most-missed, categories)
-                            </span>
-                        </p>
-                        <details>
-                            <summary className="cursor-pointer py-2">
-                                Individual transcripts ({players.length})
-                            </summary>
-                            <ul className="divide-y divide-ink/10">
-                                {players.map((player) => (
-                                    <li key={player.id} className="flex items-center gap-3 py-2">
+            <div className="grid items-start gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,26rem),1fr))]">
+                {results.map((record) => {
+                    const base = `/admin/exercises/${id.data}/results/${record.sessionId}/transcript`;
+                    const players = record.participants
+                        .filter((p) => !p.removed)
+                        .sort((a, b) => a.fullName.localeCompare(b.fullName, "en"));
+                    return (
+                        <section
+                            key={record.sessionId}
+                            className="space-y-3 rounded-2xl border border-ink/10 bg-white p-5 shadow-card"
+                        >
+                            <h2 className="font-display text-lg font-bold">
+                                Played {showTime(record.startedAt)} ·{" "}
+                                {players.length === 1
+                                    ? "1 participant"
+                                    : `${players.length} participants`}
+                            </h2>
+                            <ol className="divide-y divide-ink/10">
+                                {record.groupResults.map((result) => (
+                                    <li key={result.groupIndex} className="flex gap-3 py-2">
+                                        <span className="w-8">{result.position}.</span>
                                         <span className="min-w-0 flex-1 break-words">
-                                            {player.fullName}
-                                            {/* Tells apart two students with one name. */}
-                                            <span className="block text-sm text-mist">
-                                                {player.phone}
-                                            </span>
+                                            {record.groups[result.groupIndex]?.name}
                                         </span>
-                                        <a
-                                            href={`${base}/${player.id}`}
-                                            download
-                                            aria-label={`Download ${player.fullName}'s transcript`}
-                                            className={button("soft", "sm")}
-                                        >
-                                            PDF
-                                        </a>
+                                        <span>{formatScore(result.total)}</span>
                                     </li>
                                 ))}
-                            </ul>
-                        </details>
-                    </section>
-                );
-            })}
+                            </ol>
+                            <p>General transcript, with every participant's name and number:</p>
+                            <div className="flex flex-wrap gap-2">
+                                {/* Plain links: these are downloads, not pages. */}
+                                <a href={`${base}?format=pdf`} download className={BUTTON}>
+                                    Download PDF
+                                </a>
+                                <a href={`${base}?format=csv`} download className={BUTTON}>
+                                    Download CSV
+                                </a>
+                            </div>
+                            <p>
+                                <Link
+                                    href={`/admin/exercises/${id.data}/results/${record.sessionId}/report`}
+                                    className="underline"
+                                >
+                                    Reports for this game
+                                </Link>{" "}
+                                <span className="text-mist">
+                                    (participation, groups, most-missed, categories)
+                                </span>
+                            </p>
+                            <details>
+                                <summary className="cursor-pointer py-2">
+                                    Individual transcripts ({players.length})
+                                </summary>
+                                <ul className="max-h-[min(24rem,50vh)] divide-y divide-ink/10 overflow-y-auto pr-1">
+                                    {players.map((player) => (
+                                        <li
+                                            key={player.id}
+                                            className="flex items-center gap-3 py-2"
+                                        >
+                                            <span className="min-w-0 flex-1 break-words">
+                                                {player.fullName}
+                                                {/* Tells apart two students with one name. */}
+                                                <span className="block text-sm text-mist">
+                                                    {player.phone}
+                                                </span>
+                                            </span>
+                                            <a
+                                                href={`${base}/${player.id}`}
+                                                download
+                                                aria-label={`Download ${player.fullName}'s transcript`}
+                                                className={button("soft", "sm")}
+                                            >
+                                                PDF
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </details>
+                        </section>
+                    );
+                })}
+            </div>
         </section>
     );
 }

@@ -103,6 +103,27 @@ export const preset = {
                     outline: `3px solid ${colors.royal.bright}`,
                     outlineOffset: "2px",
                 },
+                // Thin, cool scrollbars: a violet thumb that turns gold under the pointer.
+                "::-webkit-scrollbar": { width: "9px", height: "9px" },
+                "::-webkit-scrollbar-track": { background: "transparent" },
+                "::-webkit-scrollbar-thumb": {
+                    background: `linear-gradient(180deg, ${colors.royal.bright}, ${colors.iris})`,
+                    borderRadius: "999px",
+                    border: "2px solid transparent",
+                    backgroundClip: "padding-box",
+                },
+                "::-webkit-scrollbar-thumb:hover": {
+                    background: `linear-gradient(180deg, ${colors.gold}, ${colors.goldink})`,
+                    backgroundClip: "padding-box",
+                },
+                "::-webkit-scrollbar-corner": { background: "transparent" },
+                // Browsers without the rules above (Firefox) get the standard thin bar.
+                "@supports not selector(::-webkit-scrollbar)": {
+                    "*": {
+                        scrollbarWidth: "thin",
+                        scrollbarColor: `${colors.royal.bright} transparent`,
+                    },
+                },
                 // Someone who asked for less motion gets none.
                 "@media (prefers-reduced-motion: reduce)": {
                     "*, ::before, ::after": {

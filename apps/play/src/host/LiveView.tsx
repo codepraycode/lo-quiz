@@ -3,7 +3,7 @@ import { AnswerOption, EYEBROW, INSET } from "@lo-quiz/ui";
 import { useSecondsLeft } from "../countdown";
 import { strings } from "../strings";
 import type { Session } from "./controls";
-import { PANEL, type Run } from "./ui";
+import type { Run } from "./ui";
 import { WifiName } from "./WifiName";
 
 type Of<S> = Extract<Session, { screen: S }>;
@@ -137,7 +137,7 @@ export function LiveView({ state, clockOffset, run }: Props) {
         case "lobby": {
             const most = Math.max(1, ...state.groups.map((group) => group.members));
             return (
-                <section className={`${PANEL} space-y-5`}>
+                <div className="space-y-5">
                     <div className="flex flex-wrap items-end justify-between gap-4">
                         <div>
                             <h2 className="font-display text-2xl font-bold">
@@ -199,23 +199,23 @@ export function LiveView({ state, clockOffset, run }: Props) {
                             />
                         </div>
                     </details>
-                </section>
+                </div>
             );
         }
         case "question_ready":
             return (
-                <section className={`${PANEL} flex items-center justify-between`}>
+                <div className="flex items-center justify-between">
                     <h2 className="font-display text-xl font-bold">
                         {strings.questionOf(state.index + 1, state.total)}
                     </h2>
                     {state.startsAt !== undefined && (
                         <Countdown until={state.startsAt} clockOffset={clockOffset} />
                     )}
-                </section>
+                </div>
             );
         case "question_open":
             return (
-                <section className={`${PANEL} space-y-3`}>
+                <div className="space-y-3">
                     <p className="flex items-center justify-between">
                         <span>{strings.questionOf(state.index + 1, state.total)}</span>
                         <Countdown until={state.endsAt} clockOffset={clockOffset} />
@@ -240,11 +240,11 @@ export function LiveView({ state, clockOffset, run }: Props) {
                             </li>
                         ))}
                     </ul>
-                </section>
+                </div>
             );
         case "question_closed":
             return (
-                <section className={`${PANEL} space-y-3`}>
+                <div className="space-y-3">
                     <p>
                         {strings.questionOf(state.index + 1, state.total)}
                         {state.skipped && (
@@ -258,14 +258,14 @@ export function LiveView({ state, clockOffset, run }: Props) {
                         counts={state.distribution}
                     />
                     <Standings standings={state.standings} scores={state.groupScores} />
-                </section>
+                </div>
             );
         case "ended":
             return (
-                <section className={`${PANEL} space-y-3`}>
+                <div className="space-y-3">
                     <h2 className="font-display text-xl font-bold">{strings.finalResults}</h2>
                     <Standings standings={state.standings} />
-                </section>
+                </div>
             );
     }
 }

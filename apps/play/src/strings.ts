@@ -162,6 +162,8 @@ export const strings = {
         tvSoundHint: "Click once on the TV page, or press F there, so the browser allows sound.",
         tvFullscreenHint: "On the TV, press F or double-click for full screen.",
         participants: "Participants",
+        gameSetup: "Game",
+        nobodyYet: "Nobody has joined yet.",
         changeLater: "Moving and removing waits until this question is over.",
         noGroup: "No group yet",
         groupOf: (name: string) => `Group of ${name}`,

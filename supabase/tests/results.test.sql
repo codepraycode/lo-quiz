@@ -1,5 +1,5 @@
 begin;
-select plan(11);
+select plan(13);
 
 insert into public.exercise (id, title, exercise_date, status)
 values
@@ -75,6 +75,25 @@ select is((select count(*)::int from public.participant), 1, 'and changes nothin
 select is(
     pg_temp.upload(session => '40000000-0000-0000-0000-000000000002'),
     'received', 'a second game of a played exercise is taken too'
+);
+
+-- Deleting a game, on request: the session row takes everything about it along.
+delete from public.session where id = '40000000-0000-0000-0000-000000000001';
+select is(
+    (select count(*)::int from public.participant
+        where session_id = '40000000-0000-0000-0000-000000000001')
+        + (select count(*)::int from public.answer
+            where session_id = '40000000-0000-0000-0000-000000000001')
+        + (select count(*)::int from public.question_result
+            where session_id = '40000000-0000-0000-0000-000000000001')
+        + (select count(*)::int from public.group_result
+            where session_id = '40000000-0000-0000-0000-000000000001')
+        + (select count(*)::int from public.results_upload
+            where session_id = '40000000-0000-0000-0000-000000000001'),
+    0, 'deleting a game erases every name, number and answer of it'
+);
+select is(
+    (select count(*)::int from public.session), 1, 'and leaves the other game alone'
 );
 
 set local role authenticated;

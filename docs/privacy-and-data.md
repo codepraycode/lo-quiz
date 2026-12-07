@@ -53,9 +53,13 @@ individual results appear only in admin transcripts. The host sees names and the
 
 ## Known gaps (the pages say so plainly, but they are worth closing)
 
-1. **No way to delete a game's results from the cloud.** There is no admin button and no automatic
-   expiry. Deleting on request means editing the database by hand. A "delete this game's results"
-   action on the admin results page, and perhaps an expiry, would let the pages promise more.
+1. ~~**No way to delete a game's results from the cloud.**~~ **Closed.** An admin can delete a game
+   from the exercise's results page ("Delete this game's results"). It removes the session row, and
+   the database cascades that to every participant (name and number), answer, question result,
+   group result and the saved upload (`apps/web/src/lib/delete-game.ts`; a game that is still live
+   is refused). It cannot be undone, and a results file the host saved or downloaded is outside the
+   cloud, so it is theirs to delete. There is still no automatic expiry. Deleting a *person* from
+   one game (rather than the whole game) and deleting a teacher's question are still by hand.
 2. **The room's Wi-Fi is plain HTTP.** Names and numbers travel from phones to the laptop over the
    room's network without encryption. The policy tells churches to use a Wi-Fi that is not open to
    strangers.
@@ -70,6 +74,17 @@ individual results appear only in admin transcripts. The host sees names and the
 5. **Removed students.** The host's "remove" flags a participant (`removed`); it does not erase them.
    The pages do not claim erasure.
 
+## What the commentary says about children (to verify)
+
+Searched again on 7 December 2026. Still secondary sources, so none of this is on the pages yet.
+Several commentaries agree: the Act treats a person under 18 as a child (through the Child's
+Rights Act; section 65), and says consent for a child comes from a parent or legal guardian
+(section 31(1)), with the controller expected to check age and that the consent is genuine
+(section 31(2)–(3)), not rely on an unchecked declaration. If that reading is right, a student ticking
+the agreement on their own phone does not by itself prove a parent's permission for an under-18, and
+"the app does not check age" is the weak spot. How to handle it
+is the maintainer's to decide, with a lawyer.
+
 ## Before going live
 
 - [ ] A Nigerian data protection lawyer or practitioner has read the four pages.
@@ -79,7 +94,7 @@ individual results appear only in admin transcripts. The host sees names and the
 - [ ] Confirm the Supabase and Vercel regions, and that their data processing terms are accepted.
 - [ ] Agree with the churches how parent or guardian permission for under-18s is collected.
 - [ ] Confirm the RCCG and YAYA logos may be used as they are on the screens and pages.
-- [ ] Decide whether to build the deletion action above before many students' details are held.
+- [x] The deletion action exists (gap 1).
 - [ ] Make sure someone watches the GitHub issues page for data requests.
 
 ## Keeping the pages true

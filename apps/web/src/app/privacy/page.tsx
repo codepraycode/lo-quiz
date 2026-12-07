@@ -308,9 +308,10 @@ const SECTIONS: LegalSection[] = [
                     </li>
                     <li>
                         <strong>In the cloud:</strong> results and teachers' details are kept until
-                        they are deleted. There is no automatic expiry yet, so we delete them when
-                        asked (see <A href="#your-rights">Your rights</A>), and we ask churches to
-                        tell us when a class's results are no longer needed.
+                        they are deleted. A church's admin can delete a whole game's results from
+                        the results page, and we do so when asked (see{" "}
+                        <A href="#your-rights">Your rights</A>). There is no automatic expiry yet,
+                        so we ask churches to tell us when a class's results are no longer needed.
                     </li>
                     <li>
                         <strong>Attempt counts</strong> (used to stop abuse) are kept for one day.

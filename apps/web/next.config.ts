@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
-    // The shared package ships TypeScript source.
-    transpilePackages: ["@lo-quiz/shared"],
+    // These packages ship TypeScript source.
+    transpilePackages: ["@lo-quiz/shared", "@lo-quiz/ui"],
 };
 
 export default config;

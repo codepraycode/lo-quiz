@@ -3,23 +3,71 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin";
 import { statusName, toValues } from "@/lib/exercises";
+import { newQuestion, toQuestionValues } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
 import { updateExercise } from "../actions";
 import { ExerciseForm } from "../ExerciseForm";
+import { QuestionEditor } from "../QuestionEditor";
+import { QuestionList } from "../QuestionList";
+import { saveQuestion } from "../question-actions";
 
-export default async function ExercisePage({ params }: PageProps<"/admin/exercises/[id]">) {
+/** One exercise. `?question=new` or `?question=<id>` shows the question editor instead. */
+export default async function ExercisePage({
+    params,
+    searchParams,
+}: PageProps<"/admin/exercises/[id]">) {
     await requireAdmin();
     const id = z.guid().safeParse((await params).id);
     if (!id.success) notFound();
 
     const supabase = await createClient();
-    const { data: exercise, error } = await supabase
-        .from("exercise")
-        .select("*")
-        .eq("id", id.data)
-        .maybeSingle();
+    const [exerciseResult, questionResult] = await Promise.all([
+        supabase.from("exercise").select("*").eq("id", id.data).maybeSingle(),
+        supabase
+            .from("question")
+            .select("*")
+            .eq("exercise_id", id.data)
+            .order("position", { nullsFirst: false })
+            .order("created_at"),
+    ]);
+    const error = exerciseResult.error ?? questionResult.error;
     if (error) throw new Error(`Couldn't load the exercise: ${error.message}`);
+    const exercise = exerciseResult.data;
     if (!exercise) notFound();
+
+    const questions = questionResult.data ?? [];
+    const page = `/admin/exercises/${exercise.id}`;
+    const { question: wanted } = await searchParams;
+
+    if (wanted !== undefined) {
+        const editing = questions.find((question) => question.id === wanted);
+        if (!editing && wanted !== "new") notFound();
+
+        // Only approved questions are played, so one that isn't yet is previewed as the last.
+        const approved = questions.filter((question) => question.status === "approved");
+        const index = approved.findIndex((question) => question.id === editing?.id);
+        const total = index < 0 ? approved.length + 1 : approved.length;
+
+        return (
+            <>
+                <Link href={page} className="underline opacity-70">
+                    ← {exercise.title}
+                </Link>
+                <h1 className="mb-4 mt-3 font-display text-2xl font-bold">
+                    {editing ? "Edit question" : "New question"}
+                </h1>
+                {/* A new key gives each question its own form. */}
+                <QuestionEditor
+                    key={editing?.id ?? "new"}
+                    values={editing ? toQuestionValues(editing) : newQuestion()}
+                    save={saveQuestion.bind(null, exercise.id, editing?.id ?? null)}
+                    back={page}
+                    number={index < 0 ? total : index + 1}
+                    total={total}
+                />
+            </>
+        );
+    }
 
     return (
         <>
@@ -35,6 +83,7 @@ export default async function ExercisePage({ params }: PageProps<"/admin/exercis
                 values={toValues(exercise)}
                 submitLabel="Save changes"
             />
+            <QuestionList questions={questions} page={page} />
         </>
     );
 }

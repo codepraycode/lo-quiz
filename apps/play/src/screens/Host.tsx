@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import "../fonts";
+import "@lo-quiz/ui/fonts";
 import { Dashboard } from "../host/Dashboard";
 import { readPin, savePin } from "../host/pin-store";
 import { SetPin } from "../host/SetPin";

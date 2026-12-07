@@ -1,0 +1,261 @@
+"use client";
+
+import { answerOptions, QUESTION_CATEGORIES, QUESTION_LIMITS } from "@lo-quiz/shared";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { type Resolver, useFieldArray, useForm, useWatch } from "react-hook-form";
+import {
+    CATEGORY_NAMES,
+    checkQuestion,
+    playedOptions,
+    previewSeconds,
+    type QuestionValues,
+    TYPE_NAMES,
+} from "@/lib/questions";
+import { TvPreview } from "./TvPreview";
+
+const INPUT = "w-full rounded-lg border border-white/25 bg-white/10 px-3 py-3 [color-scheme:dark]";
+const SMALL_BUTTON = "rounded-lg bg-white/15 px-3 py-2";
+
+// The shared question rules, in the shape React Hook Form reports errors.
+const resolver: Resolver<QuestionValues> = (values) => {
+    const { errors } = checkQuestion(values);
+    if (!errors) return { values, errors: {} };
+
+    const problem = (message: string) => ({ type: "rule", message });
+    return {
+        values: {},
+        errors: {
+            ...(errors.prompt && { prompt: problem(errors.prompt) }),
+            ...(errors.correct && { correct: problem(errors.correct) }),
+            ...(errors.timeLimitS && { timeLimitS: problem(errors.timeLimitS) }),
+            ...(errors.bibleRef && { bibleRef: problem(errors.bibleRef) }),
+            ...(errors.options && {
+                options: errors.options.map((text) => (text ? { text: problem(text) } : undefined)),
+            }),
+        },
+    };
+};
+
+type Props = {
+    values: QuestionValues;
+    save: (values: QuestionValues) => Promise<string | null>;
+    /** The exercise's page, to go back to. */
+    back: string;
+    /** Where it comes in the quiz, for the preview. */
+    number: number;
+    total: number;
+};
+
+export function QuestionEditor({ values, save, back, number, total }: Props) {
+    const router = useRouter();
+    const [busy, startSaving] = useTransition();
+    const [problem, setProblem] = useState<string | null>(null);
+    const { register, control, handleSubmit, setValue, formState } = useForm<QuestionValues>({
+        defaultValues: values,
+        resolver,
+    });
+    const options = useFieldArray({ control, name: "options" });
+    // `defaultValues` fills every field, so the watched values are complete.
+    const now = useWatch({ control }) as QuestionValues;
+    const { errors, isSubmitted } = formState;
+
+    const fixed = now.type === "true_false";
+    const scored = now.type !== "poll";
+    const shown = playedOptions(now);
+
+    function setCorrect(correct: number | null) {
+        setValue("correct", correct, { shouldValidate: isSubmitted });
+    }
+
+    function removeOption(index: number) {
+        options.remove(index);
+        // The tick follows its option.
+        if (now.correct === index) setCorrect(null);
+        else if (now.correct !== null && now.correct > index) setCorrect(now.correct - 1);
+    }
+
+    const submit = handleSubmit((checked) => {
+        setProblem(null);
+        startSaving(async () => {
+            try {
+                const failed = await save(checked);
+                if (failed) setProblem(failed);
+                else router.push(back);
+            } catch {
+                // Without this a lost connection would replace the page and what was typed.
+                setProblem("Couldn't save. Check your connection and try again.");
+            }
+        });
+    });
+
+    return (
+        <div className="space-y-6">
+            <TvPreview
+                heading={`Question ${number} of ${total}`}
+                secondsLeft={previewSeconds(now.type, now.timeLimitS)}
+                prompt={now.prompt || "Your question appears here"}
+                options={shown.map((text, i) => text || `Option ${answerOptions[i]?.label}`)}
+                footer="0 of 30 answered"
+            />
+
+            <form onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
+                <label className="block space-y-1">
+                    <span>Type</span>
+                    <select
+                        className={INPUT}
+                        {...register("type", {
+                            // True and False aren't the options that were ticked before.
+                            onChange: (event) => {
+                                if (fixed || event.target.value === "true_false") setCorrect(null);
+                            },
+                        })}
+                    >
+                        {Object.entries(TYPE_NAMES).map(([value, name]) => (
+                            <option key={value} value={value} className="bg-night">
+                                {name}
+                            </option>
+                        ))}
+                    </select>
+                </label>
+                <label className="block space-y-1">
+                    <span>Category</span>
+                    <select className={INPUT} {...register("category")}>
+                        {QUESTION_CATEGORIES.map((value) => (
+                            <option key={value} value={value} className="bg-night">
+                                {CATEGORY_NAMES[value]}
+                            </option>
+                        ))}
+                    </select>
+                </label>
+
+                <label className="block space-y-1 sm:col-span-2">
+                    <span>Question</span>
+                    <textarea
+                        className={INPUT}
+                        rows={3}
+                        aria-invalid={errors.prompt !== undefined}
+                        {...register("prompt")}
+                    />
+                    <Counter text={now.prompt} max={QUESTION_LIMITS.promptLength} />
+                    <Problem message={errors.prompt?.message} />
+                </label>
+
+                <fieldset className="space-y-3 sm:col-span-2">
+                    <legend className="mb-1">
+                        {scored ? "Options. Tick the correct one." : "Options"}
+                    </legend>
+                    {(fixed ? shown : options.fields).map((field, index) => {
+                        const label = answerOptions[index]?.label;
+                        return (
+                            <div key={typeof field === "string" ? field : field.id}>
+                                <div className="flex items-center gap-3">
+                                    {scored && (
+                                        <input
+                                            type="radio"
+                                            name="correct"
+                                            className="size-6 shrink-0 accent-gold"
+                                            aria-label={`Option ${label} is correct`}
+                                            checked={now.correct === index}
+                                            onChange={() => setCorrect(index)}
+                                        />
+                                    )}
+                                    <span className="w-4 shrink-0 font-bold">{label}</span>
+                                    {typeof field === "string" ? (
+                                        <span className="py-3">{field}</span>
+                                    ) : (
+                                        <input
+                                            className={INPUT}
+                                            aria-label={`Option ${label}`}
+                                            aria-invalid={Boolean(errors.options?.[index])}
+                                            {...register(`options.${index}.text`)}
+                                        />
+                                    )}
+                                    {!fixed &&
+                                        options.fields.length > QUESTION_LIMITS.minOptions && (
+                                            <button
+                                                type="button"
+                                                className={SMALL_BUTTON}
+                                                aria-label={`Remove option ${label}`}
+                                                onClick={() => removeOption(index)}
+                                            >
+                                                ✕
+                                            </button>
+                                        )}
+                                </div>
+                                {!fixed && (
+                                    <Problem message={errors.options?.[index]?.text?.message} />
+                                )}
+                            </div>
+                        );
+                    })}
+                    {!fixed && options.fields.length < QUESTION_LIMITS.maxOptions && (
+                        <button
+                            type="button"
+                            className={SMALL_BUTTON}
+                            onClick={() => options.append({ text: "" })}
+                        >
+                            Add option
+                        </button>
+                    )}
+                    <Problem message={scored ? errors.correct?.message : undefined} />
+                </fieldset>
+
+                <label className="block space-y-1">
+                    <span>Seconds to answer (optional)</span>
+                    <input
+                        className={INPUT}
+                        inputMode="numeric"
+                        placeholder={String(previewSeconds(now.type, ""))}
+                        aria-invalid={errors.timeLimitS !== undefined}
+                        {...register("timeLimitS")}
+                    />
+                    <Problem message={errors.timeLimitS?.message} />
+                </label>
+                <label className="block space-y-1">
+                    <span>Bible reference (optional)</span>
+                    <input
+                        className={INPUT}
+                        aria-invalid={errors.bibleRef !== undefined}
+                        {...register("bibleRef")}
+                    />
+                    <Problem message={errors.bibleRef?.message} />
+                </label>
+
+                <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+                    <button
+                        type="submit"
+                        disabled={busy}
+                        className="rounded-lg bg-gold px-5 py-3 font-bold text-night disabled:opacity-60"
+                    >
+                        {busy ? "Saving…" : "Save question"}
+                    </button>
+                    <Link href={back} className={SMALL_BUTTON}>
+                        Cancel
+                    </Link>
+                    <Problem message={problem ?? undefined} />
+                </div>
+            </form>
+        </div>
+    );
+}
+
+function Problem({ message }: { message: string | undefined }) {
+    if (!message) return null;
+    return (
+        <span role="alert" className="block text-coral">
+            {message}
+        </span>
+    );
+}
+
+// Counted as the rules count: by character, with tone marks joined to their letters.
+function Counter({ text, max }: { text: string; max: number }) {
+    const length = [...text.normalize("NFC").trim()].length;
+    return (
+        <span className={`block text-sm ${length > max ? "text-coral" : "opacity-70"}`}>
+            {length} of {max} characters
+        </span>
+    );
+}

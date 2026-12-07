@@ -1,5 +1,5 @@
 import { answerOptions, type TvState } from "@lo-quiz/shared";
-import { AnswerOption } from "../components/AnswerOption";
+import { AnswerOption, QuestionView } from "@lo-quiz/ui";
 import { useSecondsLeft } from "../countdown";
 import { strings } from "../strings";
 import { Standings } from "./Standings";
@@ -11,30 +11,14 @@ export function OpenQuestion({ state, clockOffset }: { state: Open; clockOffset:
     const left = useSecondsLeft(state.endsAt, clockOffset);
 
     return (
-        <div className="flex h-full flex-col gap-8 p-16">
-            <header className="flex items-center justify-between text-[40px]">
-                <p>{strings.questionOf(state.index + 1, state.total)}</p>
-                <p className="font-display text-8xl font-bold tabular-nums text-gold">{left}</p>
-            </header>
-            <h1 className="break-words font-display text-6xl font-bold leading-tight">
-                {state.prompt}
-            </h1>
-            {/* The picture takes whatever room is left. */}
-            <div className="min-h-0 flex-1">
-                {state.imageUrl && (
-                    <img src={state.imageUrl} alt="" className="mx-auto h-full object-contain" />
-                )}
-            </div>
-            <div className="grid grid-cols-2 gap-6">
-                {state.options.map((text, index) => (
-                    // biome-ignore lint/suspicious/noArrayIndexKey: an option is its position.
-                    <AnswerOption key={index} index={index} text={text} size="tv" />
-                ))}
-            </div>
-            <p className="text-center text-[40px]">
-                {strings.answered(state.answered, state.eligible)}
-            </p>
-        </div>
+        <QuestionView
+            heading={strings.questionOf(state.index + 1, state.total)}
+            secondsLeft={left}
+            prompt={state.prompt}
+            options={state.options}
+            imageUrl={state.imageUrl}
+            footer={strings.answered(state.answered, state.eligible)}
+        />
     );
 }
 

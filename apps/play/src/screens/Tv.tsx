@@ -1,6 +1,6 @@
 import { tvStateSchema } from "@lo-quiz/shared";
 import { Stage } from "../components/Stage";
-import "../fonts";
+import "@lo-quiz/ui/fonts";
 import { strings } from "../strings";
 import { TvView } from "../tv/TvView";
 import { useChannel } from "../useChannel";

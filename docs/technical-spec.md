@@ -269,7 +269,7 @@ HTTPS JSON under `/api/console` on the cloud app. Responses: `{ ok: true, data }
 
 ### 5.3 Exercise package
 
-Downloaded any time before the session and kept locally with its `packageVersion`. Changing an exercise's details (§2.9) raises the version; the database does this. At start, if online, the console compares versions and offers a refresh when a newer one exists.
+Downloaded any time before the session and kept locally with its `packageVersion`. Changing an exercise's details (§2.9) or its approved questions raises the version; the database does this. At start, if online, the console compares versions and offers a refresh when a newer one exists.
 
 | Part | Fields |
 | --- | --- |

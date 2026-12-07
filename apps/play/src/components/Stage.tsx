@@ -1,6 +1,6 @@
+import { fitScale, STAGE } from "@lo-quiz/ui";
 import { type ReactNode, useEffect, useState } from "react";
 import { strings } from "../strings";
-import { fitScale, STAGE } from "./fit-stage";
 
 const windowScale = () => fitScale(window.innerWidth, window.innerHeight);
 

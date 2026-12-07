@@ -1,5 +1,5 @@
 import type { PlayerState } from "@lo-quiz/shared";
-import { AnswerOption } from "../components/AnswerOption";
+import { AnswerOption } from "@lo-quiz/ui";
 import { useSecondsLeft } from "../countdown";
 import { strings } from "../strings";
 

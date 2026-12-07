@@ -1,8 +1,8 @@
--- Spec §5.3: changing an exercise's details raises its package version.
+-- Spec §5.3: changing an exercise's details or approved questions raises its package version.
 begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
-select plan(5);
+select plan(11);
 
 insert into public.exercise (id, title, exercise_date)
 values ('cccccccc-cccc-cccc-cccc-cccccccccccc', 'Version test', '2026-12-13');
@@ -31,6 +31,31 @@ select is(pg_temp.version(), 3, 'saving the same details does not');
 update public.exercise set status = 'ready', submission_cutoff = now()
     where id = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
 select is(pg_temp.version(), 3, 'what stays out of the package does not');
+
+-- Questions. The version is 3 here.
+insert into public.question (id, exercise_id, type, category, prompt, options, correct_index)
+values ('dddddddd-dddd-dddd-dddd-dddddddddddd', 'cccccccc-cccc-cccc-cccc-cccccccccccc',
+    'true_false', 'general', 'Pending?', '["True", "False"]', 0);
+select is(pg_temp.version(), 3, 'a pending question does not raise it');
+
+update public.question set prompt = 'Still pending?'
+    where id = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
+select is(pg_temp.version(), 3, 'nor does editing it');
+
+update public.question set status = 'approved'
+    where id = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
+select is(pg_temp.version(), 4, 'approving it does');
+
+update public.question set prompt = 'Approved and changed?'
+    where id = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
+select is(pg_temp.version(), 5, 'editing an approved question does');
+
+update public.question set prompt = 'Approved and changed?', submitter_name = 'Someone'
+    where id = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
+select is(pg_temp.version(), 5, 'saving it unchanged does not');
+
+delete from public.question where id = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
+select is(pg_temp.version(), 6, 'removing an approved question does');
 
 select * from finish();
 rollback;

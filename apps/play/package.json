@@ -9,9 +9,8 @@
         "typecheck": "tsc -p ."
     },
     "dependencies": {
-        "@fontsource-variable/bricolage-grotesque": "^5.3.1",
-        "@fontsource-variable/inter": "^5.3.1",
         "@lo-quiz/shared": "workspace:*",
+        "@lo-quiz/ui": "workspace:*",
         "react": "19",
         "react-dom": "19",
         "socket.io-client": "4.8.4",

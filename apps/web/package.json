@@ -18,11 +18,13 @@
     },
     "dependencies": {
         "@lo-quiz/shared": "workspace:*",
+        "@lo-quiz/ui": "workspace:*",
         "@supabase/ssr": "^0.12.7",
         "@supabase/supabase-js": "^2.120.0",
         "next": "16",
         "react": "19",
         "react-dom": "19",
+        "react-hook-form": "^7.93.0",
         "zod": "^4.6.7"
     },
     "devDependencies": {

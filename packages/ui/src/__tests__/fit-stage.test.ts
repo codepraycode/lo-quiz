@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { fitScale } from "../components/fit-stage";
+import { fitScale } from "../fit-stage";
 
 describe("fitScale", () => {
     test.each([

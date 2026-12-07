@@ -72,7 +72,8 @@ lo-quiz/
 │           ├── lib/admin.ts              the check every admin page makes
 │           └── lib/database.types.ts     generated, never edit by hand
 ├── packages/
-│   └── shared/src/     Rules used by more than one app
+│   ├── shared/src/     Rules used by more than one app
+│   └── ui/src/         React pieces both apps draw: answer options, the TV question
 ├── supabase/
 │   ├── migrations/     SQL: the only way the database changes
 │   ├── tests/          who can read what
@@ -108,9 +109,10 @@ In a release there is no 5173: the screens are packed inside the console program
 | Add a cloud page | `apps/web/src/app/` |
 | Change the database | `supabase/migrations/` (a **new** file) |
 | Change a colour or font | `packages/shared/src/tokens.ts` |
+| Change how a question looks on the TV or its preview | `packages/ui/src/` |
 | Add a chore | `scripts/`, then a line in the root `package.json` |
 
-**If two apps need it, it belongs in `shared`.** Never copy a rule into an app.
+**If two apps need it, it belongs in a package:** rules in `shared`, things on screen in `ui`. Never copy a rule into an app.
 
 ---
 

@@ -26,9 +26,8 @@
     "apps/play": {
       "name": "@lo-quiz/play",
       "dependencies": {
-        "@fontsource-variable/bricolage-grotesque": "^5.3.1",
-        "@fontsource-variable/inter": "^5.3.1",
         "@lo-quiz/shared": "workspace:*",
+        "@lo-quiz/ui": "workspace:*",
         "react": "19",
         "react-dom": "19",
         "socket.io-client": "4.8.4",
@@ -49,11 +48,13 @@
       "name": "@lo-quiz/web",
       "dependencies": {
         "@lo-quiz/shared": "workspace:*",
+        "@lo-quiz/ui": "workspace:*",
         "@supabase/ssr": "^0.12.7",
         "@supabase/supabase-js": "^2.120.0",
         "next": "16",
         "react": "19",
         "react-dom": "19",
+        "react-hook-form": "^7.93.0",
         "zod": "^4.6.7",
       },
       "devDependencies": {
@@ -69,6 +70,22 @@
       "name": "@lo-quiz/shared",
       "dependencies": {
         "zod": "^4.6.7",
+      },
+    },
+    "packages/ui": {
+      "name": "@lo-quiz/ui",
+      "dependencies": {
+        "@fontsource-variable/bricolage-grotesque": "^5.3.1",
+        "@fontsource-variable/inter": "^5.3.1",
+        "@lo-quiz/shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
+        "react-dom": "19",
+      },
+      "peerDependencies": {
+        "react": "19",
       },
     },
   },
@@ -172,6 +189,8 @@
     "@lo-quiz/play": ["@lo-quiz/play@workspace:apps/play"],
 
     "@lo-quiz/shared": ["@lo-quiz/shared@workspace:packages/shared"],
+
+    "@lo-quiz/ui": ["@lo-quiz/ui@workspace:packages/ui"],
 
     "@lo-quiz/web": ["@lo-quiz/web@workspace:apps/web"],
 
@@ -490,6 +509,8 @@
     "react": ["react@19.3.1", "", {}, "sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw=="],
 
     "react-dom": ["react-dom@19.3.1", "", { "dependencies": { "scheduler": "^0.28.0" }, "peerDependencies": { "react": "^19.3.1" } }, "sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ=="],
+
+    "react-hook-form": ["react-hook-form@7.93.0", "", { "peerDependencies": { "@types/react": "*", "react": "^16.8.0 || ^17 || ^18 || ^19" }, "optionalPeers": ["@types/react"] }, "sha512-2SOCGeOwo6l9e9ztFj43WaqfxHYmum0hPtESqbfLxMJVdcDtHk6SU0Jp5ErBDNYilCO6hRJeMu79cqZuMQAhsA=="],
 
     "read-cache": ["read-cache@1.0.2", "", {}, "sha512-/peqiBB/n07gQGLsWaHho3WfvUyRscw0gYTsEFMhrIe/nWLkYaf5SbKYjGYqtRV3aPwykJgF2VEMo1ac4bnsGA=="],
 

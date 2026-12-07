@@ -19,8 +19,9 @@ lo-quiz/
 │   ├── play/         Game screens: player /, TV /tv, host /host (React + Vite)
 │   └── web/          Cloud: admin dashboard, /join, /submit, laptop API (Next.js)
 ├── packages/
-│   └── shared/       Rules used everywhere: scoring, ranking, phone & name checks,
-│                     Zod schemas, message formats, design tokens
+│   ├── shared/       Rules used everywhere: scoring, ranking, phone & name checks,
+│   │                 Zod schemas, message formats, design tokens
+│   └── ui/           React pieces both apps draw: answer options and the TV question
 ├── supabase/
 │   ├── migrations/   SQL migrations (the only way the database changes)
 │   ├── seed.sql      Sample data for development
@@ -138,6 +139,9 @@ All run from the repository root.
 
 ### Shared rules (`packages/shared`)
 Any rule that more than one app needs lives here and nowhere else: scoring, rounding to 0.00, dense ranking, Nigerian phone normalisation, name checks, Zod schemas and the versioned message formats. **Every rule here has tests.** Change a rule → change its test in the same PR.
+
+### Shared screens (`packages/ui`)
+The answer options and the open TV question, used by the game screens and by the cloud's question preview. Phones download parts of it, so keep it small and within the player screen's browser targets.
 
 ### Console (`apps/console`)
 - The game engine is a **pure state machine**: given the current state, an action and the time, it returns the new state and events. It never reads the clock, the network or the disk itself, which is what makes it easy to test.

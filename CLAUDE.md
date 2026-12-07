@@ -30,6 +30,7 @@ apps/console     Game engine (pure state machine) + Bun server, Socket.IO, SQLit
 apps/play        React + Vite game screens: /  player · /tv  TV · /host  host
 apps/web         Next.js cloud app: admin dashboard, /join, /submit/[token], /api/console
 packages/shared  Scoring, ranking, phone & name rules, Zod schemas, message formats, design tokens
+packages/ui      React pieces both apps draw: answer options and the TV question
 supabase/        Migrations, seed, config
 ```
 

@@ -76,7 +76,8 @@ How to keep this file:
   from the same browser until an admin reviews them.
 - Submission links are limited: 50 questions per teacher, and a brake on how fast questions and
   pictures arrive.
-- Admins can see an exercise's group results and download its general transcript as a PDF or CSV.
+- Admins can see an exercise's group results and download its general transcript as a PDF or CSV,
+  and each student's own transcript as a PDF.
 
 ### Fixed
 

@@ -1,7 +1,9 @@
 // What the cloud holds about the games played from an exercise. Read as the signed-in admin,
 // so row level security applies.
 import { resultsRecordSchema } from "@lo-quiz/shared";
-import type { createClient } from "./supabase/server";
+import { z } from "zod";
+import { getChurchName } from "./church";
+import { createClient } from "./supabase/server";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
@@ -26,3 +28,30 @@ export async function getResults(supabase: Client, exerciseId: string) {
         .map((row) => resultsRecordSchema.parse(row.payload))
         .sort((a, b) => b.startedAt - a.startedAt);
 }
+
+/** What a transcript of one game needs, or null if there is no such game of this exercise. */
+export async function loadGame(exerciseId: string, sessionId: string) {
+    const ids = z.tuple([z.guid(), z.guid()]).safeParse([exerciseId, sessionId]);
+    if (!ids.success) return null;
+
+    const supabase = await createClient();
+    const [exercise, results, churchName] = await Promise.all([
+        getExerciseDetails(supabase, exerciseId),
+        getResults(supabase, exerciseId),
+        getChurchName(supabase),
+    ]);
+    const record = results.find((r) => r.sessionId === sessionId);
+    return exercise && record ? { exercise, record, churchName } : null;
+}
+
+export const missing = () => new Response("Not found", { status: 404 });
+
+export const download = (body: BodyInit, type: string, name: string) =>
+    new Response(body, {
+        headers: {
+            "Content-Type": type,
+            "Content-Disposition": `attachment; filename="${name}"`,
+            // Names and phone numbers: no cache keeps a copy.
+            "Cache-Control": "private, no-store",
+        },
+    });

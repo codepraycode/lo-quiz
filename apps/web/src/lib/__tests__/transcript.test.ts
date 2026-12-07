@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { ResultsRecord } from "@lo-quiz/shared";
-import { fileName, generalTranscript, transcriptCsv } from "../transcript";
+import { fileName, generalTranscript, individualTranscript, transcriptCsv } from "../transcript";
 
 const id = (n: number) => `00000000-0000-0000-0000-00000000000${n}`;
 const person = (n: number, fullName: string, removed = false) => ({
@@ -76,5 +76,57 @@ describe("the general transcript", () => {
             "lo-quiz-transcript-igbagbo-faith-works-2026-12-13.pdf",
         );
         expect(fileName({ ...exercise, title: "!!!" }, "csv")).toContain("-exercise-");
+    });
+});
+
+describe("an individual transcript", () => {
+    const question = (type: string, prompt: string) => ({
+        type,
+        prompt,
+        correctIndex: type === "poll" ? null : 0,
+        options: ["Yes", "No"],
+    });
+    const played = (index: number, type: string, prompt: string, eligible: number[]) => ({
+        index,
+        question: question(type, prompt),
+        skipped: prompt === "Skipped",
+        eligible: Object.fromEntries(eligible.map((n) => [id(n), 0])),
+    });
+    const game = {
+        ...record,
+        questions: [
+            played(0, "multiple_choice", "Before she came", [1]),
+            played(1, "multiple_choice", "Right one", [1, 2, 3]),
+            played(2, "poll", "A poll", [1, 2]),
+            played(3, "multiple_choice", "Skipped", [1, 2]),
+            played(4, "multiple_choice", "Wrong one", [1, 2]),
+            played(5, "multiple_choice", "Unanswered", [1, 2]),
+        ],
+        answers: [
+            { participantId: id(2), questionIndex: 1, option: 0 },
+            { participantId: id(2), questionIndex: 4, option: 1 },
+        ],
+    } as unknown as ResultsRecord;
+    const of = (n: number) => individualTranscript(game, exercise, null, id(n));
+
+    test("lists only the questions that count for them, with both answers", () => {
+        expect(of(2)).toMatchObject({ name: "Ada Obi", correct: 1, eligible: 3 });
+        expect(of(2)?.percentage).toBe(33.33);
+        expect(
+            of(2)?.questions.map((q) => [q.number, q.prompt, q.answer, q.correctAnswer, q.right]),
+        ).toEqual([
+            [2, "Right one", "A. Yes", "A. Yes", true],
+            [5, "Wrong one", "B. No", "A. Yes", false],
+            [6, "Unanswered", "No answer", "A. Yes", false],
+        ]);
+    });
+
+    test("is not made for someone removed or unknown", () => {
+        expect(of(3)).toBeNull();
+        expect(of(7)).toBeNull();
+    });
+
+    test("names the file after them", () => {
+        expect(fileName(exercise, "pdf", "Ọlá Adébáyọ̀")).toEndWith("2026-12-13-ola-adebayo.pdf");
     });
 });

@@ -41,7 +41,9 @@ export default async function ExerciseResultsPage({
             </p>
             {results.map((record) => {
                 const base = `/admin/exercises/${id.data}/results/${record.sessionId}/transcript`;
-                const players = record.participants.filter((p) => !p.removed).length;
+                const players = record.participants
+                    .filter((p) => !p.removed)
+                    .sort((a, b) => a.fullName.localeCompare(b.fullName, "en"));
                 return (
                     <section
                         key={record.sessionId}
@@ -49,7 +51,9 @@ export default async function ExerciseResultsPage({
                     >
                         <h2 className="font-bold">
                             Played {showTime(record.startedAt)} ·{" "}
-                            {players === 1 ? "1 participant" : `${players} participants`}
+                            {players.length === 1
+                                ? "1 participant"
+                                : `${players.length} participants`}
                         </h2>
                         <ol className="divide-y divide-white/15">
                             {record.groupResults.map((result) => (
@@ -72,6 +76,32 @@ export default async function ExerciseResultsPage({
                                 Download CSV
                             </a>
                         </div>
+                        <details>
+                            <summary className="cursor-pointer py-2">
+                                Individual transcripts ({players.length})
+                            </summary>
+                            <ul className="divide-y divide-white/15">
+                                {players.map((player) => (
+                                    <li key={player.id} className="flex items-center gap-3 py-2">
+                                        <span className="min-w-0 flex-1 break-words">
+                                            {player.fullName}
+                                            {/* Tells apart two students with one name. */}
+                                            <span className="block text-sm opacity-70">
+                                                {player.phone}
+                                            </span>
+                                        </span>
+                                        <a
+                                            href={`${base}/${player.id}`}
+                                            download
+                                            aria-label={`Download ${player.fullName}'s transcript`}
+                                            className="rounded-lg bg-white/15 px-3 py-2"
+                                        >
+                                            PDF
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </details>
                     </section>
                 );
             })}

@@ -1,6 +1,13 @@
-// The general transcript (spec §6.5), worked out once and then written as CSV or PDF, so the
-// two can't disagree. For admins only: it holds names and phone numbers.
-import { finishedRuns, formatScore, individualResults, type ResultsRecord } from "@lo-quiz/shared";
+// Transcripts (spec §6.5), worked out as plain data and then written as CSV or PDF, so the
+// files can't disagree. For admins only: they hold names and phone numbers.
+import {
+    answerOptions,
+    finishedRuns,
+    formatScore,
+    individualResults,
+    QUESTION_TYPE_RULES,
+    type ResultsRecord,
+} from "@lo-quiz/shared";
 import { type Cell, toCsv } from "./csv";
 import { showDate } from "./exercises";
 
@@ -23,19 +30,7 @@ export const showTime = (time: number) =>
         timeZone: "Africa/Lagos",
     }).format(time);
 
-export function generalTranscript(
-    record: ResultsRecord,
-    exercise: ExerciseDetails,
-    churchName: string | null,
-) {
-    // By name first, so those who share a place are listed alphabetically.
-    const participants = [...record.participants].sort((a, b) =>
-        a.fullName.localeCompare(b.fullName, "en"),
-    );
-    const { results, best, classAverage } = individualResults(participants, finishedRuns(record));
-    const groupName = (index: number | null) =>
-        index === null ? "" : (record.groups[index]?.name ?? "");
-
+function heading(record: ResultsRecord, exercise: ExerciseDetails, churchName: string | null) {
     return {
         churchName,
         title: exercise.title,
@@ -47,6 +42,30 @@ export function generalTranscript(
             ["Memory verse", exercise.memory_verse],
             ["Played", showTime(record.startedAt)],
         ].filter((detail): detail is [string, string] => Boolean(detail[1])),
+    };
+}
+
+/** Everyone's results, in the order both transcripts use, and what they were worked out from. */
+function marked(record: ResultsRecord) {
+    // By name first, so those who share a place are listed alphabetically.
+    const participants = [...record.participants].sort((a, b) =>
+        a.fullName.localeCompare(b.fullName, "en"),
+    );
+    const runs = finishedRuns(record);
+    const groupName = (index: number | null) =>
+        index === null ? "" : (record.groups[index]?.name ?? "");
+    return { ...individualResults(participants, runs), runs, groupName };
+}
+
+export function generalTranscript(
+    record: ResultsRecord,
+    exercise: ExerciseDetails,
+    churchName: string | null,
+) {
+    const { results, best, classAverage, groupName } = marked(record);
+
+    return {
+        ...heading(record, exercise, churchName),
         best: best.map((result) => result.participant.fullName),
         classAverage,
         participants: results.map((result) => ({
@@ -63,6 +82,51 @@ export function generalTranscript(
             name: groupName(result.groupIndex),
             total: formatScore(result.total),
         })),
+    };
+}
+
+export type StudentTranscript = NonNullable<ReturnType<typeof individualTranscript>>;
+
+/** One student's, or null if they weren't in this game or were removed from it. */
+export function individualTranscript(
+    record: ResultsRecord,
+    exercise: ExerciseDetails,
+    churchName: string | null,
+    participantId: string,
+) {
+    const { results, runs, groupName } = marked(record);
+    const result = results.find((r) => r.participant.id === participantId);
+    if (!result) return null;
+
+    // Only the questions that count for them, so the list adds up to the score.
+    const questions = record.questions.flatMap(({ question, skipped, eligible }, index) => {
+        if (skipped || !QUESTION_TYPE_RULES[question.type].scored) return [];
+        if (!(participantId in eligible)) return [];
+
+        const named = (option: number) =>
+            `${answerOptions[option]?.label}. ${question.options[option]}`;
+        const chosen = runs[index]?.answers[participantId]?.option;
+        return [
+            {
+                number: index + 1,
+                prompt: question.prompt,
+                answer: chosen === undefined ? "No answer" : named(chosen),
+                correctAnswer: question.correctIndex === null ? "" : named(question.correctIndex),
+                right: chosen === question.correctIndex,
+            },
+        ];
+    });
+
+    return {
+        ...heading(record, exercise, churchName),
+        name: result.participant.fullName,
+        phone: result.participant.phone,
+        group: groupName(result.participant.group),
+        correct: result.correct,
+        eligible: result.eligible,
+        percentage: result.percentage,
+        position: result.position,
+        questions,
     };
 }
 
@@ -97,14 +161,26 @@ export function transcriptCsv(transcript: Transcript): string {
     return toCsv(rows);
 }
 
-/** Safe in a download header and on any computer. */
-export function fileName(exercise: ExerciseDetails, extension: "csv" | "pdf"): string {
-    const slug = exercise.title
+const slug = (text: string) =>
+    text
         .normalize("NFD")
         .replace(/\p{M}/gu, "")
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-|-$/g, "")
         .slice(0, 60);
-    return `lo-quiz-transcript-${slug || "exercise"}-${exercise.exercise_date}.${extension}`;
+
+/** Safe in a download header and on any computer. `student` is for their own transcript. */
+export function fileName(
+    exercise: ExerciseDetails,
+    extension: "csv" | "pdf",
+    student?: string,
+): string {
+    const parts = [
+        "lo-quiz-transcript",
+        slug(exercise.title) || "exercise",
+        exercise.exercise_date,
+        student && slug(student),
+    ];
+    return `${parts.filter(Boolean).join("-")}.${extension}`;
 }

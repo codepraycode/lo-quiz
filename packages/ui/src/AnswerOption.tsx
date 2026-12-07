@@ -75,6 +75,35 @@ const SIZES = {
     },
 } as const;
 
+/** The plain look, for the TV: flat and read-only, so nothing on it seems to be tappable. */
+const EDGE = {
+    ruby: "border-ruby",
+    iris: "border-iris",
+    marigold: "border-marigold",
+    emerald: "border-emerald",
+} as const;
+
+const PLAIN = {
+    phone: {
+        box: "min-h-16 gap-4 pl-4 pr-4 text-lg border-l-8",
+        letter: "text-3xl",
+        shape: "text-sm",
+        badge: "text-xl",
+    },
+    tv: {
+        box: "min-h-[9rem] gap-8 pl-9 pr-9 text-[40px] border-l-[14px]",
+        letter: "text-[64px]",
+        shape: "text-[28px]",
+        badge: "text-[48px]",
+    },
+    results: {
+        box: "min-h-28 gap-6 pl-7 pr-7 text-[32px] border-l-[12px]",
+        letter: "text-[48px]",
+        shape: "text-[22px]",
+        badge: "text-[40px]",
+    },
+} as const;
+
 type Props = {
     /** 0 to 3: gives the letter, shape and colour (spec §2.2). */
     index: number;
@@ -84,11 +113,27 @@ type Props = {
     onSelect?: () => void;
     disabled?: boolean;
     size?: keyof typeof SIZES;
+    /**
+     * "slip" is a paper card that can be tapped. "plain" is a flat line on the stage that only
+     * shows the option: it has no shadow, no raised card and no badge that looks like a button.
+     */
+    variant?: "slip" | "plain";
 };
 
-export function AnswerOption({ index, text, mark, onSelect, disabled, size = "phone" }: Props) {
+export function AnswerOption({
+    index,
+    text,
+    mark,
+    onSelect,
+    disabled,
+    size = "phone",
+    variant = "slip",
+}: Props) {
     const option = answerOptions[index];
     if (!option) return null;
+
+    if (variant === "plain")
+        return <PlainOption index={index} text={text} mark={mark} size={size} />;
 
     const marked = mark ? MARKS[mark] : undefined;
     const sizes = SIZES[size];
@@ -131,5 +176,48 @@ export function AnswerOption({ index, text, mark, onSelect, disabled, size = "ph
         </button>
     ) : (
         <div className={className}>{content}</div>
+    );
+}
+
+function PlainOption({
+    index,
+    text,
+    mark,
+    size,
+}: {
+    index: number;
+    text: string;
+    mark?: Mark;
+    size: keyof typeof PLAIN;
+}) {
+    const option = answerOptions[index];
+    if (!option) return null;
+    const sizes = PLAIN[size];
+    const look =
+        mark === "correct"
+            ? "bg-leaf/30 text-white"
+            : mark === "dimmed"
+              ? "bg-white/[0.06] text-white/50"
+              : "bg-white/10 text-white";
+
+    return (
+        <div
+            className={`flex items-center rounded-r-2xl font-semibold ${EDGE[option.color]} ${look} ${sizes.box}`}
+        >
+            {/* Colour is never the only clue: every option has its letter and shape. */}
+            <span className="flex shrink-0 items-baseline gap-3 font-display font-bold leading-none">
+                <span className={sizes.letter}>{option.label}</span>
+                <span aria-hidden="true" className={`opacity-70 ${sizes.shape}`}>
+                    {option.shape}
+                </span>
+            </span>
+            <span className="min-w-0 flex-1 break-words leading-snug">{text}</span>
+            {mark === "correct" && (
+                <span className={`font-bold text-emerald ${sizes.badge}`}>
+                    <span aria-hidden="true">✓</span>
+                    <span className="sr-only">(correct answer)</span>
+                </span>
+            )}
+        </div>
     );
 }

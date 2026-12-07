@@ -146,6 +146,7 @@ export function SettingsForm({ settings, groupLimits, started, disabled, run }: 
                     <Toggle
                         name="tvSound"
                         label={text.tvSound}
+                        hint={text.tvSoundHint}
                         checked={draft.tvSound}
                         onChange={(tvSound) => change({ tvSound })}
                     />

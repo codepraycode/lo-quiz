@@ -4,7 +4,6 @@ export const strings = {
     connecting: "Connecting…",
     reconnecting: "Reconnecting…",
     outdated: "Please reload this page",
-    fullscreen: "Full screen",
 
     notStarted: "Not started yet",
     keepOpen: "Keep this page open. It will change by itself.",
@@ -44,11 +43,12 @@ export const strings = {
     orScan: "Or scan the code",
     step: (n: number) => `Step ${n}`,
     answered: (n: number, of: number) => `${n} of ${of} answered`,
+    /** The results line on the TV: how the room did, as a share, never who. */
+    gotRight: (right: number, total: number) => `${right} of ${total} who answered got it right`,
     group: "Group",
     thisQuestion: "Now",
     total: "Total",
     finalResults: "Final results",
-    clickForSound: "Click here once to turn the sound on",
     tied: (n: number) => `${n} groups tied`,
 
     dashboard: {
@@ -136,6 +136,8 @@ export const strings = {
         groups: "groups",
         lateJoining: "People can join after the start",
         tvSound: "Sounds on the TV",
+        tvSoundHint: "Click once on the TV page, or press F there, so the browser allows sound.",
+        tvFullscreenHint: "On the TV, press F or double-click for full screen.",
         participants: "Participants",
         changeLater: "Moving and removing waits until this question is over.",
         noGroup: "No group yet",

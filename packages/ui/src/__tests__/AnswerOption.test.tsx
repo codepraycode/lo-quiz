@@ -27,6 +27,21 @@ describe("AnswerOption", () => {
         expect(html({ index: 0, text: "x", mark: "chosen" })).toContain("your answer");
     });
 
+    test("the plain look is flat and read-only, with its letter and shape", () => {
+        const out = html({ index: 1, text: "Joshua", variant: "plain", size: "tv" });
+
+        for (const part of [">B<", "◆", "Joshua", "border-iris"]) expect(out).toContain(part);
+        expect(out).toStartWith("<div");
+        expect(out).not.toContain("shadow");
+        expect(out).not.toContain("<button");
+    });
+
+    test("the plain look marks the right answer in words too", () => {
+        expect(html({ index: 0, text: "x", variant: "plain", mark: "correct" })).toContain(
+            "correct answer",
+        );
+    });
+
     test("there is no fifth option", () => {
         expect(html({ index: 4, text: "x" })).toBe("");
     });

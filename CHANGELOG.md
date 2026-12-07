@@ -94,6 +94,7 @@ How to keep this file:
 - Answer options are now ticket-stub slips: a solid colour strip down the edge, a pale tab with a big letter and a small shape, then the answer. They no longer look like coloured blocks, and press down when tapped.
 - Backgrounds have texture instead of flat colour: fine grain on the paper pages, grain, a dot grid and rays of light on the blue stage.
 - Settings use the right control for each choice: − and + steppers for numbers (groups, seconds to wait, get-ready countdown, and on the cloud the group limits and each question's time), switches for on/off choices, and side-by-side buttons for two or three options. The cloud question form's type and category use them too.
+- The TV now only shows information. The full-screen button and the "click for sound" bar are gone (press F or double-click the TV page for full screen; the host dashboard explains the sound click). Options on the TV are flat read-only lines, not button-like cards. While a question is open a progress bar shows how many have answered, and the results show each option's share and how many of those who answered got it right.
 - The Lo! Quiz laptop and the website now speak protocol 11 (the lobby carries the game PIN). Reload any open screens after updating.
 
 ### Fixed

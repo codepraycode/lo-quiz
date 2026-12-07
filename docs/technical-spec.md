@@ -66,7 +66,7 @@ These are product decisions. Change them only with the project lead's agreement,
 | Host PIN | 4–6 digits | required |
 
 - If 5 is outside the exercise's limits, the default group count is the nearest limit.
-- With TV sound on, the TV ticks once a second through the last 5 s of the get-ready and question countdowns, and chimes when a question's results appear (not for a skipped question). The browser stays silent until the TV page has been clicked once, and the TV says so.
+- With TV sound on, the TV ticks once a second through the last 5 s of the get-ready and question countdowns, and chimes when a question's results appear (not for a skipped question). The browser stays silent until the TV page has been clicked once or a key pressed there. The TV doesn't say so; the host dashboard's TV sound setting does.
 - A group left unnamed keeps its default name. No two groups in a session may share a name, ignoring case and extra spaces.
 - The host PIN is kept apart from the other settings. The engine never sees it: the console checks it, stores only a hash of it so it still works after a restart, and never uploads it.
 
@@ -252,7 +252,7 @@ Phones keep `sessionToken` in local storage and send `player:resume` on reconnec
 | Route | For | Notes |
 | --- | --- | --- |
 | `/` | Students | Under 150 KB on first load; build target Chrome 87, Safari 15, iOS 15 |
-| `/tv` | The TV | 1920×1080 stage scaled to fit; fullscreen button; screen kept awake |
+| `/tv` | The TV | 1920×1080 stage scaled to fit; screen kept awake. It only shows information: no buttons or other calls to action, and options are drawn as flat read-only lines. Full screen is the F key or a double click. |
 | `/host` | The host | Asks for the host PIN |
 | `/health` | Checking the console is up | `200 {"ok":true,"app":"lo-quiz"}`, open to any origin |
 

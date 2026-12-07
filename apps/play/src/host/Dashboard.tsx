@@ -70,6 +70,7 @@ export function Dashboard({ pin, onSignOut }: Props) {
                             {text.signOut}
                         </button>
                     </div>
+                    <p className="w-full text-sm text-white/75">{text.tvFullscreenHint}</p>
                 </header>
                 {notice && (
                     <p role="alert" className={`${NOTICE_WARN} font-semibold`}>

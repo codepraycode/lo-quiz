@@ -21,6 +21,7 @@ export function OpenQuestion({ state, clockOffset }: { state: Open; clockOffset:
             options={state.options}
             imageUrl={state.imageUrl}
             footer={strings.answered(state.answered, state.eligible)}
+            progress={state.eligible > 0 ? state.answered / state.eligible : 0}
         />
     );
 }
@@ -38,6 +39,10 @@ const GROW_S = 0.8;
 
 export function ClosedQuestion({ state }: { state: Closed }) {
     const most = Math.max(1, ...state.distribution);
+    // How the room did, as shares: never who. Polls have no right answer, so no "got it right".
+    const total = state.distribution.reduce((sum, n) => sum + n, 0);
+    const right =
+        state.correct === undefined ? undefined : (state.distribution[state.correct] ?? 0);
     useChime(state.sound && !state.skipped && !state.paused);
 
     return (
@@ -52,6 +57,11 @@ export function ClosedQuestion({ state }: { state: Closed }) {
                 <h1 className="break-words font-display text-[44px] font-bold leading-tight">
                     {state.prompt}
                 </h1>
+                {right !== undefined && total > 0 && (
+                    <p className="text-[32px] font-bold text-gold">
+                        {strings.gotRight(right, total)}
+                    </p>
+                )}
                 {state.options.map((text, index) => {
                     const count = state.distribution[index] ?? 0;
                     const colour = answerOptions[index]?.color ?? "ruby";
@@ -69,6 +79,7 @@ export function ClosedQuestion({ state }: { state: Closed }) {
                                     index={index}
                                     text={text}
                                     size="results"
+                                    variant="plain"
                                     mark={
                                         state.correct === undefined
                                             ? undefined
@@ -78,8 +89,13 @@ export function ClosedQuestion({ state }: { state: Closed }) {
                                     }
                                 />
                             </motion.div>
-                            <div className="w-28 shrink-0 space-y-2">
-                                <p className="text-5xl font-bold tabular-nums">{count}</p>
+                            <div className="w-44 shrink-0 space-y-2">
+                                <p className="flex items-baseline gap-3 font-bold tabular-nums">
+                                    <span className="text-5xl">{count}</span>
+                                    <span className="text-[28px] font-medium text-white/75">
+                                        {total > 0 ? Math.round((count / total) * 100) : 0}%
+                                    </span>
+                                </p>
                                 <div className="h-4 rounded-full bg-white/20">
                                     <motion.div
                                         className={`h-full rounded-full ${BARS[colour]}`}

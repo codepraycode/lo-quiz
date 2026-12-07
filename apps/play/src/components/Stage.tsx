@@ -1,25 +1,35 @@
-import { button, fitScale, STAGE } from "@lo-quiz/ui";
+import { fitScale, STAGE } from "@lo-quiz/ui";
 import { type ReactNode, useEffect, useState } from "react";
-import { strings } from "../strings";
 
 const windowScale = () => fitScale(window.innerWidth, window.innerHeight);
 
+function toggleFullscreen() {
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    else document.documentElement.requestFullscreen?.().catch(() => {});
+}
+
 /**
  * A fixed 1920×1080 page scaled to fit, so it looks the same on any TV or projector
- * (spec §4.4). Design inside it in plain pixels, like a slide.
+ * (spec §4.4). Design inside it in plain pixels, like a slide. The TV only shows information:
+ * there is no button on it. Full screen is the F key or a double click.
  */
 export function Stage({ children }: { children: ReactNode }) {
     const [scale, setScale] = useState(windowScale);
-    const [full, setFull] = useState(false);
 
     useEffect(() => {
         const resize = () => setScale(windowScale());
-        const changed = () => setFull(document.fullscreenElement !== null);
+        const key = (event: KeyboardEvent) => {
+            if (event.key.toLowerCase() === "f" && !event.ctrlKey && !event.metaKey) {
+                toggleFullscreen();
+            }
+        };
         window.addEventListener("resize", resize);
-        document.addEventListener("fullscreenchange", changed);
+        window.addEventListener("keydown", key);
+        window.addEventListener("dblclick", toggleFullscreen);
         return () => {
             window.removeEventListener("resize", resize);
-            document.removeEventListener("fullscreenchange", changed);
+            window.removeEventListener("keydown", key);
+            window.removeEventListener("dblclick", toggleFullscreen);
         };
     }, []);
 
@@ -35,15 +45,6 @@ export function Stage({ children }: { children: ReactNode }) {
             >
                 {children}
             </div>
-            {!full && (
-                <button
-                    type="button"
-                    className={`${button("ghostOnStage", "sm")} absolute bottom-3 right-3`}
-                    onClick={() => document.documentElement.requestFullscreen?.().catch(() => {})}
-                >
-                    ⛶ {strings.fullscreen}
-                </button>
-            )}
         </div>
     );
 }

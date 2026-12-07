@@ -23,7 +23,7 @@ export function UploadForm() {
                 {pending ? "Uploading…" : "Upload"}
             </button>
             {state && (
-                <p role="status" className={state.ok ? "text-gold" : "text-coral"}>
+                <p role="status" className={state.ok ? "text-goldink" : "text-emberink"}>
                     {state.message}
                 </p>
             )}

@@ -175,7 +175,7 @@ export function SettingsForm({ settings, groupLimits, started, disabled, run }: 
                     </Field>
                 ))}
                 {problem && (
-                    <p role="alert" className="text-coral sm:col-span-2">
+                    <p role="alert" className="text-emberink sm:col-span-2">
                         {problem}
                     </p>
                 )}

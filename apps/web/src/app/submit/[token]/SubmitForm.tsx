@@ -111,14 +111,14 @@ export function SubmitForm({ token, exerciseId, botCheckKey }: Props) {
                 Sending as <strong>{teacher.name}</strong>.{" "}
                 <button
                     type="button"
-                    className="text-gold underline underline-offset-4"
+                    className="text-goldink underline underline-offset-4"
                     onClick={() => setTeacher(null)}
                 >
                     Not you?
                 </button>
             </p>
             {sent > 0 && (
-                <p role="status" className="rounded-xl border border-mint/40 bg-mint/10 p-3">
+                <p role="status" className="rounded-xl border border-leaf/40 bg-leaf/10 p-3">
                     {sent === 1 ? "1 question sent" : `${sent} questions sent`} from this browser.
                     Thank you. You can add another below.
                 </p>
@@ -128,7 +128,7 @@ export function SubmitForm({ token, exerciseId, botCheckKey }: Props) {
                     <h2 className="font-display text-lg font-bold">
                         Waiting for review. You can still change these.
                     </h2>
-                    <ul className="divide-y divide-white/[0.08]">
+                    <ul className="divide-y divide-ink/10">
                         {own.map((question) => (
                             <li key={question.id} className="flex items-center gap-3 py-2">
                                 <span className="min-w-0 flex-1 break-words">
@@ -201,7 +201,7 @@ function WhoAreYou({ done }: { done: (teacher: Teacher) => void }) {
                 Continue
             </button>
             {problem && (
-                <p role="alert" className="text-coral">
+                <p role="alert" className="text-emberink">
                     {problem}
                 </p>
             )}

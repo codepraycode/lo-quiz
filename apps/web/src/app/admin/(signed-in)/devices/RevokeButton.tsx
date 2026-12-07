@@ -33,7 +33,7 @@ export function RevokeButton({ name, revoke }: Props) {
                 Revoke
             </button>
             {problem && (
-                <span role="alert" className="text-coral">
+                <span role="alert" className="text-emberink">
                     {problem}
                 </span>
             )}

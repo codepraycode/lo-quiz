@@ -67,13 +67,13 @@ export function Setup({ send, run, busy }: Props) {
                     {exercises?.map((exercise) => (
                         <li
                             key={`${exercise.downloaded}:${exercise.file}`}
-                            className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.04] p-3"
+                            className="flex items-center justify-between gap-3 rounded-xl border border-ink/[0.07] bg-sand p-3"
                         >
                             <div className="min-w-0 break-words">
                                 {"problem" in exercise ? (
                                     <>
                                         <p className="font-semibold">{exercise.file}</p>
-                                        <p className="text-sm text-coral">{exercise.problem}</p>
+                                        <p className="text-sm text-emberink">{exercise.problem}</p>
                                     </>
                                 ) : (
                                     <>
@@ -83,7 +83,9 @@ export function Setup({ send, run, busy }: Props) {
                                             {text.questions(exercise.questionCount)}
                                         </p>
                                         {exercise.blocked && (
-                                            <p className="text-sm text-coral">{exercise.blocked}</p>
+                                            <p className="text-sm text-emberink">
+                                                {exercise.blocked}
+                                            </p>
                                         )}
                                     </>
                                 )}

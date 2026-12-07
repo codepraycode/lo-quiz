@@ -1,6 +1,7 @@
 import { hostStateSchema, replySchema } from "@lo-quiz/shared";
-import { EYEBROW, NOTICE_WARN, Wordmark } from "@lo-quiz/ui";
+import { EYEBROW_ON_STAGE, NOTICE_WARN, Wordmark } from "@lo-quiz/ui";
 import { useEffect, useState } from "react";
+import { Logos } from "../Logos";
 import { strings } from "../strings";
 import { useChannel } from "../useChannel";
 import { DashboardView } from "./DashboardView";
@@ -51,13 +52,16 @@ export function Dashboard({ pin, onSignOut }: Props) {
                 : problem;
 
     return (
-        <main className="min-h-screen bg-aurora bg-fixed font-body">
+        <main className="min-h-screen bg-wash bg-fixed font-body">
             <div className="mx-auto max-w-6xl space-y-5 p-4">
-                <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
-                    <h1 className="flex items-baseline gap-3">
-                        <Wordmark className="text-2xl" />
-                        <span className={EYEBROW}>{text.title}</span>
-                    </h1>
+                <header className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-dawn px-5 py-4 text-white shadow-card">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                        <Logos size="sm" />
+                        <h1 className="flex items-baseline gap-3">
+                            <Wordmark className="text-2xl" />
+                            <span className={EYEBROW_ON_STAGE}>{text.title}</span>
+                        </h1>
+                    </div>
                     <div className="flex gap-2">
                         <a className={BUTTON} href="/tv" target="_blank" rel="noreferrer">
                             {text.openTv}

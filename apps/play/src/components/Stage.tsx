@@ -24,9 +24,9 @@ export function Stage({ children }: { children: ReactNode }) {
     }, []);
 
     return (
-        <div className="fixed inset-0 overflow-hidden bg-night">
+        <div className="fixed inset-0 overflow-hidden bg-royal-deep">
             <div
-                className="absolute left-1/2 top-1/2 overflow-hidden bg-aurora font-body"
+                className="absolute left-1/2 top-1/2 overflow-hidden bg-dusk font-body text-white"
                 style={{
                     width: STAGE.width,
                     height: STAGE.height,
@@ -38,7 +38,7 @@ export function Stage({ children }: { children: ReactNode }) {
             {!full && (
                 <button
                     type="button"
-                    className={`${button("soft", "sm")} absolute bottom-3 right-3`}
+                    className={`${button("ghostOnStage", "sm")} absolute bottom-3 right-3`}
                     onClick={() => document.documentElement.requestFullscreen?.().catch(() => {})}
                 >
                     ⛶ {strings.fullscreen}

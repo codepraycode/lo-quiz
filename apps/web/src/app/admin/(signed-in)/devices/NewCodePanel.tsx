@@ -21,7 +21,7 @@ export function NewCodePanel() {
     }
 
     return (
-        <div className="space-y-3 rounded-2xl border border-white/10 bg-surface p-5 shadow-card">
+        <div className="space-y-3 rounded-2xl border border-ink/10 bg-white p-5 shadow-card">
             <p>
                 To add a laptop, make a code, then type it into the laptop's game dashboard within
                 15 minutes.
@@ -31,7 +31,7 @@ export function NewCodePanel() {
             </button>
             {made && "code" in made && (
                 <div role="status">
-                    <p className="font-mono text-4xl font-bold tracking-widest text-gold">
+                    <p className="font-mono text-4xl font-bold tracking-widest text-goldink">
                         {made.code.slice(0, 4)} {made.code.slice(4)}
                     </p>
                     <p className="text-sm text-mist">
@@ -40,7 +40,7 @@ export function NewCodePanel() {
                 </div>
             )}
             {made && "problem" in made && (
-                <p role="alert" className="text-coral">
+                <p role="alert" className="text-emberink">
                     {made.problem}
                 </p>
             )}

@@ -2,6 +2,7 @@ import { Wordmark } from "@lo-quiz/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
+import { Logos } from "@/components/Logos";
 import { joinStatus } from "@/lib/live-sessions";
 import { liveStore } from "@/lib/live-store";
 import { JoinStatus } from "./JoinStatus";
@@ -17,22 +18,25 @@ export default async function JoinPage() {
     });
 
     return (
-        <div className="min-h-screen bg-aurora bg-fixed">
-            <main className="mx-auto max-w-md space-y-8 px-5 py-8">
-                <header className="flex items-center justify-between">
-                    <Link href="/" aria-label="Lo! Quiz home">
-                        <Wordmark className="text-2xl" />
+        <div className="min-h-screen bg-wash">
+            <div className="bg-dawn text-white">
+                <header className="mx-auto flex max-w-md items-center justify-between px-5 py-5">
+                    <Link href="/" aria-label="Lo! Quiz home" className="flex items-center gap-3">
+                        <Logos size="sm" />
+                        <Wordmark className="text-xl" />
                     </Link>
-                    <Link href="/" className="text-sm text-mist hover:text-white">
+                    <Link href="/" className="text-sm text-white/80 hover:text-white">
                         Have a game PIN?
                     </Link>
                 </header>
-                <div className="space-y-2">
+                <div className="mx-auto max-w-md space-y-2 px-5 pb-10 pt-4">
                     <h1 className="font-display text-3xl font-bold">Join a quiz</h1>
-                    <p className="text-mist">
+                    <p className="text-white/80">
                         Quizzes that are on right now. Connect to the room's Wi-Fi, then tap Join.
                     </p>
                 </div>
+            </div>
+            <main className="mx-auto max-w-md space-y-8 px-5 py-8">
                 <JoinStatus first={first} />
             </main>
         </div>

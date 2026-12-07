@@ -12,9 +12,9 @@ type Props = {
 /** Groups only, never a person. Fits 20 rows. */
 export function Standings({ standings, scores }: Props) {
     return (
-        <div className="rounded-[32px] border border-white/10 bg-surface/90 p-6 shadow-raised">
+        <div className="rounded-[32px] bg-white p-6 text-ink shadow-raised">
             <table className="w-full table-fixed border-separate border-spacing-y-1 text-[32px] leading-tight">
-                <thead className="text-left text-[26px] uppercase tracking-wider text-mist">
+                <thead className="text-left text-[26px] font-bold uppercase tracking-wider text-mist">
                     <tr>
                         <th className="w-20 pl-4 font-medium">#</th>
                         <th className="font-medium">{strings.group}</th>
@@ -30,11 +30,11 @@ export function Standings({ standings, scores }: Props) {
                             key={row.groupIndex}
                             className={
                                 row.position === 1
-                                    ? "bg-gold/15 [&>td:first-child]:rounded-l-xl [&>td:last-child]:rounded-r-xl"
-                                    : "bg-white/[0.06] [&>td:first-child]:rounded-l-xl [&>td:last-child]:rounded-r-xl"
+                                    ? "bg-gold/30 [&>td:first-child]:rounded-l-xl [&>td:last-child]:rounded-r-xl"
+                                    : "bg-sand [&>td:first-child]:rounded-l-xl [&>td:last-child]:rounded-r-xl"
                             }
                         >
-                            <td className="py-1 pl-4 font-bold text-gold">{row.position}</td>
+                            <td className="py-1 pl-4 font-bold text-royal">{row.position}</td>
                             <td className="truncate">{row.name}</td>
                             {scores && (
                                 <td className="text-right text-mist">

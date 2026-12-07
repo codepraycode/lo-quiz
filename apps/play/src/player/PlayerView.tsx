@@ -22,9 +22,9 @@ type Props = PlayerActions & {
 };
 
 const TONES = {
-    good: { text: "text-mint", ring: "border-mint/40 bg-mint/10 text-mint" },
-    bad: { text: "text-coral", ring: "border-coral/40 bg-coral/10 text-coral" },
-    plain: { text: "text-white", ring: "border-gold/40 bg-gold/10 text-gold" },
+    good: { text: "text-leafink", ring: "border-leaf/40 bg-leaf/10 text-leafink" },
+    bad: { text: "text-emberink", ring: "border-ember/40 bg-ember/10 text-emberink" },
+    plain: { text: "text-ink", ring: "border-gold/40 bg-gold/10 text-goldink" },
 } as const;
 
 type Tone = keyof typeof TONES;
@@ -63,7 +63,7 @@ function Message({
 
 function Countdown({ until, clockOffset }: { until: number; clockOffset: number }) {
     return (
-        <p className="mx-auto flex h-36 w-36 items-center justify-center rounded-full border border-gold/30 bg-gold/10 font-display text-7xl font-bold tabular-nums text-gold">
+        <p className="mx-auto flex h-36 w-36 items-center justify-center rounded-full border border-gold/30 bg-gold/10 font-display text-7xl font-bold tabular-nums text-goldink">
             {useSecondsLeft(until, clockOffset)}
         </p>
     );

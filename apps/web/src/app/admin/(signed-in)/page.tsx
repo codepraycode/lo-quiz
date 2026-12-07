@@ -23,15 +23,15 @@ export default async function AdminPage() {
             <h1 className="font-display text-3xl font-bold tracking-tight">Exercises</h1>
             {churchName === null && (
                 <p role="alert" className="mt-4 rounded-2xl border border-gold/40 bg-gold/10 p-5">
-                    <Link href="/admin/branding" className="font-bold text-gold underline">
+                    <Link href="/admin/branding" className="font-bold text-goldink underline">
                         Set the church name
                     </Link>
                     . Exercises can't be marked ready without it.
                 </p>
             )}
 
-            <details className="mt-4 rounded-2xl border border-white/10 bg-surface p-5 shadow-card">
-                <summary className="cursor-pointer font-bold text-gold">New exercise</summary>
+            <details className="mt-4 rounded-2xl border border-ink/10 bg-white p-5 shadow-card">
+                <summary className="cursor-pointer font-bold text-goldink">New exercise</summary>
                 <div className="mt-4">
                     <ExerciseForm
                         action={createExercise}
@@ -44,7 +44,7 @@ export default async function AdminPage() {
             {exercises.length === 0 ? (
                 <p className="mt-6 text-mist">No exercises yet. Create the first one above.</p>
             ) : (
-                <ul className="mt-6 divide-y divide-white/[0.08]">
+                <ul className="mt-6 divide-y divide-ink/10">
                     {exercises.map((exercise) => (
                         <li key={exercise.id}>
                             <Link

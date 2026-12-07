@@ -15,10 +15,10 @@ type Props = {
 export function ReadyPanel({ exerciseId, status, approved, pending, named }: Props) {
     if (status === "ready") {
         return (
-            <div className="space-y-2 rounded-2xl border border-mint/40 bg-mint/10 p-5">
+            <div className="space-y-2 rounded-2xl border border-leaf/40 bg-leaf/10 p-5">
                 <p>
-                    <strong className="text-mint">Ready.</strong> Laptops can download it. Changes
-                    you make now reach a laptop when it downloads again.
+                    <strong className="text-leafink">Ready.</strong> Laptops can download it.
+                    Changes you make now reach a laptop when it downloads again.
                 </p>
                 <ActionButton action={setExerciseStatus.bind(null, exerciseId, "collecting")}>
                     Reopen for changes
@@ -30,7 +30,7 @@ export function ReadyPanel({ exerciseId, status, approved, pending, named }: Pro
     if (status !== "draft" && status !== "collecting") return null;
 
     return (
-        <div className="space-y-2 rounded-2xl border border-white/10 bg-surface p-5 shadow-card">
+        <div className="space-y-2 rounded-2xl border border-ink/10 bg-white p-5 shadow-card">
             <p>
                 {approved === 0
                     ? "Approve or write at least one question to mark this exercise ready."
@@ -39,7 +39,7 @@ export function ReadyPanel({ exerciseId, status, approved, pending, named }: Pro
             </p>
             {!named && (
                 <p>
-                    <Link href="/admin/branding" className="text-gold underline">
+                    <Link href="/admin/branding" className="text-goldink underline">
                         Set the church name
                     </Link>{" "}
                     first.

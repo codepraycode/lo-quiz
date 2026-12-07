@@ -60,7 +60,7 @@ export default async function ExercisePage({
 
         return (
             <>
-                <Link href={page} className="text-sm text-mist transition hover:text-white">
+                <Link href={page} className="text-sm text-mist transition hover:text-ink">
                     ← {exercise.title}
                 </Link>
                 <h1 className="mb-4 mt-3 font-display text-3xl font-bold tracking-tight">
@@ -83,7 +83,7 @@ export default async function ExercisePage({
 
     return (
         <>
-            <Link href="/admin" className="text-sm text-mist transition hover:text-white">
+            <Link href="/admin" className="text-sm text-mist transition hover:text-ink">
                 ← All exercises
             </Link>
             <h1 className="mt-3 break-words font-display text-3xl font-bold tracking-tight">

@@ -39,7 +39,7 @@ export function PictureField({ hasPicture, onChange, onBusy }: Props) {
                     id="picture"
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
-                    className="text-sm text-mist file:mr-3 file:cursor-pointer file:rounded-xl file:border file:border-white/10 file:bg-white/[0.07] file:px-3 file:py-2 file:font-semibold file:text-white hover:file:bg-white/[0.12]"
+                    className="text-sm text-mist file:mr-3 file:cursor-pointer file:rounded-xl file:border file:border-ink/10 file:bg-sand file:px-3 file:py-2 file:font-semibold file:text-ink hover:file:bg-sand"
                     onChange={(event) => choose(event.target)}
                 />
                 {hasPicture && (
@@ -53,7 +53,7 @@ export function PictureField({ hasPicture, onChange, onBusy }: Props) {
                 )}
             </div>
             {problem && (
-                <p role="alert" className="text-coral">
+                <p role="alert" className="text-emberink">
                     {problem}
                 </p>
             )}

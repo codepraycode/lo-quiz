@@ -29,7 +29,7 @@ export function AdminNav() {
                     className={`whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-semibold transition ${
                         here(href)
                             ? "border-gold text-white"
-                            : "border-transparent text-mist hover:text-white"
+                            : "border-transparent text-white/70 hover:text-white"
                     }`}
                 >
                     {label}

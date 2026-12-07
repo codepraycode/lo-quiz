@@ -1,5 +1,6 @@
 import { CARD, EYEBROW, Wordmark } from "@lo-quiz/ui";
 import type { Metadata } from "next";
+import { Logos } from "@/components/Logos";
 import { showDate } from "@/lib/exercises";
 import { findByToken } from "@/lib/submission-store";
 import { submissionsOpen } from "@/lib/submissions";
@@ -20,9 +21,14 @@ export default async function SubmitPage({ params }: PageProps<"/submit/[token]"
     const open = exercise !== null && submissionsOpen(exercise);
 
     return (
-        <div className="min-h-screen bg-aurora bg-fixed">
+        <div className="min-h-screen bg-wash bg-fixed">
+            <div className="bg-dawn text-white shadow-card">
+                <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-4">
+                    <Wordmark className="text-2xl" />
+                    <Logos size="sm" />
+                </div>
+            </div>
             <main className="mx-auto max-w-2xl space-y-6 px-4 py-8">
-                <Wordmark className="text-2xl" />
                 {!open || !token.success ? (
                     <p role="alert" className={`${CARD} p-5 text-mist`}>
                         {CLOSED}

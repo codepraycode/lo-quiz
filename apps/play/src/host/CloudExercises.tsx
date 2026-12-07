@@ -84,7 +84,7 @@ export function CloudList({ list, busy, problems, download }: ViewProps) {
                     return (
                         <li
                             key={exercise.id}
-                            className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.04] p-3"
+                            className="flex items-center justify-between gap-3 rounded-xl border border-ink/[0.07] bg-sand p-3"
                         >
                             <div className="min-w-0 break-words">
                                 <p className="font-semibold">{exercise.title}</p>
@@ -92,7 +92,7 @@ export function CloudList({ list, busy, problems, download }: ViewProps) {
                                     {exercise.date} · {text.questions(exercise.questionCount)}
                                 </p>
                                 {saved !== null && !current && (
-                                    <p className="text-sm text-gold">{text.changed}</p>
+                                    <p className="text-sm text-goldink">{text.changed}</p>
                                 )}
                             </div>
                             {current ? (
@@ -114,7 +114,7 @@ export function CloudList({ list, busy, problems, download }: ViewProps) {
                 })}
             </ul>
             {all.map((problem) => (
-                <p key={problem} role="alert" className="text-coral">
+                <p key={problem} role="alert" className="text-emberink">
                     {problem}
                 </p>
             ))}

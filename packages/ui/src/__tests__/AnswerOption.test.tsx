@@ -7,10 +7,10 @@ const html = (props: Parameters<typeof AnswerOption>[0]) =>
 
 describe("AnswerOption", () => {
     test.each([
-        [0, "A", "▲", "bg-coral"],
-        [1, "B", "◆", "bg-sky"],
-        [2, "C", "●", "bg-violet"],
-        [3, "D", "■", "bg-mint"],
+        [0, "A", "▲", "bg-ruby"],
+        [1, "B", "◆", "bg-iris"],
+        [2, "C", "●", "bg-marigold"],
+        [3, "D", "■", "bg-emerald"],
     ])("option %i has letter %s, shape %s and its colour", (index, letter, shape, colour) => {
         const out = html({ index, text: "Noah" });
 

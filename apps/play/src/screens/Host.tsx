@@ -5,6 +5,7 @@ import { Dashboard } from "../host/Dashboard";
 import { readPin, savePin } from "../host/pin-store";
 import { SetPin } from "../host/SetPin";
 import { PinForm } from "../host/SignIn";
+import { Logos } from "../Logos";
 import { strings } from "../strings";
 
 // The console decides for itself; this only chooses whether to offer the button.
@@ -32,8 +33,9 @@ export default function Host() {
     const problem = why === null ? null : ((text.errors as Record<string, string>)[why] ?? null);
 
     return (
-        <main className="flex min-h-screen flex-col items-center justify-center gap-8 bg-aurora bg-fixed p-4 text-center font-body">
-            <div className="space-y-2">
+        <main className="flex min-h-screen flex-col items-center justify-center gap-8 bg-wash bg-fixed p-4 text-center font-body">
+            <div className="space-y-3">
+                <Logos size="md" className="justify-center" />
                 <Wordmark className="text-4xl" />
                 <p className={EYEBROW}>{text.title}</p>
             </div>

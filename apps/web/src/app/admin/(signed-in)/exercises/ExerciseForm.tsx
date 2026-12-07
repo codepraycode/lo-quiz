@@ -82,12 +82,12 @@ export function ExerciseForm({ action, values, submitLabel }: Props) {
                 </button>
                 {state.saved && !busy && <p role="status">Saved.</p>}
                 {state.problem && (
-                    <p role="alert" className="text-coral">
+                    <p role="alert" className="text-emberink">
                         {state.problem}
                     </p>
                 )}
                 {Object.keys(state.errors).length > 0 && (
-                    <p role="alert" className="text-coral">
+                    <p role="alert" className="text-emberink">
                         Not saved. Check the fields marked above.
                     </p>
                 )}
@@ -112,7 +112,7 @@ function Field({ name, label, error, wide, children }: FieldProps) {
             </label>
             {children}
             {error && (
-                <p id={`${name}-error`} className="text-coral">
+                <p id={`${name}-error`} className="text-emberink">
                     {error}
                 </p>
             )}

@@ -6,6 +6,7 @@ import {
 } from "@lo-quiz/shared";
 import { Wordmark } from "@lo-quiz/ui";
 import { useRef, useState } from "react";
+import { Logos } from "../Logos";
 import { PlayerView } from "../player/PlayerView";
 import { shouldResend, type Unconfirmed } from "../player/resend";
 import { readToken, saveToken } from "../player/token";
@@ -104,19 +105,22 @@ export function Player() {
             : null;
 
     return (
-        <main className="min-h-screen bg-aurora bg-fixed">
+        <main className="min-h-screen bg-wash bg-fixed">
             {state !== null && !connected && (
                 <p
                     role="status"
-                    className="fixed inset-x-0 top-0 z-10 bg-gold py-2 text-center text-sm font-bold text-night shadow-raised"
+                    className="fixed inset-x-0 top-0 z-10 bg-gold py-2 text-center text-sm font-bold text-ink shadow-raised"
                 >
                     {strings.reconnecting}
                 </p>
             )}
-            <div className="mx-auto flex min-h-screen max-w-md flex-col px-4 pb-8 pt-5">
-                <header className="flex justify-center py-2">
+            <header className="bg-dawn px-4 pb-5 pt-4 text-white">
+                <div className="mx-auto flex max-w-md items-center justify-between gap-3">
                     <Wordmark className="text-xl" />
-                </header>
+                    <Logos size="sm" />
+                </div>
+            </header>
+            <div className="mx-auto flex min-h-[calc(100vh-4.5rem)] max-w-md flex-col px-4 pb-8">
                 <div className="flex w-full flex-1 flex-col justify-center py-6">
                     {refused === "protocol_mismatch" ? (
                         <p className="text-center text-lg">{strings.outdated}</p>

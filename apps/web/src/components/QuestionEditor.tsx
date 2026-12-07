@@ -152,7 +152,7 @@ export function QuestionEditor(props: Props) {
                         })}
                     >
                         {Object.entries(TYPE_NAMES).map(([value, name]) => (
-                            <option key={value} value={value} className="bg-night">
+                            <option key={value} value={value} className="bg-paper">
                                 {name}
                             </option>
                         ))}
@@ -162,7 +162,7 @@ export function QuestionEditor(props: Props) {
                     <span>Category</span>
                     <select className={INPUT} {...register("category")}>
                         {QUESTION_CATEGORIES.map((value) => (
-                            <option key={value} value={value} className="bg-night">
+                            <option key={value} value={value} className="bg-paper">
                                 {CATEGORY_NAMES[value]}
                             </option>
                         ))}
@@ -296,7 +296,7 @@ export function QuestionEditor(props: Props) {
 function Problem({ message }: { message: string | undefined }) {
     if (!message) return null;
     return (
-        <span role="alert" className="block text-coral">
+        <span role="alert" className="block text-emberink">
             {message}
         </span>
     );
@@ -306,7 +306,7 @@ function Problem({ message }: { message: string | undefined }) {
 function Counter({ text, max }: { text: string; max: number }) {
     const length = [...text.normalize("NFC").trim()].length;
     return (
-        <span className={`block text-sm ${length > max ? "text-coral" : "text-mist"}`}>
+        <span className={`block text-sm ${length > max ? "text-emberink" : "text-mist"}`}>
             {length} of {max} characters
         </span>
     );

@@ -15,7 +15,7 @@ export function DashboardView({ state, clockOffset, busy, run }: Props) {
     return (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             <div className="space-y-4">
-                <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-2xl border border-white/[0.08] bg-night/85 p-2 shadow-card backdrop-blur">
+                <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-2xl border border-ink/10 bg-paper/85 p-2 shadow-card backdrop-blur">
                     {controlsFor(state).map((control) => (
                         <button
                             key={control.event}
@@ -30,7 +30,9 @@ export function DashboardView({ state, clockOffset, busy, run }: Props) {
                             {control.label}
                         </button>
                     ))}
-                    {paused && <span className="px-2 font-bold text-gold">{strings.paused}</span>}
+                    {paused && (
+                        <span className="px-2 font-bold text-goldink">{strings.paused}</span>
+                    )}
                 </div>
                 <LiveView state={state} clockOffset={clockOffset} run={run} />
                 {state.screen !== "ended" && (

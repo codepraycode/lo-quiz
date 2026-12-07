@@ -25,13 +25,13 @@ export default async function DevicesPage() {
             {devices.length === 0 ? (
                 <p className="text-mist">No laptops activated yet.</p>
             ) : (
-                <ul className="divide-y divide-white/[0.08]">
+                <ul className="divide-y divide-ink/10">
                     {devices.map((device) => (
                         <li key={device.id} className="space-y-2 py-4">
                             <p className="break-words font-bold">
                                 {device.name}
                                 {device.status === "revoked" && (
-                                    <span className="text-coral"> · Revoked</span>
+                                    <span className="text-emberink"> · Revoked</span>
                                 )}
                             </p>
                             <div className="break-words text-sm text-mist">
@@ -58,7 +58,7 @@ export default async function DevicesPage() {
                                         required
                                         maxLength={60}
                                         aria-label={`Name of ${device.name}`}
-                                        className="w-48 rounded-xl border border-white/15 bg-night/70 px-3 py-2"
+                                        className="w-48 rounded-xl border border-ink/15 bg-paper/80 px-3 py-2"
                                     />
                                     <button type="submit" className={button("soft", "sm")}>
                                         Rename

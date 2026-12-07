@@ -45,7 +45,7 @@ export function ActionButton(props: Props) {
                 {children}
             </button>
             {problem && (
-                <span role="alert" className="text-coral">
+                <span role="alert" className="text-emberink">
                     {problem}
                 </span>
             )}

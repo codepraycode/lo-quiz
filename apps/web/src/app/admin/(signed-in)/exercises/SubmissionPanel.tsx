@@ -20,7 +20,7 @@ export function SubmissionPanel({ exercise }: Props) {
     if (status !== "draft" && status !== "collecting") return null;
 
     return (
-        <section className="space-y-3 rounded-2xl border border-white/10 bg-surface p-5 shadow-card">
+        <section className="space-y-3 rounded-2xl border border-ink/10 bg-white p-5 shadow-card">
             <h2 className="font-display text-lg font-bold">Questions from teachers</h2>
             {status === "draft" ? (
                 <>

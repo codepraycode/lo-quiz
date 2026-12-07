@@ -45,7 +45,7 @@ export function OldGamesView({ count, failed, remove }: ViewProps) {
                 {text.deleteOldGames}
             </button>
             {failed && (
-                <p role="alert" className="text-coral">
+                <p role="alert" className="text-emberink">
                     {text.oldGamesNotDeleted}
                 </p>
             )}

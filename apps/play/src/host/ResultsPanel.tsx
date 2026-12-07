@@ -79,13 +79,15 @@ export function ResultsView({ results, busy, saved, sendNow, save }: ViewProps) 
                 {results.waiting.map((game) => (
                     <li
                         key={game.sessionId}
-                        className="space-y-2 rounded-xl border border-white/[0.06] bg-white/[0.04] p-3"
+                        className="space-y-2 rounded-xl border border-ink/[0.07] bg-sand p-3"
                     >
                         <p className="break-words font-semibold">
                             {game.title} <span className="font-normal text-mist">{game.date}</span>
                         </p>
                         {game.problem && (
-                            <p className={`text-sm ${game.refused ? "text-coral" : "text-mist"}`}>
+                            <p
+                                className={`text-sm ${game.refused ? "text-emberink" : "text-mist"}`}
+                            >
                                 {game.refused ? `${text.refused} ` : ""}
                                 {game.problem}
                             </p>
@@ -106,7 +108,7 @@ export function ResultsView({ results, busy, saved, sendNow, save }: ViewProps) 
                     : text.resultsKept}
             </p>
             {saved && (
-                <p role="status" className="break-all text-gold">
+                <p role="status" className="break-all text-goldink">
                     {saved}
                 </p>
             )}

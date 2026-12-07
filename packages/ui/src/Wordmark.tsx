@@ -1,4 +1,7 @@
-/** "Lo! Quiz". Size it with `className` (a text size); the gold mark carries the brand. */
+/**
+ * "Lo! Quiz". Size it with `className` (a text size). It takes the colour of its surroundings,
+ * and the gold "!" is the brand mark.
+ */
 export function Wordmark({ className = "" }: { className?: string }) {
     return (
         <span

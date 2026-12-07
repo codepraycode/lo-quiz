@@ -91,7 +91,7 @@ export function CloudView({ status, code, setCode, busy, failed, activate, check
         <section className={PANEL}>
             {/* An update must be seen without opening anything. */}
             {status.updateUrl && (
-                <p className="mb-3 text-gold">
+                <p className="mb-3 text-goldink">
                     {text.updateAvailable}{" "}
                     <a
                         className="underline"
@@ -108,7 +108,7 @@ export function CloudView({ status, code, setCode, busy, failed, activate, check
                     {text.cloud}
                     <span
                         className={`block text-sm font-normal ${
-                            blocked ? "text-coral" : "text-mist"
+                            blocked ? "text-emberink" : "text-mist"
                         }`}
                     >
                         {summary}
@@ -156,12 +156,12 @@ export function CloudView({ status, code, setCode, busy, failed, activate, check
                         </div>
                     </form>
                     {problems.map((problem) => (
-                        <p key={problem} role="alert" className="text-coral">
+                        <p key={problem} role="alert" className="text-emberink">
                             {problem}
                         </p>
                     ))}
                     {status.warnings.map((warning) => (
-                        <p key={warning} className="text-gold">
+                        <p key={warning} className="text-goldink">
                             {warning}
                         </p>
                     ))}

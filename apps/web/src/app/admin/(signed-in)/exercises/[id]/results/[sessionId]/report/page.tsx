@@ -25,7 +25,7 @@ function Report({
     children: ReactNode;
 }) {
     return (
-        <section className="space-y-3 rounded-2xl border border-white/10 bg-surface p-5 shadow-card">
+        <section className="space-y-3 rounded-2xl border border-ink/10 bg-white p-5 shadow-card">
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-display text-lg font-bold">{REPORT_TITLES[name]}</h2>
                 {/* A plain link: this is a download, not a page. */}
@@ -59,7 +59,7 @@ export default async function ReportPage({
         <section className="space-y-4">
             <Link
                 href={`/admin/exercises/${id}/results`}
-                className="text-sm text-mist transition hover:text-white"
+                className="text-sm text-mist transition hover:text-ink"
             >
                 ← Back to the results
             </Link>
@@ -87,7 +87,7 @@ export default async function ReportPage({
                     </thead>
                     <tbody>
                         {participation.groups.map((group) => (
-                            <tr key={group.name} className="border-t border-white/10">
+                            <tr key={group.name} className="border-t border-ink/10">
                                 <td className={`${CELL} break-words`}>{group.name}</td>
                                 <td className={NUMBER}>{group.registered}</td>
                                 <td className={NUMBER}>{group.answered}</td>
@@ -107,7 +107,7 @@ export default async function ReportPage({
                     </thead>
                     <tbody>
                         {participation.questions.map((q) => (
-                            <tr key={q.number} className="border-t border-white/10">
+                            <tr key={q.number} className="border-t border-ink/10">
                                 <td className={`${CELL} break-words`}>
                                     {q.number}. {q.prompt}
                                 </td>
@@ -137,7 +137,7 @@ export default async function ReportPage({
                     </thead>
                     <tbody>
                         {groups.rows.map((row) => (
-                            <tr key={row.name} className="border-t border-white/10">
+                            <tr key={row.name} className="border-t border-ink/10">
                                 <td className={CELL}>{row.position}.</td>
                                 <td className={`${CELL} break-words`}>{row.name}</td>
                                 <td className={NUMBER}>{row.members}</td>
@@ -169,7 +169,7 @@ export default async function ReportPage({
                         </thead>
                         <tbody>
                             {mostMissed.map((q) => (
-                                <tr key={q.number} className="border-t border-white/10">
+                                <tr key={q.number} className="border-t border-ink/10">
                                     <td className={`${CELL} break-words`}>
                                         {q.number}. {q.prompt}
                                     </td>
@@ -200,7 +200,7 @@ export default async function ReportPage({
                         </thead>
                         <tbody>
                             {categories.map((c) => (
-                                <tr key={c.name} className="border-t border-white/10">
+                                <tr key={c.name} className="border-t border-ink/10">
                                     <td className={CELL}>{c.name}</td>
                                     <td className={NUMBER}>{c.questions}</td>
                                     <td className={NUMBER}>

@@ -90,9 +90,8 @@ How to keep this file:
 
 ### Changed
 
-- A new look across every screen: phones, the TV, the host dashboard, the cloud admin pages and the
-  teachers' question page share one design, with calmer surfaces, clearer type and one gold accent.
-- Answer buttons are easier to read: the letter and shape sit on a tile, and the buttons press down when tapped.
+- A new "Sunday morning" look across every screen: warm paper pages, a bright royal-blue stage on the TV, and gold light. The RCCG and YAYA logos now appear on the home page, the player screens, the TV, the host dashboard and the admin pages.
+- Answer buttons are easier to read: the letter and shape sit on a coloured tile (red, purple, gold, green), and the buttons press down when tapped.
 - The Lo! Quiz laptop and the website now speak protocol 11 (the lobby carries the game PIN). Reload any open screens after updating.
 
 ### Fixed

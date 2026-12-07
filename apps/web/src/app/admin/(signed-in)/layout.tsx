@@ -1,6 +1,7 @@
-import { button, Wordmark } from "@lo-quiz/ui";
+import { button, EYEBROW_ON_STAGE, Wordmark } from "@lo-quiz/ui";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Logos } from "@/components/Logos";
 import { requireAdmin } from "@/lib/admin";
 import { signOut } from "../actions";
 import { AdminNav } from "./AdminNav";
@@ -13,19 +14,20 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     const admin = await requireAdmin();
 
     return (
-        <div className="min-h-screen bg-aurora bg-fixed">
-            <header className="border-b border-white/[0.08] bg-night/70 backdrop-blur">
+        <div className="min-h-screen bg-wash">
+            <header className="bg-dawn text-white shadow-card">
                 <div className="mx-auto max-w-5xl px-4">
                     <div className="flex flex-wrap items-center justify-between gap-3 py-3">
-                        <Link href="/admin" className="flex items-baseline gap-2">
+                        <Link href="/admin" className="flex items-center gap-3">
+                            <Logos size="sm" />
                             <Wordmark className="text-xl" />
-                            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">
-                                Admin
-                            </span>
+                            <span className={EYEBROW_ON_STAGE}>Admin</span>
                         </Link>
                         <form action={signOut} className="flex items-center gap-3">
-                            <span className="hidden text-sm text-mist sm:inline">{admin.name}</span>
-                            <button type="submit" className={button("soft", "sm")}>
+                            <span className="hidden text-sm text-white/70 sm:inline">
+                                {admin.name}
+                            </span>
+                            <button type="submit" className={button("gold", "sm")}>
                                 Sign out
                             </button>
                         </form>

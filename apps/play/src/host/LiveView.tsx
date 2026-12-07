@@ -28,8 +28,8 @@ function Standings({ standings, scores }: TableProps) {
             </thead>
             <tbody>
                 {standings.map((row) => (
-                    <tr key={row.groupIndex} className="border-t border-white/[0.08]">
-                        <td className="py-2 font-bold text-gold">{row.position}</td>
+                    <tr key={row.groupIndex} className="border-t border-ink/10">
+                        <td className="py-2 font-bold text-goldink">{row.position}</td>
                         <td className="break-words">{row.name}</td>
                         {scores && (
                             <td className="text-right">
@@ -79,7 +79,7 @@ function Options({ options, correct, counts }: OptionsProps) {
 
 function Countdown({ until, clockOffset }: { until: number; clockOffset: number }) {
     return (
-        <span className="font-display text-3xl font-bold tabular-nums text-gold">
+        <span className="font-display text-3xl font-bold tabular-nums text-goldink">
             {useSecondsLeft(until, clockOffset)}
         </span>
     );
@@ -98,7 +98,7 @@ export function LiveView({ state, clockOffset, run }: Props) {
                         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gold/30 bg-gold/[0.07] p-4">
                             <div>
                                 <p className={EYEBROW}>{strings.gamePin}</p>
-                                <p className="font-display text-5xl font-bold tabular-nums tracking-[0.12em] text-gold">
+                                <p className="font-display text-5xl font-bold tabular-nums tracking-[0.12em] text-goldink">
                                     {formatGamePin(state.join.pin)}
                                 </p>
                             </div>
@@ -173,7 +173,9 @@ export function LiveView({ state, clockOffset, run }: Props) {
                 <section className={`${PANEL} space-y-3`}>
                     <p>
                         {strings.questionOf(state.index + 1, state.total)}
-                        {state.skipped && <span className="text-gold"> · {strings.skipped}</span>}
+                        {state.skipped && (
+                            <span className="text-goldink"> · {strings.skipped}</span>
+                        )}
                     </p>
                     <h2 className="break-words font-display text-xl font-bold">{state.prompt}</h2>
                     <Options

@@ -44,7 +44,7 @@ export function JoinStatus({ first }: { first: Status | null }) {
     return (
         <div className="space-y-4" aria-live="polite">
             {quizzes.length === 0 && (
-                <p className="rounded-2xl border border-dashed border-white/15 p-5 text-mist">
+                <p className="rounded-2xl border border-dashed border-ink/15 p-5 text-mist">
                     {status ? "No quiz is live right now." : "Checking for a live quiz…"} This page
                     checks again by itself.
                 </p>

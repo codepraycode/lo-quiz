@@ -39,8 +39,8 @@ export function Question({ state, online, clockOffset, sending, problem, onAnswe
                 <p
                     className={`min-w-14 rounded-full border px-3 py-1 text-center font-display text-xl font-bold tabular-nums ${
                         left <= 5 && left > 0
-                            ? "border-coral/50 bg-coral/10 text-coral"
-                            : "border-white/10 bg-white/[0.07] text-gold"
+                            ? "border-ember/40 bg-ember/10 text-emberink"
+                            : "border-ink/10 bg-sand text-goldink"
                     }`}
                 >
                     {left}
@@ -53,7 +53,7 @@ export function Question({ state, online, clockOffset, sending, problem, onAnswe
                 <img
                     src={state.imageUrl}
                     alt=""
-                    className="mx-auto max-h-40 rounded-2xl border border-white/10"
+                    className="mx-auto max-h-40 rounded-2xl border border-ink/10"
                 />
             )}
             <div className="space-y-3">
@@ -71,7 +71,7 @@ export function Question({ state, online, clockOffset, sending, problem, onAnswe
             </div>
             <p role="status" className="min-h-7 text-center font-semibold text-mist">
                 {chosen !== null && state.you.canAnswer && (
-                    <span aria-hidden="true" className="mr-1.5 text-mint">
+                    <span aria-hidden="true" className="mr-1.5 text-leafink">
                         ✓
                     </span>
                 )}

@@ -44,7 +44,7 @@ export function QuestionList({ exerciseId, exerciseStatus, questions }: Props) {
                               <span
                                   // biome-ignore lint/suspicious/noArrayIndexKey: an option is its position.
                                   key={index}
-                                  className={`mr-3 ${correct === index ? "font-bold text-mint" : ""}`}
+                                  className={`mr-3 ${correct === index ? "font-bold text-leafink" : ""}`}
                               >
                                   {option.text}
                                   {correct === index && " ✓"}
@@ -67,8 +67,10 @@ export function QuestionList({ exerciseId, exerciseStatus, questions }: Props) {
 
             {pending.length > 0 && (
                 <div>
-                    <h3 className="font-bold text-gold">Waiting for review ({pending.length})</h3>
-                    <ul className="mt-2 divide-y divide-white/[0.08]">
+                    <h3 className="font-bold text-goldink">
+                        Waiting for review ({pending.length})
+                    </h3>
+                    <ul className="mt-2 divide-y divide-ink/10">
                         {pending.map((question) => (
                             <li key={question.id} className="space-y-2 py-3">
                                 {details(question)}
@@ -116,7 +118,7 @@ export function QuestionList({ exerciseId, exerciseStatus, questions }: Props) {
                     <summary className="cursor-pointer font-bold">
                         Rejected ({rejected.length})
                     </summary>
-                    <ul className="mt-2 divide-y divide-white/[0.08]">
+                    <ul className="mt-2 divide-y divide-ink/10">
                         {rejected.map((question) => (
                             <li key={question.id} className="space-y-2 py-3">
                                 {details(question)}

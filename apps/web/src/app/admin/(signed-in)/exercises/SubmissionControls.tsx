@@ -93,7 +93,7 @@ export function CutoffForm({ value, save }: CutoffProps) {
                     </button>
                 )}
                 {note && (
-                    <span role="status" className={note.failed ? "text-coral" : ""}>
+                    <span role="status" className={note.failed ? "text-emberink" : ""}>
                         {note.text}
                     </span>
                 )}

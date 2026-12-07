@@ -28,7 +28,7 @@ export default async function ExerciseResultsPage({
         <section className="space-y-4">
             <Link
                 href={`/admin/exercises/${id.data}`}
-                className="text-sm text-mist transition hover:text-white"
+                className="text-sm text-mist transition hover:text-ink"
             >
                 ← Back to the exercise
             </Link>
@@ -51,7 +51,7 @@ export default async function ExerciseResultsPage({
                 return (
                     <section
                         key={record.sessionId}
-                        className="space-y-3 rounded-2xl border border-white/10 bg-surface p-5 shadow-card"
+                        className="space-y-3 rounded-2xl border border-ink/10 bg-white p-5 shadow-card"
                     >
                         <h2 className="font-display text-lg font-bold">
                             Played {showTime(record.startedAt)} ·{" "}
@@ -59,7 +59,7 @@ export default async function ExerciseResultsPage({
                                 ? "1 participant"
                                 : `${players.length} participants`}
                         </h2>
-                        <ol className="divide-y divide-white/[0.08]">
+                        <ol className="divide-y divide-ink/10">
                             {record.groupResults.map((result) => (
                                 <li key={result.groupIndex} className="flex gap-3 py-2">
                                     <span className="w-8">{result.position}.</span>
@@ -95,7 +95,7 @@ export default async function ExerciseResultsPage({
                             <summary className="cursor-pointer py-2">
                                 Individual transcripts ({players.length})
                             </summary>
-                            <ul className="divide-y divide-white/[0.08]">
+                            <ul className="divide-y divide-ink/10">
                                 {players.map((player) => (
                                     <li key={player.id} className="flex items-center gap-3 py-2">
                                         <span className="min-w-0 flex-1 break-words">

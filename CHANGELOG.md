@@ -67,6 +67,8 @@ How to keep this file:
   final results.
 - Admins set the church name on a new **Church** page. Exercises can't be marked ready until it is
   set.
+- Admins can add, change and remove a question's picture in the question editor. Large photos are
+  made smaller before they are uploaded.
 
 ### Fixed
 

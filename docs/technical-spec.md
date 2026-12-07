@@ -347,7 +347,7 @@ One Next.js app (App Router) on Vercel.
 | `/submit/[token]` | Anyone with the link | Teachers' question submission |
 | `/admin/login` | Public | Admin sign-in |
 | `/admin` | Admin | Exercises |
-| `/admin/exercises/[id]` | Admin | Details, submission link, question review and ordering, mark ready (needs the church name) |
+| `/admin/exercises/[id]` | Admin | Details, submission link, question editor (with an optional picture, sent as in §6.3), review and ordering, mark ready (needs the church name) |
 | `/admin/branding` | Admin | Church name (required, up to 80 characters) |
 | `/admin/exercises/[id]/results` | Admin | Group results, reports, transcript downloads, results-file upload |
 | `/admin/devices` | Admin | Activation codes, device profiles, rename, revoke |

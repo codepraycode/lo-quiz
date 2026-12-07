@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/admin";
 import { getChurchName } from "@/lib/church";
 import { statusName, toValues } from "@/lib/exercises";
+import { IMAGE_BUCKET } from "@/lib/question-image";
 import { newQuestion, toQuestionValues } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
 import { updateExercise } from "../actions";
@@ -50,6 +51,10 @@ export default async function ExercisePage({
         const approved = questions.filter((question) => question.status === "approved");
         const index = approved.findIndex((question) => question.id === editing?.id);
         const total = index < 0 ? approved.length + 1 : approved.length;
+        // The bucket is private, so the browser needs a link that lasts a while.
+        const picture = editing?.image_path
+            ? await supabase.storage.from(IMAGE_BUCKET).createSignedUrl(editing.image_path, 3600)
+            : null;
 
         return (
             <>
@@ -62,6 +67,8 @@ export default async function ExercisePage({
                 {/* A new key gives each question its own form. */}
                 <QuestionEditor
                     key={editing?.id ?? "new"}
+                    exerciseId={exercise.id}
+                    imageUrl={picture?.data?.signedUrl ?? null}
                     values={editing ? toQuestionValues(editing) : newQuestion()}
                     save={saveQuestion.bind(null, exercise.id, editing?.id ?? null)}
                     back={page}

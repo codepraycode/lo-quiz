@@ -3,8 +3,9 @@
 import { answerOptions, QUESTION_CATEGORIES, QUESTION_LIMITS } from "@lo-quiz/shared";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { type Resolver, useFieldArray, useForm, useWatch } from "react-hook-form";
+import { uploadImage } from "@/lib/question-image";
 import {
     CATEGORY_NAMES,
     checkQuestion,
@@ -13,6 +14,8 @@ import {
     type QuestionValues,
     TYPE_NAMES,
 } from "@/lib/questions";
+import { PictureField } from "./PictureField";
+import { startImageUpload } from "./question-actions";
 import { TvPreview } from "./TvPreview";
 
 const INPUT = "w-full rounded-lg border border-white/25 bg-white/10 px-3 py-3 [color-scheme:dark]";
@@ -39,8 +42,11 @@ const resolver: Resolver<QuestionValues> = (values) => {
 };
 
 type Props = {
+    exerciseId: string;
     values: QuestionValues;
-    save: (values: QuestionValues) => Promise<string | null>;
+    /** The picture it has now, as a link the browser can show. */
+    imageUrl: string | null;
+    save: (values: QuestionValues, picture?: string | null) => Promise<string | null>;
     /** The exercise's page, to go back to. */
     back: string;
     /** Where it comes in the quiz, for the preview. */
@@ -48,10 +54,23 @@ type Props = {
     total: number;
 };
 
-export function QuestionEditor({ values, save, back, number, total }: Props) {
+export function QuestionEditor(props: Props) {
+    const { exerciseId, values, imageUrl, save, back, number, total } = props;
     const router = useRouter();
     const [busy, startSaving] = useTransition();
     const [problem, setProblem] = useState<string | null>(null);
+    // undefined: left as it is. null: to be removed.
+    const [picture, setPicture] = useState<Blob | null | undefined>(undefined);
+    const [shrinking, setShrinking] = useState(false);
+    const [chosenUrl, setChosenUrl] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (!picture) return setChosenUrl(null);
+        const url = URL.createObjectURL(picture);
+        setChosenUrl(url);
+        return () => URL.revokeObjectURL(url);
+    }, [picture]);
+    const shownUrl = picture === undefined ? imageUrl : chosenUrl;
     const { register, control, handleSubmit, setValue, formState } = useForm<QuestionValues>({
         defaultValues: values,
         resolver,
@@ -80,7 +99,15 @@ export function QuestionEditor({ values, save, back, number, total }: Props) {
         setProblem(null);
         startSaving(async () => {
             try {
-                const failed = await save(checked);
+                let path: string | null | undefined = picture === null ? null : undefined;
+                if (picture) {
+                    const upload = await startImageUpload(exerciseId);
+                    if (!upload || !(await uploadImage(upload.url, picture))) {
+                        return setProblem("Couldn't upload the picture. Try again.");
+                    }
+                    path = upload.path;
+                }
+                const failed = await save(checked, path);
                 if (failed) setProblem(failed);
                 else router.push(back);
             } catch {
@@ -97,6 +124,7 @@ export function QuestionEditor({ values, save, back, number, total }: Props) {
                 secondsLeft={previewSeconds(now.type, now.timeLimitS)}
                 prompt={now.prompt || "Your question appears here"}
                 options={shown.map((text, i) => text || `Option ${answerOptions[i]?.label}`)}
+                imageUrl={shownUrl}
                 footer="0 of 30 answered"
             />
 
@@ -202,6 +230,12 @@ export function QuestionEditor({ values, save, back, number, total }: Props) {
                     <Problem message={scored ? errors.correct?.message : undefined} />
                 </fieldset>
 
+                <PictureField
+                    hasPicture={shownUrl !== null}
+                    onChange={setPicture}
+                    onBusy={setShrinking}
+                />
+
                 <label className="block space-y-1">
                     <span>Seconds to answer (optional)</span>
                     <input
@@ -226,7 +260,7 @@ export function QuestionEditor({ values, save, back, number, total }: Props) {
                 <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
                     <button
                         type="submit"
-                        disabled={busy}
+                        disabled={busy || shrinking}
                         className="rounded-lg bg-gold px-5 py-3 font-bold text-night disabled:opacity-60"
                     >
                         {busy ? "Saving…" : "Save question"}

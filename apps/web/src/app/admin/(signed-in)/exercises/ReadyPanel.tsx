@@ -1,0 +1,41 @@
+import { ActionButton } from "./ActionButton";
+import { setExerciseStatus } from "./review-actions";
+
+type Props = { exerciseId: string; status: string; approved: number; pending: number };
+
+/** Whether laptops can download this exercise, and the button that changes it. */
+export function ReadyPanel({ exerciseId, status, approved, pending }: Props) {
+    if (status === "ready") {
+        return (
+            <div className="space-y-2 rounded-lg border border-mint p-4">
+                <p>
+                    <strong className="text-mint">Ready.</strong> Laptops can download it. Changes
+                    you make now reach a laptop when it downloads again.
+                </p>
+                <ActionButton action={setExerciseStatus.bind(null, exerciseId, "collecting")}>
+                    Reopen for changes
+                </ActionButton>
+            </div>
+        );
+    }
+    // A played or archived exercise stays as it is.
+    if (status !== "draft" && status !== "collecting") return null;
+
+    return (
+        <div className="space-y-2 rounded-lg border border-white/15 p-4">
+            <p>
+                {approved === 0
+                    ? "Approve or write at least one question to mark this exercise ready."
+                    : `${approved} approved ${approved === 1 ? "question" : "questions"}.`}
+                {pending > 0 && ` ${pending} still waiting for review won't be included.`}
+            </p>
+            <ActionButton
+                action={setExerciseStatus.bind(null, exerciseId, "ready")}
+                disabled={approved === 0}
+                primary
+            >
+                Mark ready
+            </ActionButton>
+        </div>
+    );
+}

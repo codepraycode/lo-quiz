@@ -10,6 +10,7 @@ import { ExerciseForm } from "../ExerciseForm";
 import { QuestionEditor } from "../QuestionEditor";
 import { QuestionList } from "../QuestionList";
 import { saveQuestion } from "../question-actions";
+import { ReadyPanel } from "../ReadyPanel";
 
 /** One exercise. `?question=new` or `?question=<id>` shows the question editor instead. */
 export default async function ExercisePage({
@@ -75,7 +76,15 @@ export default async function ExercisePage({
                 ← All exercises
             </Link>
             <h1 className="mt-3 break-words font-display text-2xl font-bold">{exercise.title}</h1>
-            <p className="mb-6 opacity-70">{statusName(exercise.status)}</p>
+            <p className="mb-4 opacity-70">{statusName(exercise.status)}</p>
+            <div className="mb-6">
+                <ReadyPanel
+                    exerciseId={exercise.id}
+                    status={exercise.status}
+                    approved={questions.filter((q) => q.status === "approved").length}
+                    pending={questions.filter((q) => q.status === "pending").length}
+                />
+            </div>
             {/* A new key gives each exercise its own form. */}
             <ExerciseForm
                 key={exercise.id}
@@ -83,7 +92,11 @@ export default async function ExercisePage({
                 values={toValues(exercise)}
                 submitLabel="Save changes"
             />
-            <QuestionList questions={questions} page={page} />
+            <QuestionList
+                exerciseId={exercise.id}
+                exerciseStatus={exercise.status}
+                questions={questions}
+            />
         </>
     );
 }

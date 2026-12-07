@@ -28,7 +28,8 @@ update public.exercise set title = 'Renamed', lesson_no = 14, group_max = 8
     where id = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
 select is(pg_temp.version(), 3, 'saving the same details does not');
 
-update public.exercise set status = 'ready', submission_cutoff = now()
+-- Becoming ready does raise it: see review.test.sql.
+update public.exercise set status = 'collecting', submission_cutoff = now()
     where id = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
 select is(pg_temp.version(), 3, 'what stays out of the package does not');
 

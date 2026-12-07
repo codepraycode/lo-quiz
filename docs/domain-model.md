@@ -309,6 +309,7 @@ Small values with their own rules, implemented once in the shared package.
 stateDiagram-v2
     [*] --> draft : created
     draft --> collecting : submission link opened
+    draft --> ready : admin marks ready, no submissions needed
     collecting --> ready : admin marks ready
     ready --> collecting : reopened for changes
     ready --> played : results received

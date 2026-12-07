@@ -42,7 +42,6 @@ Everything these need is finished.
 | 🟢 Starter | M2-13 | Test the hall's Wi-Fi with as many phones as possible. Do it early: new hardware takes time |
 | 🟡 Intermediate | M2-14 | TV animations for the reveal (Motion) and optional sounds: countdown ticks, reveal chime (§2.3) |
 | 🟡 Intermediate | M3-03 | Branding page: church name and logos |
-| 🟡 Intermediate | M3-05 | Review, approve, reorder and mark ready |
 | 🔴 Advanced | M3-06 | Teacher submission page with drafts and own edits (§6.3) |
 
 ## Milestones
@@ -126,7 +125,7 @@ The exercise is loaded from a file here, in the same format the cloud will send 
 | ✅ | M3-02 | List, create and edit exercises (§6.1) | 🟡 Intermediate | M3-01 | `apps/web` |
 | ⬜ | M3-03 | Branding page: church name and logos | 🟡 Intermediate | M3-01 | `apps/web` |
 | ✅ | M3-04 | Question editor with TV preview | 🟡 Intermediate | M1-01, M3-02 | `apps/web` |
-| ⬜ | M3-05 | Review, approve, reorder and mark ready | 🟡 Intermediate | M3-04 | `apps/web` |
+| ✅ | M3-05 | Review, approve, reorder and mark ready | 🟡 Intermediate | M3-04 | `apps/web` |
 | ⬜ | M3-06 | Teacher submission page with drafts and own edits (§6.3) | 🔴 Advanced | M3-04 | `apps/web` |
 | ⬜ | M3-07 | Shrink an image in the browser: longest side about 1280 px, under 1 MB (§2.2) | 🟢 Starter | — | `apps/web` |
 | ⬜ | M3-08 | Submission limits and throttling (§6.3) | 🟡 Intermediate | M3-06 | `apps/web` |

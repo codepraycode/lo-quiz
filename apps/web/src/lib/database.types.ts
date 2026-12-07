@@ -510,6 +510,10 @@ export type Database = {
     }
     Functions: {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      reorder_questions: {
+        Args: { exercise: string; question_ids: string[] }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

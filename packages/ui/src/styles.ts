@@ -39,6 +39,26 @@ export const button = (look: ButtonLook = "soft", size: ButtonSize = "md") =>
 
 /** A sheet of paper lying on the page. */
 export const CARD = "rounded-2xl border border-ink/10 bg-white shadow-card";
+const ICON_BUTTON_LOOKS = {
+    /** An ordinary action. */
+    soft: "border-ink/15 bg-white text-ink hover:border-royal/40 hover:bg-royal/10 hover:text-royal",
+    /** Says yes: approve, keep. */
+    yes: "border-leaf/40 bg-leaf/10 text-leafink hover:bg-leaf hover:text-white",
+    /** Says no: reject, remove. */
+    no: "border-ember/35 bg-ember/10 text-emberink hover:bg-ember hover:text-white",
+    /** The main action of a row. */
+    primary: "border-royal bg-royal text-white hover:bg-royal-bright",
+} as const;
+
+export type IconButtonLook = keyof typeof ICON_BUTTON_LOOKS;
+
+/**
+ * A square button that holds only an icon, for rows that would otherwise be full of words. It is
+ * 40 px square, a comfortable size for a thumb. Always give it an `aria-label` and a `title`.
+ */
+export const iconButton = (look: IconButtonLook = "soft") =>
+    `inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border shadow-card transition duration-150 active:translate-y-px disabled:pointer-events-none disabled:opacity-45 ${ICON_BUTTON_LOOKS[look]}`;
+
 /**
  * A card that is a link or a button, such as an exercise: it lifts toward the pointer, its edge
  * turns royal, and `ActionArrow` inside it lights up. Put `group` classes on nothing else.

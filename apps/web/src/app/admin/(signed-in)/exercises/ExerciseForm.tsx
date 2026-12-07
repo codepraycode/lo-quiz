@@ -3,6 +3,7 @@
 import { EXERCISE_LIMITS } from "@lo-quiz/shared";
 import { BookIcon, button, FIELD, IconField, ScriptureHint } from "@lo-quiz/ui";
 import { type ReactNode, useActionState, useState } from "react";
+import { DateField } from "@/components/DateField";
 import { FormStepper } from "@/components/FormStepper";
 import type { ExerciseField, ExerciseValues } from "@/lib/exercises";
 import type { ExerciseFormState } from "./actions";
@@ -36,6 +37,11 @@ export function ExerciseForm({ action, values, submitLabel }: Props) {
         "aria-invalid": state.errors[name] !== undefined,
         "aria-describedby": state.errors[name] ? `${name}-error` : undefined,
     });
+    // A date box keeps its own value, so it takes everything but `defaultValue`.
+    const inputWithoutValue = (name: ExerciseField) => {
+        const { defaultValue: _kept, className: _own, ...rest } = input(name);
+        return rest;
+    };
     const labelled = (name: ExerciseField, label: string) => ({
         name,
         label,
@@ -48,7 +54,11 @@ export function ExerciseForm({ action, values, submitLabel }: Props) {
                 <input {...input("title")} required />
             </Field>
             <Field {...labelled("date", "Date")}>
-                <input {...input("date")} type="date" required />
+                <DateField
+                    {...inputWithoutValue("date")}
+                    defaultValue={state.values.date}
+                    required
+                />
             </Field>
             <Field {...labelled("lessonNo", "Lesson number (optional)")}>
                 <input {...input("lessonNo")} inputMode="numeric" />

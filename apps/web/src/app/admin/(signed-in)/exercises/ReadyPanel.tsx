@@ -15,8 +15,8 @@ type Props = {
 export function ReadyPanel({ exerciseId, status, approved, pending, named }: Props) {
     if (status === "ready") {
         return (
-            <div className="space-y-2 rounded-2xl border border-leaf/40 bg-leaf/10 p-5">
-                <p>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-leaf/40 bg-leaf/10 p-4">
+                <p className="min-w-0 flex-1 basis-56">
                     <strong className="text-leafink">Ready.</strong> Laptops can download it.
                     Changes you make now reach a laptop when it downloads again.
                 </p>
@@ -30,21 +30,27 @@ export function ReadyPanel({ exerciseId, status, approved, pending, named }: Pro
     if (status !== "draft" && status !== "collecting") return null;
 
     return (
-        <div className="space-y-2 rounded-2xl border border-ink/10 bg-white p-5 shadow-card">
-            <p>
-                {approved === 0
-                    ? "Approve or write at least one question to mark this exercise ready."
-                    : `${approved} approved ${approved === 1 ? "question" : "questions"}.`}
-                {pending > 0 && ` ${pending} still waiting for review won't be included.`}
-            </p>
-            {!named && (
-                <p>
-                    <Link href="/admin/branding" className="text-goldink underline">
-                        Set the church name
-                    </Link>{" "}
-                    first.
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-white p-4 shadow-card">
+            <div className="min-w-0 flex-1 basis-56 space-y-1">
+                <p className="font-semibold">
+                    {approved === 0
+                        ? "Approve or write a question to get ready."
+                        : `${approved} approved ${approved === 1 ? "question" : "questions"}`}
                 </p>
-            )}
+                {pending > 0 && (
+                    <p className="text-sm text-mist">
+                        {pending} still waiting for review won't be included.
+                    </p>
+                )}
+                {!named && (
+                    <p className="text-sm">
+                        <Link href="/admin/branding" className="text-goldink underline">
+                            Set the church name
+                        </Link>{" "}
+                        first.
+                    </p>
+                )}
+            </div>
             <ActionButton
                 action={setExerciseStatus.bind(null, exerciseId, "ready")}
                 disabled={approved === 0 || !named}

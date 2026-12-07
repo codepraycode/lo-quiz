@@ -38,7 +38,7 @@ export function Collapsible({
                     aria-expanded={open}
                     aria-controls={id}
                     onClick={() => setOpen((was) => !was)}
-                    className="flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left"
+                    className="flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl px-3 py-3 text-left sm:px-4"
                 >
                     <span className="font-display text-lg font-bold">{title}</span>
                     <span className="flex items-center gap-2 text-sm font-semibold text-mist">
@@ -66,7 +66,7 @@ export function Collapsible({
             </h2>
             <div
                 id={id}
-                className={`${open ? "block" : "hidden"} border-t border-ink/10 p-4 lg:block lg:border-0 lg:px-5 lg:pb-5 lg:pt-3 ${bodyClassName}`}
+                className={`${open ? "block" : "hidden"} border-t border-ink/10 p-3 sm:p-4 lg:block lg:border-0 lg:px-5 lg:pb-5 lg:pt-3 ${bodyClassName}`}
             >
                 {children}
             </div>

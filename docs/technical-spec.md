@@ -114,6 +114,8 @@ Changing settings during a session:
 - **Percentage** = correct ÷ eligible × 100, two decimals, round half up; empty if eligible count is 0. A late joiner isn't penalised for questions asked before they arrived.
 - Position: dense ranking on displayed percentage; participants with no percentage are unranked.
 - Best student(s): everyone in position 1.
+- Class average: the mean of the participants' percentages, two decimals; those without one don't count.
+- Removed participants are left off transcripts: no position, and not in the average.
 
 ### 2.8 What each screen shows
 
@@ -386,7 +388,7 @@ One Next.js app (App Router) on Vercel.
 - **General transcript** (PDF and CSV): exercise header; best student(s); one row per participant (position, name, phone, group, correct/eligible, percentage); group results; class average.
 - **Individual transcript** (PDF): participant details, score, percentage, position; each question with their answer, the correct answer, right or wrong.
 - **Reports:** participation, group results, most-missed questions, performance by category.
-- CSV: UTF-8 with BOM (opens correctly in Excel). Generated on request.
+- CSV: UTF-8 with BOM (opens correctly in Excel). Phone numbers keep their `+`, and typed text is never run as a formula. Generated on request.
 
 ### 6.6 Data export (later, low priority)
 

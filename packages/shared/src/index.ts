@@ -6,6 +6,7 @@ export * from "./exercise";
 export * from "./exercise-package";
 export * from "./group-results";
 export * from "./groups";
+export * from "./individual-results";
 export * from "./messages";
 export * from "./name";
 export * from "./phone";

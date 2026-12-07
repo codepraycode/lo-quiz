@@ -22,6 +22,7 @@
         "@dnd-kit/utilities": "^3.2.2",
         "@lo-quiz/shared": "workspace:*",
         "@lo-quiz/ui": "workspace:*",
+        "@react-pdf/renderer": "^4.9.2",
         "@supabase/ssr": "^0.12.7",
         "@supabase/supabase-js": "^2.120.0",
         "next": "16",

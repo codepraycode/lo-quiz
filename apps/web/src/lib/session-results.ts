@@ -1,0 +1,28 @@
+// What the cloud holds about the games played from an exercise. Read as the signed-in admin,
+// so row level security applies.
+import { resultsRecordSchema } from "@lo-quiz/shared";
+import type { createClient } from "./supabase/server";
+
+type Client = Awaited<ReturnType<typeof createClient>>;
+
+export async function getExerciseDetails(supabase: Client, exerciseId: string) {
+    const { data, error } = await supabase
+        .from("exercise")
+        .select("id, title, exercise_date, lesson_no, lesson_topic, bible_passage, memory_verse")
+        .eq("id", exerciseId)
+        .maybeSingle();
+    if (error) throw new Error(`Couldn't load the exercise: ${error.message}`);
+    return data;
+}
+
+/** Every game of this exercise whose results have arrived, the latest first. */
+export async function getResults(supabase: Client, exerciseId: string) {
+    const { data, error } = await supabase
+        .from("results_upload")
+        .select("session_id, payload, session!inner(exercise_id, started_at)")
+        .eq("session.exercise_id", exerciseId);
+    if (error) throw new Error(`Couldn't load the results: ${error.message}`);
+    return data
+        .map((row) => resultsRecordSchema.parse(row.payload))
+        .sort((a, b) => b.startedAt - a.startedAt);
+}

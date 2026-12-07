@@ -2,13 +2,29 @@
 // answers, by the same rules the laptop scored with.
 
 import type { ResultsRecord } from "./console-api";
-import { groupResults } from "./group-results";
+import { type FinishedRun, groupResults } from "./group-results";
 
 // Sums of fractions can differ in the last digit.
 const same = (a: number | null, b: number | null) =>
     a === null || b === null ? a === b : Math.abs(a - b) < 1e-9;
 
 const hasRepeats = (values: readonly unknown[]) => new Set(values).size < values.length;
+
+/** The record's questions in the form the scoring rules take. */
+export function finishedRuns({ questions, answers }: ResultsRecord): FinishedRun[] {
+    const given = questions.map((): Record<string, { option: number }> => ({}));
+    for (const { participantId, questionIndex, option } of answers) {
+        const into = given[questionIndex];
+        if (into) into[participantId] = { option };
+    }
+    return questions.map((played, i) => ({
+        type: played.question.type,
+        correctIndex: played.question.correctIndex,
+        skipped: played.skipped,
+        eligible: played.eligible,
+        answers: given[i] ?? {},
+    }));
+}
 
 /** What is wrong with the record, or null. Never mentions a name or number. */
 export function resultsProblem(record: ResultsRecord): string | null {
@@ -37,27 +53,18 @@ export function resultsProblem(record: ResultsRecord): string | null {
         }
     }
 
-    const given = questions.map((): Record<string, { option: number }> => ({}));
+    const answered = new Set<string>();
     for (const { participantId, questionIndex, option } of answers) {
         const played = questions[questionIndex];
-        const into = given[questionIndex];
-        if (!played || !into) return "An answer is for a question that wasn't played";
+        if (!played) return "An answer is for a question that wasn't played";
         if (!(participantId in played.eligible)) return "An answer is from someone not eligible";
         if (option >= played.question.options.length) return "An answer picks a missing option";
-        if (participantId in into) return "Someone answered a question twice";
-        into[participantId] = { option };
+        const once = `${questionIndex}:${participantId}`;
+        if (answered.has(once)) return "Someone answered a question twice";
+        answered.add(once);
     }
 
-    const expected = groupResults(
-        count,
-        questions.map((played, i) => ({
-            type: played.question.type,
-            correctIndex: played.question.correctIndex,
-            skipped: played.skipped,
-            eligible: played.eligible,
-            answers: given[i] ?? {},
-        })),
-    );
+    const expected = groupResults(count, finishedRuns(record));
     const matches =
         record.groupResults.length === expected.length &&
         expected.every((right) => {

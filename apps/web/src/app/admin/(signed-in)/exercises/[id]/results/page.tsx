@@ -1,0 +1,80 @@
+import { formatScore } from "@lo-quiz/shared";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { requireAdmin } from "@/lib/admin";
+import { getExerciseDetails, getResults } from "@/lib/session-results";
+import { createClient } from "@/lib/supabase/server";
+import { showTime } from "@/lib/transcript";
+
+const BUTTON = "rounded-lg bg-white/15 px-4 py-2";
+
+export default async function ExerciseResultsPage({
+    params,
+}: PageProps<"/admin/exercises/[id]/results">) {
+    await requireAdmin();
+    const id = z.guid().safeParse((await params).id);
+    if (!id.success) notFound();
+
+    const supabase = await createClient();
+    const [exercise, results] = await Promise.all([
+        getExerciseDetails(supabase, id.data),
+        getResults(supabase, id.data),
+    ]);
+    if (!exercise) notFound();
+
+    return (
+        <section className="space-y-4">
+            <Link href={`/admin/exercises/${id.data}`} className="underline opacity-70">
+                ← Back to the exercise
+            </Link>
+            <h1 className="break-words font-display text-2xl font-bold">
+                Results: {exercise.title}
+            </h1>
+            <p className="opacity-70">
+                {results.length === 0 ? "No results yet. " : "A game missing? "}A laptop sends its
+                results by itself when it has internet, or you can{" "}
+                <Link href="/admin/results" className="underline">
+                    upload a results file
+                </Link>
+                .
+            </p>
+            {results.map((record) => {
+                const base = `/admin/exercises/${id.data}/results/${record.sessionId}/transcript`;
+                const players = record.participants.filter((p) => !p.removed).length;
+                return (
+                    <section
+                        key={record.sessionId}
+                        className="space-y-3 rounded-lg border border-white/15 p-4"
+                    >
+                        <h2 className="font-bold">
+                            Played {showTime(record.startedAt)} ·{" "}
+                            {players === 1 ? "1 participant" : `${players} participants`}
+                        </h2>
+                        <ol className="divide-y divide-white/15">
+                            {record.groupResults.map((result) => (
+                                <li key={result.groupIndex} className="flex gap-3 py-2">
+                                    <span className="w-8">{result.position}.</span>
+                                    <span className="min-w-0 flex-1 break-words">
+                                        {record.groups[result.groupIndex]?.name}
+                                    </span>
+                                    <span>{formatScore(result.total)}</span>
+                                </li>
+                            ))}
+                        </ol>
+                        <p>General transcript, with every participant's name and number:</p>
+                        <div className="flex flex-wrap gap-2">
+                            {/* Plain links: these are downloads, not pages. */}
+                            <a href={`${base}?format=pdf`} download className={BUTTON}>
+                                Download PDF
+                            </a>
+                            <a href={`${base}?format=csv`} download className={BUTTON}>
+                                Download CSV
+                            </a>
+                        </div>
+                    </section>
+                );
+            })}
+        </section>
+    );
+}

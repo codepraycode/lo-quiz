@@ -96,6 +96,16 @@ export default async function ExercisePage({
                     named={churchName !== null}
                 />
             </div>
+            {["played", "archived"].includes(exercise.status) && (
+                <p className="mb-6">
+                    <Link
+                        href={`/admin/exercises/${exercise.id}/results`}
+                        className="rounded-lg bg-gold px-4 py-2 font-bold text-night"
+                    >
+                        Results and transcripts
+                    </Link>
+                </p>
+            )}
             <div className="mb-6 empty:hidden">
                 <SubmissionPanel exercise={exercise} />
             </div>

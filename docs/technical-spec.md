@@ -388,6 +388,7 @@ One Next.js app (App Router) on Vercel.
 - **General transcript** (PDF and CSV): exercise header; best student(s); one row per participant (position, name, phone, group, correct/eligible, percentage); group results; class average.
 - **Individual transcript** (PDF): participant details, score, percentage, position; each question with their answer, the correct answer, right or wrong.
 - **Reports:** participation, group results, most-missed questions, performance by category.
+- Transcripts are downloaded from the exercise's results page, one per game (`…/results/[sessionId]/transcript?format=pdf|csv`), and list those sharing a place by name. The CSV gives correct and eligible as two columns.
 - CSV: UTF-8 with BOM (opens correctly in Excel). Phone numbers keep their `+`, and typed text is never run as a formula. Generated on request.
 
 ### 6.6 Data export (later, low priority)

@@ -7,6 +7,7 @@ import type { Cloud, CloudState } from "./cloud";
 import { createDownloads } from "./downloads";
 import { createGame, type Game } from "./game";
 import { hostChannel } from "./host-channel";
+import { createHeartbeat } from "./heartbeat";
 import { createHostPin } from "./host-pin";
 import { createImageLinks, type ImageLinks } from "./image-links";
 import { createPinLockout } from "./pin-lockout";
@@ -34,7 +35,7 @@ async function handleRequest(
     const path = new URL(req.url ?? "/", "http://console").pathname;
 
     if (path === "/health") {
-        // Open to any origin: the cloud join page checks it (spec §4.4).
+        // Open to any origin, for checking that the console is up (spec §4.4).
         res.writeHead(200, {
             "Content-Type": "application/json",
             "Access-Control-Allow-Origin": "*",
@@ -138,6 +139,7 @@ export function createConsoleServer({
         resultsDir,
         consoleVersion: version,
     });
+    createHeartbeat({ game, cloud, join, isDownloaded: downloads.has });
     hostChannel(io.of("/host"), {
         ...context,
         pin,

@@ -148,7 +148,7 @@ flowchart LR
 | Connection | Protocol | When |
 | --- | --- | --- |
 | Phones, TV, dashboard → laptop | HTTP + WebSocket (Socket.IO) on port 4747 | During the session |
-| Laptop → cloud | HTTPS requests | Activation, status check, exercise download, live status every 5 s, results upload |
+| Laptop → cloud | HTTPS requests | Activation, status check, exercise download, live status every 5 s (not during a question), results upload |
 | Join page → laptop | A plain link only; no background requests | When a student taps Join |
 | Phones outside → laptop | HTTPS through ngrok | Only if the host enables online joining |
 | Laptop → TV | HDMI as an extended display | During the session |

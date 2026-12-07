@@ -243,7 +243,7 @@ Phones keep `sessionToken` in local storage and send `player:resume` on reconnec
 | `/` | Students | Under 150 KB on first load; build target Chrome 87, Safari 15, iOS 15 |
 | `/tv` | The TV | 1920×1080 stage scaled to fit; fullscreen button; screen kept awake |
 | `/host` | The host | Asks for the host PIN |
-| `/health` | Join page check | `200 {"ok":true,"app":"lo-quiz"}`, open to any origin |
+| `/health` | Checking the console is up | `200 {"ok":true,"app":"lo-quiz"}`, open to any origin |
 
 Default port: **4747**.
 
@@ -264,10 +264,12 @@ HTTPS JSON under `/api/console` on the cloud app. Responses: `{ ok: true, data }
 | `GET /exercises` | Choosing an exercise | → `[{ id, title, date, questionCount, packageVersion }]` (exercises marked ready) |
 | `GET /exercises/{id}/package` | Download | → `{ packageVersion, exercise, questions[], branding }`; image links are signed, valid 10 minutes; the console saves the files locally |
 | `POST /sessions` | Lobby opens | `{ exerciseId, sessionId, settings }` → `{ accepted }`; `409 session_live` if another session is live for that exercise |
-| `POST /sessions/{id}/heartbeat` | Every 5 s while live | `{ phase, wifiName, localUrl, onlineUrl?, lobbyOpen, registered, groups[] }` → `{}` |
+| `POST /sessions/{id}/heartbeat` | Every 5 s in the lobby, between questions and while paused | `{ phase, wifiName, localUrl, onlineUrl?, lobbyOpen, registered, groups[] }` → `{}` |
 | `POST /sessions/{id}/results` | Game ends | full results record (§5.4) → `{ received: true }` |
 
 The exact shapes are the Zod schemas in `packages/shared/src/console-api.ts`. Times are milliseconds since 1970. Heartbeat `groups` are `{ name, members }`, and join links must be web addresses (`onlineUrl` over HTTPS).
+
+**Live status.** Only an activated laptop playing a downloaded exercise reports. Nothing is sent from the get-ready countdown until the question has closed. A failed send waits 30 s, and none of it can delay or stop a game. When the game ends, one last heartbeat says `ended`. `POST /sessions` first ends any session of that exercise not heard from for 150 s, so a laptop that died doesn't block the next one.
 
 **Error codes:** `invalid_payload`, `invalid_code` (wrong, used or expired), `ineligible`, `unauthorized` (missing or unknown credential), `device_mismatch`, `device_revoked`, `update_required` (version below the minimum), `not_available` (the exercise isn't marked ready), `session_live`, `inconsistent_results`, `server_error`.
 
@@ -378,10 +380,10 @@ One Next.js app (App Router) on Vercel.
 
 ### 6.4 Join page
 
-- Polls `/api/join/status` every 5 seconds. A session is live if its last heartbeat is under 30 seconds old.
-- Live: title, Wi-Fi name, **Join** (link to the laptop's local address), and **Join online** (ngrok link) if present, with a note to tap "Visit Site" on ngrok's warning page.
-- Best-effort check: fetch `<localUrl>/health` (no-cors, 2 s timeout). Success highlights Join; failure shows "Connect to Wi-Fi *name* first" and keeps the button.
-- Returns nothing but title, Wi-Fi name and links.
+- Polls `/api/join/status` every 5 seconds. A session is live if its last heartbeat is under 150 seconds old (none is sent during a question, which can last 120 seconds).
+- Live: title, Wi-Fi name, "Connect to the Wi-Fi *name* first", **Join** (link to the laptop's local address), and **Join online** (ngrok link) if present, with a note to tap "Visit Site" on ngrok's warning page.
+- The page doesn't test whether the phone can reach the laptop: browsers block an `https` page from calling an `http` address.
+- `GET /api/join/status` returns `{ quizzes: [{ title, wifiName, localUrl, onlineUrl? }] }` and nothing else.
 
 ### 6.5 Transcripts and reports
 

@@ -78,6 +78,8 @@ How to keep this file:
   pictures arrive.
 - Admins can see an exercise's group results and download its general transcript as a PDF or CSV,
   and each student's own transcript as a PDF.
+- A public join page (`/join`) shows a live quiz, its Wi-Fi name and a Join button. Activated
+  laptops report to it between questions.
 
 ### Fixed
 

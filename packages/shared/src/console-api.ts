@@ -130,6 +130,32 @@ export const heartbeatRequestSchema = z.object({
 });
 export const heartbeatResponseSchema = z.object({});
 
+/** Spec §5 and §6.4. */
+export const HEARTBEAT = {
+    everyMs: 5_000,
+    /** After one that didn't get through. */
+    retryMs: 30_000,
+    /**
+     * How long a session counts as live after its last heartbeat. None is sent while a question
+     * is open, so this has to outlast the longest question (120 s).
+     */
+    liveForMs: 150_000,
+} as const;
+
+// GET /api/join/status (spec §6.4). Public, so it holds nothing but this.
+
+export const joinStatusSchema = z.object({
+    quizzes: z.array(
+        z.object({
+            title: z.string(),
+            wifiName: heartbeatRequestSchema.shape.wifiName,
+            localUrl: heartbeatRequestSchema.shape.localUrl,
+            onlineUrl: heartbeatRequestSchema.shape.onlineUrl,
+        }),
+    ),
+});
+export type JoinStatus = z.infer<typeof joinStatusSchema>;
+
 // POST /sessions/{id}/results
 
 const playedQuestion = z.object({

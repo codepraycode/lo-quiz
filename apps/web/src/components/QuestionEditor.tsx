@@ -1,7 +1,7 @@
 "use client";
 
 import { answerOptions, QUESTION_CATEGORIES, QUESTION_LIMITS } from "@lo-quiz/shared";
-import { button, FIELD } from "@lo-quiz/ui";
+import { button, FIELD, Segmented, Stepper } from "@lo-quiz/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -18,8 +18,16 @@ import {
 import { PictureField } from "./PictureField";
 import { TvPreview } from "./TvPreview";
 
-const INPUT = `${FIELD} [color-scheme:dark]`;
+const INPUT = FIELD;
 const SMALL_BUTTON = button("soft", "sm");
+const TYPE_OPTIONS = Object.entries(TYPE_NAMES).map(([value, label]) => ({
+    value: value as QuestionValues["type"],
+    label,
+}));
+const CATEGORY_OPTIONS = QUESTION_CATEGORIES.map((value) => ({
+    value,
+    label: CATEGORY_NAMES[value],
+}));
 
 // The shared question rules, in the shape React Hook Form reports errors.
 const resolver: Resolver<QuestionValues> = (values) => {
@@ -128,6 +136,12 @@ export function QuestionEditor(props: Props) {
         });
     });
 
+    // The time is left empty to use the usual one for the type; the stepper shows whichever applies.
+    const usualSeconds = previewSeconds(now.type, "");
+    const typedSeconds = Number(now.timeLimitS);
+    const customTime = now.timeLimitS.trim() !== "" && Number.isFinite(typedSeconds);
+    const shownSeconds = customTime ? typedSeconds : usualSeconds;
+
     return (
         <div className="space-y-6">
             <TvPreview
@@ -140,34 +154,34 @@ export function QuestionEditor(props: Props) {
             />
 
             <form onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
-                <label className="block space-y-1">
-                    <span>Type</span>
-                    <select
-                        className={INPUT}
-                        {...register("type", {
+                <div className="space-y-1.5 sm:col-span-2">
+                    <span className="block font-semibold">Type</span>
+                    <Segmented
+                        name="type"
+                        label="Type"
+                        columns="grid-cols-2 sm:grid-cols-4"
+                        value={now.type}
+                        options={TYPE_OPTIONS}
+                        onChange={(type) => {
+                            setValue("type", type, { shouldDirty: true });
                             // True and False aren't the options that were ticked before.
-                            onChange: (event) => {
-                                if (fixed || event.target.value === "true_false") setCorrect(null);
-                            },
-                        })}
-                    >
-                        {Object.entries(TYPE_NAMES).map(([value, name]) => (
-                            <option key={value} value={value} className="bg-paper">
-                                {name}
-                            </option>
-                        ))}
-                    </select>
-                </label>
-                <label className="block space-y-1">
-                    <span>Category</span>
-                    <select className={INPUT} {...register("category")}>
-                        {QUESTION_CATEGORIES.map((value) => (
-                            <option key={value} value={value} className="bg-paper">
-                                {CATEGORY_NAMES[value]}
-                            </option>
-                        ))}
-                    </select>
-                </label>
+                            if (fixed || type === "true_false") setCorrect(null);
+                        }}
+                    />
+                </div>
+                <div className="space-y-1.5 sm:col-span-2">
+                    <span className="block font-semibold">Category</span>
+                    <Segmented
+                        name="category"
+                        label="Category"
+                        columns="grid-cols-2 sm:grid-cols-5"
+                        value={now.category}
+                        options={CATEGORY_OPTIONS}
+                        onChange={(category) =>
+                            setValue("category", category, { shouldDirty: true })
+                        }
+                    />
+                </div>
 
                 <label className="block space-y-1 sm:col-span-2">
                     <span>Question</span>
@@ -247,17 +261,43 @@ export function QuestionEditor(props: Props) {
                     onBusy={setShrinking}
                 />
 
-                <label className="block space-y-1">
-                    <span>Seconds to answer (optional)</span>
-                    <input
-                        className={INPUT}
-                        inputMode="numeric"
-                        placeholder={String(previewSeconds(now.type, ""))}
-                        aria-invalid={errors.timeLimitS !== undefined}
-                        {...register("timeLimitS")}
+                <div className="space-y-1.5">
+                    <span className="block font-semibold">Seconds to answer</span>
+                    <Stepper
+                        label="Seconds to answer"
+                        unit="seconds"
+                        step={5}
+                        min={QUESTION_LIMITS.minTimeS}
+                        max={QUESTION_LIMITS.maxTimeS}
+                        invalid={errors.timeLimitS !== undefined}
+                        value={shownSeconds}
+                        onChange={(seconds) =>
+                            setValue("timeLimitS", String(seconds), {
+                                shouldDirty: true,
+                                shouldValidate: isSubmitted,
+                            })
+                        }
                     />
+                    <span className="flex items-center gap-2 text-sm text-mist">
+                        {customTime ? (
+                            <>
+                                Set by you.
+                                <button
+                                    type="button"
+                                    className="font-semibold text-royal underline"
+                                    onClick={() =>
+                                        setValue("timeLimitS", "", { shouldDirty: true })
+                                    }
+                                >
+                                    Use the usual {usualSeconds}
+                                </button>
+                            </>
+                        ) : (
+                            "The usual time for this type of question."
+                        )}
+                    </span>
                     <Problem message={errors.timeLimitS?.message} />
-                </label>
+                </div>
                 <label className="block space-y-1">
                     <span>Bible reference (optional)</span>
                     <input

@@ -3,7 +3,7 @@
 import { button, FIELD } from "@lo-quiz/ui";
 import { useEffect, useState, useTransition } from "react";
 
-const INPUT = `${FIELD} [color-scheme:dark]`;
+const INPUT = FIELD;
 const BUTTON = button("soft");
 
 /** The link to send to teachers. */

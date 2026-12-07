@@ -93,6 +93,7 @@ How to keep this file:
 - A new "Sunday morning" look across every screen: warm paper pages, a bright royal-blue stage on the TV, and gold light. The RCCG and YAYA logos now appear on the home page, the player screens, the TV, the host dashboard and the admin pages.
 - Answer options are now ticket-stub slips: a solid colour strip down the edge, a pale tab with a big letter and a small shape, then the answer. They no longer look like coloured blocks, and press down when tapped.
 - Backgrounds have texture instead of flat colour: fine grain on the paper pages, grain, a dot grid and rays of light on the blue stage.
+- Settings use the right control for each choice: − and + steppers for numbers (groups, seconds to wait, get-ready countdown, and on the cloud the group limits and each question's time), switches for on/off choices, and side-by-side buttons for two or three options. The cloud question form's type and category use them too.
 - The Lo! Quiz laptop and the website now speak protocol 11 (the lobby carries the game PIN). Reload any open screens after updating.
 
 ### Fixed

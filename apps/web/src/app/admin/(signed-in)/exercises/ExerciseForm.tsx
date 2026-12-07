@@ -3,10 +3,11 @@
 import { EXERCISE_LIMITS } from "@lo-quiz/shared";
 import { button, FIELD } from "@lo-quiz/ui";
 import { type ReactNode, useActionState } from "react";
+import { FormStepper } from "@/components/FormStepper";
 import type { ExerciseField, ExerciseValues } from "@/lib/exercises";
 import type { ExerciseFormState } from "./actions";
 
-const INPUT = `${FIELD} [color-scheme:dark]`;
+const INPUT = FIELD;
 
 type Props = {
     action: (state: ExerciseFormState, form: FormData) => Promise<ExerciseFormState>;
@@ -58,21 +59,29 @@ export function ExerciseForm({ action, values, submitLabel }: Props) {
                 <textarea {...input("memoryVerse")} rows={3} />
             </Field>
             <Field {...labelled("groupMin", "Fewest groups")}>
-                <input
-                    {...input("groupMin")}
-                    type="number"
+                <FormStepper
+                    key={state.values.groupMin}
+                    id="groupMin"
+                    name="groupMin"
+                    label="Fewest groups"
+                    unit="groups"
                     min={1}
                     max={EXERCISE_LIMITS.maxGroups}
-                    required
+                    initial={Number(state.values.groupMin) || 1}
+                    invalid={state.errors.groupMin !== undefined}
                 />
             </Field>
             <Field {...labelled("groupMax", "Most groups")}>
-                <input
-                    {...input("groupMax")}
-                    type="number"
+                <FormStepper
+                    key={state.values.groupMax}
+                    id="groupMax"
+                    name="groupMax"
+                    label="Most groups"
+                    unit="groups"
                     min={1}
                     max={EXERCISE_LIMITS.maxGroups}
-                    required
+                    initial={Number(state.values.groupMax) || 1}
+                    invalid={state.errors.groupMax !== undefined}
                 />
             </Field>
 

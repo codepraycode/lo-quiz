@@ -10,7 +10,7 @@ import { type Teacher, teacherStore } from "@/lib/teacher-store";
 import { changeQuestion, listOwnQuestions, startSubmissionUpload, submitQuestion } from "./actions";
 import { BotCheck } from "./BotCheck";
 
-const INPUT = `${FIELD} [color-scheme:dark]`;
+const INPUT = FIELD;
 const store = teacherStore();
 
 type Props = {

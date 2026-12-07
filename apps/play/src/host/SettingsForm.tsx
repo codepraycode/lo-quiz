@@ -4,6 +4,7 @@ import {
     type SessionSettings,
     sessionSettingsSchema,
 } from "@lo-quiz/shared";
+import { Segmented, Stepper, Toggle } from "@lo-quiz/ui";
 import { type FormEvent, type ReactNode, useState } from "react";
 import { strings } from "../strings";
 import { FIELD, PRIMARY, type Run } from "./ui";
@@ -17,11 +18,22 @@ type Props = {
     run: Run;
 };
 
+/** A label above a control. Not a `<label>`: tapping one of those would press the first button inside. */
+function Block({ label, children }: { label: string; children: ReactNode }) {
+    return (
+        <div className="space-y-1.5">
+            <span className="block text-sm font-semibold text-ink/80">{label}</span>
+            {children}
+        </div>
+    );
+}
+
+// A text box with its label, for the group names.
 function Field({ label, children }: { label: string; children: ReactNode }) {
     return (
         // biome-ignore lint/a11y/noLabelWithoutControl: the control is passed in as a child.
-        <label className="block space-y-1">
-            <span className="text-sm text-mist">{label}</span>
+        <label className="block space-y-1.5">
+            <span className="text-sm font-semibold text-ink/80">{label}</span>
             {children}
         </label>
     );
@@ -49,113 +61,95 @@ export function SettingsForm({ settings, groupLimits, started, disabled, run }: 
 
     return (
         <form onSubmit={submit} noValidate>
-            <fieldset className="grid gap-3 sm:grid-cols-2" disabled={disabled}>
-                <Field label={text.groupCount}>
-                    <select
-                        className={FIELD}
+            <fieldset
+                className="grid items-start gap-x-4 gap-y-5 sm:grid-cols-2"
+                disabled={disabled}
+            >
+                <Block label={text.groupCount}>
+                    <Stepper
                         name="groupCount"
+                        label={text.groupCount}
+                        unit={text.groups}
+                        min={groupLimits.min}
+                        max={groupLimits.max}
                         disabled={started}
                         value={draft.groupCount}
-                        onChange={(e) => change({ groupCount: Number(e.target.value) })}
-                    >
-                        {numbers(groupLimits.min, groupLimits.max).map((n) => (
-                            <option key={n} value={n}>
-                                {n}
-                            </option>
-                        ))}
-                    </select>
-                </Field>
-                <Field label={text.assignment}>
-                    <select
-                        className={FIELD}
+                        onChange={(groupCount) => change({ groupCount })}
+                    />
+                </Block>
+                <Block label={text.assignment}>
+                    <Segmented
                         name="assignmentMode"
+                        label={text.assignment}
                         value={draft.assignmentMode}
-                        onChange={(e) =>
-                            change({
-                                assignmentMode: e.target.value as SessionSettings["assignmentMode"],
-                            })
-                        }
-                    >
-                        <option value="auto">{text.auto}</option>
-                        <option value="self_select">{text.selfSelect}</option>
-                    </select>
-                </Field>
-                <Field label={text.reveal}>
-                    <select
-                        className={FIELD}
+                        options={[
+                            { value: "auto", label: text.auto },
+                            { value: "self_select", label: text.selfSelect },
+                        ]}
+                        onChange={(assignmentMode) => change({ assignmentMode })}
+                    />
+                </Block>
+                <Block label={text.reveal}>
+                    <Segmented
                         name="revealMode"
+                        label={text.reveal}
                         value={draft.revealMode}
-                        onChange={(e) =>
-                            change({
-                                revealMode: e.target.value as SessionSettings["revealMode"],
-                            })
-                        }
-                    >
-                        <option value="answer_and_stats">{text.answerAndStats}</option>
-                        <option value="stats_only">{text.statsOnly}</option>
-                    </select>
-                </Field>
-                <Field label={text.advance}>
-                    <select
-                        className={FIELD}
+                        options={[
+                            { value: "answer_and_stats", label: text.answerAndStats },
+                            { value: "stats_only", label: text.statsOnly },
+                        ]}
+                        onChange={(revealMode) => change({ revealMode })}
+                    />
+                </Block>
+                <Block label={text.advance}>
+                    <Segmented
                         name="advanceMode"
+                        label={text.advance}
                         value={draft.advanceMode}
-                        onChange={(e) =>
-                            change({
-                                advanceMode: e.target.value as SessionSettings["advanceMode"],
-                            })
-                        }
-                    >
-                        <option value="autopilot">{text.autopilot}</option>
-                        <option value="manual">{text.manual}</option>
-                    </select>
-                </Field>
-                <Field label={text.delay}>
-                    <input
-                        className={FIELD}
+                        options={[
+                            { value: "autopilot", label: text.autopilot },
+                            { value: "manual", label: text.manual },
+                        ]}
+                        onChange={(advanceMode) => change({ advanceMode })}
+                    />
+                </Block>
+                <Block label={text.delay}>
+                    <Stepper
                         name="autopilotDelayS"
-                        type="number"
+                        label={text.delay}
+                        unit={text.seconds}
                         min={SESSION_LIMITS.minAutopilotDelayS}
                         max={SESSION_LIMITS.maxAutopilotDelayS}
                         disabled={draft.advanceMode === "manual"}
                         value={draft.autopilotDelayS}
-                        onChange={(e) => change({ autopilotDelayS: Number(e.target.value) })}
+                        onChange={(autopilotDelayS) => change({ autopilotDelayS })}
                     />
-                </Field>
-                <Field label={text.getReady}>
-                    <select
-                        className={FIELD}
+                </Block>
+                <Block label={text.getReady}>
+                    <Stepper
                         name="getReadyS"
+                        label={text.getReady}
+                        unit={text.seconds}
+                        min={0}
+                        max={SESSION_LIMITS.maxGetReadyS}
                         value={draft.getReadyS}
-                        onChange={(e) => change({ getReadyS: Number(e.target.value) })}
-                    >
-                        {numbers(0, SESSION_LIMITS.maxGetReadyS).map((n) => (
-                            <option key={n} value={n}>
-                                {n}
-                            </option>
-                        ))}
-                    </select>
-                </Field>
-                <label className="flex items-center gap-2 sm:col-span-2">
-                    <input
-                        type="checkbox"
+                        onChange={(getReadyS) => change({ getReadyS })}
+                    />
+                </Block>
+                <div className="grid gap-2 sm:col-span-2 sm:grid-cols-2">
+                    <Toggle
                         name="lateJoining"
-                        className="h-5 w-5"
+                        label={text.lateJoining}
                         checked={draft.lateJoining}
-                        onChange={(e) => change({ lateJoining: e.target.checked })}
+                        onChange={(lateJoining) => change({ lateJoining })}
                     />
-                    {text.lateJoining}
-                </label>
-                <label className="flex items-center gap-2 sm:col-span-2">
-                    <input
-                        type="checkbox"
+                    <Toggle
                         name="tvSound"
-                        className="h-5 w-5"
+                        label={text.tvSound}
                         checked={draft.tvSound}
-                        onChange={(e) => change({ tvSound: e.target.checked })}
+                        onChange={(tvSound) => change({ tvSound })}
                     />
-                    {text.tvSound}
-                </label>
+                </div>
                 {numbers(0, draft.groupCount - 1).map((index) => (
                     <Field key={index} label={defaultGroupName(index)}>
                         <input

@@ -2,5 +2,8 @@ export * from "./AnswerOption";
 export * from "./fit-stage";
 export * from "./HostLogos";
 export * from "./QuestionView";
+export * from "./Segmented";
+export * from "./Stepper";
 export * from "./styles";
+export * from "./Toggle";
 export * from "./Wordmark";

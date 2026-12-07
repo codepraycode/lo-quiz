@@ -39,6 +39,13 @@ export const button = (look: ButtonLook = "soft", size: ButtonSize = "md") =>
 
 /** A sheet of paper lying on the page. */
 export const CARD = "rounded-2xl border border-ink/10 bg-white shadow-card";
+/**
+ * A card that is a link or a button, such as an exercise: it lifts toward the pointer, its edge
+ * turns royal, and `ActionArrow` inside it lights up. Put `group` classes on nothing else.
+ */
+export const ACTION_CARD =
+    "group flex items-center gap-4 rounded-2xl border border-ink/10 bg-white p-4 shadow-card transition duration-150 hover:-translate-y-0.5 hover:border-royal/50 hover:shadow-raised focus-visible:-translate-y-0.5 focus-visible:border-royal active:translate-y-0 active:shadow-card";
+
 /** A sheet on a sheet: a row in a list, a stat in a panel. */
 export const INSET = "rounded-xl border border-ink/[0.07] bg-sand/70";
 

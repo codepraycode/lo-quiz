@@ -96,6 +96,7 @@ How to keep this file:
 
 ### Changed
 
+- Admin exercises now look like things to open: each is a card with its title, date and a coloured status tag (draft, collecting, ready, played, archived), lifts under the pointer, and ends in an arrow that lights up.
 - Text boxes across the admin pages are softer and clearer: a raised white box, a blue glow when you click in, a red one when something is wrong, and a greyed look when switched off.
 - Home page: the "Why Lo! Quiz" section now reads "Made for students of scripture", and a line about evaluating understanding of the Word.
 - Host and admin dashboards use the whole screen. On a laptop the host sees the game on the left and the participants on the right (a long list scrolls inside its own box), with the settings across the full width underneath; the admin exercise, exercise detail and device pages follow the same layout. On a phone, each of these is a panel that opens and closes as needed. Scrollbars everywhere are now thin and violet.

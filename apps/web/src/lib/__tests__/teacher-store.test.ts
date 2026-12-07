@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { newQuestion } from "../questions";
 import { teacherStore } from "../teacher-store";
 
 function memory(start: Record<string, string> = {}) {
@@ -19,6 +20,16 @@ describe("what a teacher's browser remembers", () => {
         expect(store.teacher()?.name).toBe("Ada Obi");
         expect(store.sent("a").map((s) => s.id)).toEqual(["1", "2"]);
         expect(store.sent("b")).toEqual([]);
+    });
+
+    test("a draft, until it is cleared", () => {
+        const store = teacherStore(memory());
+        store.saveDraft("a", { ...newQuestion(), prompt: "Half written" });
+        expect(store.draft("a")?.prompt).toBe("Half written");
+        expect(store.draft("b")).toBeNull();
+
+        store.saveDraft("a", null);
+        expect(store.draft("a")).toBeNull();
     });
 
     test("nothing, if what is stored is unreadable or storage is blocked", () => {

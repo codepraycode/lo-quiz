@@ -51,6 +51,10 @@ type Props = {
     back?: string;
     /** After saving, where there is no page to go back to. */
     onSaved?: () => void;
+    /** Offered as Cancel where there is no page to go back to. */
+    onCancel?: () => void;
+    /** Told of every change, to keep a draft. */
+    onChange?: (values: QuestionValues) => void;
     submitLabel?: string;
     /** Where it comes in the quiz, for the preview. */
     number: number;
@@ -82,6 +86,8 @@ export function QuestionEditor(props: Props) {
     // `defaultValues` fills every field, so the watched values are complete.
     const now = useWatch({ control }) as QuestionValues;
     const { errors, isSubmitted } = formState;
+    const { onChange } = props;
+    useEffect(() => onChange?.(now), [now, onChange]);
 
     const fixed = now.type === "true_false";
     const scored = now.type !== "poll";
@@ -273,6 +279,11 @@ export function QuestionEditor(props: Props) {
                         <Link href={back} className={SMALL_BUTTON}>
                             Cancel
                         </Link>
+                    )}
+                    {props.onCancel && (
+                        <button type="button" className={SMALL_BUTTON} onClick={props.onCancel}>
+                            Cancel
+                        </button>
                     )}
                     <Problem message={problem ?? undefined} />
                 </div>

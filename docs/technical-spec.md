@@ -368,7 +368,7 @@ One Next.js app (App Router) on Vercel.
 - Link `/submit/[token]`; the token is random and an admin can replace it, which stops the old link.
 - Open once an admin opens the exercise for questions (`collecting`), until its optional cut-off or until it's marked ready. Reopening a ready exercise opens it again. Cut-offs are typed and shown in Nigerian time.
 - The page shows the exercise's details, memory verse included: a teacher may write on it.
-- The teacher enters name and phone once (remembered in that browser), then submits questions one at a time. Drafts auto-save in the browser.
+- The teacher enters name and phone once (remembered in that browser), then submits questions one at a time. Drafts auto-save in the browser (the text, not a chosen picture).
 - A submission returns an edit key stored in that browser; the teacher can view and edit their own **pending** questions from the same browser only.
 - Limits: 50 questions per teacher per exercise; repeated rapid posts are throttled. Turnstile bot check is built but switched off unless spam appears.
 - Images are shrunk in the browser, then uploaded with a signed upload URL to Supabase Storage.

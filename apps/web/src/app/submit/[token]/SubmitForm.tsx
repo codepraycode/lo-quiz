@@ -1,11 +1,12 @@
 "use client";
 
 import { normaliseName, normalisePhone } from "@lo-quiz/shared";
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { QuestionEditor } from "@/components/QuestionEditor";
 import { newQuestion, type QuestionValues } from "@/lib/questions";
+import type { OwnQuestion } from "@/lib/submit";
 import { type Teacher, teacherStore } from "@/lib/teacher-store";
-import { startSubmissionUpload, submitQuestion } from "./actions";
+import { changeQuestion, listOwnQuestions, startSubmissionUpload, submitQuestion } from "./actions";
 
 const INPUT = "w-full rounded-lg border border-white/25 bg-white/10 px-3 py-3";
 const store = teacherStore();
@@ -17,11 +18,26 @@ export function SubmitForm({ token, exerciseId }: Props) {
     // undefined until the browser's memory has been read.
     const [teacher, setTeacher] = useState<Teacher | null | undefined>(undefined);
     const [sent, setSent] = useState(0);
+    const [own, setOwn] = useState<OwnQuestion[]>([]);
+    const [editing, setEditing] = useState<OwnQuestion | null>(null);
+
+    const refresh = useCallback(async () => {
+        const keys = store.sent(exerciseId);
+        setSent(keys.length);
+        // Without a connection the list is simply not shown.
+        setOwn(await listOwnQuestions(token, keys).catch(() => []));
+    }, [token, exerciseId]);
 
     useEffect(() => {
         setTeacher(store.teacher());
-        setSent(store.sent(exerciseId).length);
-    }, [exerciseId]);
+        refresh();
+    }, [refresh]);
+
+    const keepDraft = useCallback(
+        (values: QuestionValues) => store.saveDraft(exerciseId, values),
+        [exerciseId],
+    );
+    const upload = () => startSubmissionUpload(token);
 
     if (teacher === undefined) return null;
     if (teacher === null) {
@@ -35,7 +51,32 @@ export function SubmitForm({ token, exerciseId }: Props) {
         );
     }
 
-    async function save(values: QuestionValues, picture?: string | null) {
+    if (editing) {
+        const key = store.sent(exerciseId).find((entry) => entry.id === editing.id);
+        const done = () => {
+            setEditing(null);
+            refresh();
+            window.scrollTo(0, 0);
+        };
+        return (
+            <div className="space-y-4">
+                <h2 className="font-display text-xl font-bold">Edit your question</h2>
+                <QuestionEditor
+                    key={editing.id}
+                    values={editing.values}
+                    imageUrl={editing.imageUrl}
+                    save={(values, picture) => changeQuestion(token, key, values, picture)}
+                    startUpload={upload}
+                    onSaved={done}
+                    onCancel={done}
+                    number={1}
+                    total={1}
+                />
+            </div>
+        );
+    }
+
+    async function send(values: QuestionValues, picture?: string | null) {
         const result = await submitQuestion(token, teacher, values, picture ?? null);
         if (!result.ok) return result.problem;
         store.addSent(exerciseId, { id: result.id, editKey: result.editKey });
@@ -56,15 +97,39 @@ export function SubmitForm({ token, exerciseId }: Props) {
                     Thank you. You can add another below.
                 </p>
             )}
+            {own.length > 0 && (
+                <section className="space-y-2">
+                    <h2 className="font-bold">Waiting for review. You can still change these.</h2>
+                    <ul className="divide-y divide-white/15">
+                        {own.map((question) => (
+                            <li key={question.id} className="flex items-center gap-3 py-2">
+                                <span className="min-w-0 flex-1 break-words">
+                                    {question.values.prompt}
+                                </span>
+                                <button
+                                    type="button"
+                                    className="rounded-lg bg-white/15 px-3 py-2"
+                                    aria-label={`Edit: ${question.values.prompt}`}
+                                    onClick={() => setEditing(question)}
+                                >
+                                    Edit
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            )}
             {/* A new key empties the form for the next question. */}
             <QuestionEditor
                 key={sent}
-                values={newQuestion()}
+                values={store.draft(exerciseId) ?? newQuestion()}
                 imageUrl={null}
-                save={save}
-                startUpload={() => startSubmissionUpload(token)}
+                save={send}
+                startUpload={upload}
+                onChange={keepDraft}
                 onSaved={() => {
-                    setSent((n) => n + 1);
+                    store.saveDraft(exerciseId, null);
+                    refresh();
                     window.scrollTo(0, 0);
                 }}
                 submitLabel="Send question"

@@ -3,7 +3,14 @@
 // Public: no sign-in. The link is the permission, and is checked again on every call.
 import { IMAGE_BUCKET, newImagePath } from "@/lib/question-image";
 import { submissionStore } from "@/lib/submission-store";
-import { openExercise, receiveSubmission, type Submitted } from "@/lib/submit";
+import {
+    changeSubmission,
+    type OwnQuestion,
+    openExercise,
+    ownQuestions,
+    receiveSubmission,
+    type Submitted,
+} from "@/lib/submit";
 import { createServiceClient } from "@/lib/supabase/service";
 
 /** Where this browser may send one picture, or null. */
@@ -27,4 +34,17 @@ export async function submitQuestion(
     picture: unknown = null,
 ): Promise<Submitted> {
     return receiveSubmission({ token, submitter, question, picture }, submissionStore);
+}
+
+export async function listOwnQuestions(token: string, keys: unknown): Promise<OwnQuestion[]> {
+    return ownQuestions({ token, keys }, submissionStore);
+}
+
+export async function changeQuestion(
+    token: string,
+    key: unknown,
+    question: unknown,
+    picture?: unknown,
+): Promise<string | null> {
+    return changeSubmission({ token, key, question, picture }, submissionStore);
 }

@@ -28,6 +28,51 @@ export const submissionStore: SubmissionStore = {
         if (error) console.error("Saving a submitted question failed:", error.message);
         return data?.id ?? null;
     },
+    async findPending(exerciseId, claims) {
+        const { data, error } = await createServiceClient()
+            .from("question")
+            .select(
+                "id, edit_key_hash, image_path, type, category, prompt, options, correct_index, time_limit_s, bible_ref",
+            )
+            .eq("exercise_id", exerciseId)
+            .eq("status", "pending")
+            .in(
+                "id",
+                claims.map((c) => c.id),
+            )
+            .in(
+                "edit_key_hash",
+                claims.map((c) => c.hash),
+            )
+            .order("created_at");
+        if (error) throw new Error(`Couldn't load a teacher's questions: ${error.message}`);
+        return data.map((row) => ({
+            id: row.id,
+            hash: row.edit_key_hash ?? "",
+            image_path: row.image_path,
+            row,
+        }));
+    },
+    async change(exerciseId, claim, values) {
+        const { data, error } = await createServiceClient()
+            .from("question")
+            .update(values)
+            .eq("id", claim.id)
+            .eq("exercise_id", exerciseId)
+            .eq("edit_key_hash", claim.hash)
+            // Approved in the meantime: leave it alone.
+            .eq("status", "pending")
+            .select("id")
+            .maybeSingle();
+        if (error) console.error("Changing a submitted question failed:", error.message);
+        return Boolean(data);
+    },
+    async imageLink(path) {
+        const { data } = await createServiceClient()
+            .storage.from(IMAGE_BUCKET)
+            .createSignedUrl(path, 3600);
+        return data?.signedUrl ?? null;
+    },
     async removeImage(path) {
         const { error } = await createServiceClient().storage.from(IMAGE_BUCKET).remove([path]);
         if (error) console.error("Removing a picture failed:", error.message);

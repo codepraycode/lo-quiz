@@ -2,7 +2,14 @@ import { describe, expect, test } from "bun:test";
 import { hashCredential } from "../credential";
 import { newImagePath } from "../question-image";
 import { newQuestion } from "../questions";
-import { CLOSED, receiveSubmission, type SubmissionRow, type SubmissionStore } from "../submit";
+import {
+    CLOSED,
+    changeSubmission,
+    ownQuestions,
+    receiveSubmission,
+    type SubmissionRow,
+    type SubmissionStore,
+} from "../submit";
 
 const EXERCISE = "00000000-0000-0000-0000-000000000001";
 const TOKEN = "0123456789abcdef0123456789abcdef0123";
@@ -27,6 +34,9 @@ function setup({ status = "collecting", cutoff = null as string | null, saves = 
         removeImage: async (path) => {
             removed.push(path);
         },
+        findPending: async () => [],
+        change: async () => false,
+        imageLink: async () => null,
     };
     const send = (changes: object = {}) =>
         receiveSubmission(
@@ -95,5 +105,88 @@ describe("a teacher's question", () => {
 
         expect((await send({ picture })).ok).toBe(false);
         expect(removed).toEqual([picture]);
+    });
+});
+
+describe("a teacher's own questions", () => {
+    const ID = "00000000-0000-0000-0000-00000000000a";
+    const key = { id: ID, editKey: "the-right-key" };
+    const old = newImagePath(EXERCISE);
+
+    function mine({ status = "collecting", pending = true } = {}) {
+        const changes: object[] = [];
+        const removed: string[] = [];
+        const stored = {
+            id: ID,
+            hash: hashCredential(key.editKey),
+            image_path: old,
+            row: {
+                type: "true_false",
+                category: "general",
+                prompt: "Mine",
+                options: ["True", "False"],
+                correct_index: 0,
+                time_limit_s: null,
+                bible_ref: null,
+            },
+        };
+        const store: SubmissionStore = {
+            findExercise: async () => ({ id: EXERCISE, status, submission_cutoff: null }),
+            add: async () => null,
+            removeImage: async (path) => {
+                removed.push(path);
+            },
+            // Deliberately careless, so the rules have to check the key themselves.
+            findPending: async () => (pending ? [stored] : []),
+            change: async (_, __, values) => {
+                changes.push(values);
+                return true;
+            },
+            imageLink: async (path) => `https://files.example.com/${path}`,
+        };
+        const edit = (changed: object = {}) =>
+            changeSubmission(
+                { token: TOKEN, key, question, picture: undefined, ...changed },
+                store,
+            );
+        const list = (keys: unknown = [key]) => ownQuestions({ token: TOKEN, keys }, store);
+        return { edit, list, changes, removed };
+    }
+
+    test("are shown to whoever holds their key, with the picture", async () => {
+        const [found] = await mine().list();
+        expect(found).toMatchObject({ id: ID, values: { prompt: "Mine" } });
+        expect(found?.imageUrl).toContain(old);
+    });
+
+    test("are not shown for the id alone, or once submissions close", async () => {
+        expect(await mine().list([{ id: ID, editKey: "a-guess" }])).toEqual([]);
+        expect(await mine().list("nonsense")).toEqual([]);
+        expect(await mine({ status: "ready" }).list()).toEqual([]);
+    });
+
+    test("can be changed, keeping the picture unless told otherwise", async () => {
+        const { edit, changes, removed } = mine();
+        expect(await edit()).toBeNull();
+        expect(changes[0]).toMatchObject({ prompt: question.prompt });
+        expect(changes[0]).not.toHaveProperty("image_path");
+        expect(changes[0]).not.toHaveProperty("status");
+        expect(removed).toEqual([]);
+
+        const picture = newImagePath(EXERCISE);
+        expect(await edit({ picture })).toBeNull();
+        expect(removed).toEqual([old]);
+    });
+
+    test("can't be changed with a wrong key, after review or after closing", async () => {
+        for (const [setUp, changed] of [
+            [{}, { key: { id: ID, editKey: "a-guess" } }],
+            [{ pending: false }, {}],
+            [{ status: "ready" }, {}],
+        ] as const) {
+            const { edit, changes } = mine(setUp);
+            expect(await edit(changed)).toBeString();
+            expect(changes).toEqual([]);
+        }
     });
 });

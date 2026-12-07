@@ -72,6 +72,8 @@ How to keep this file:
 - Admins can open an exercise for teachers' questions, copy or replace its link and set a cut-off.
 - Teachers can send in questions from the link, with a picture, without an account. Their
   questions wait for an admin to approve them.
+- A half-written question is kept if the page is closed, and teachers can edit their own questions
+  from the same browser until an admin reviews them.
 
 ### Fixed
 

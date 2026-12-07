@@ -29,7 +29,6 @@ Everything these need is finished.
 
 | Level | ID | Task |
 | --- | --- | --- |
-| 🟡 Intermediate | M6-01 | Load test with 150 simulated phones (§8) |
 | 🟢 Starter | M6-02 | Check on older phones: Android 8 and iOS 15 |
 | 🟢 Starter | M2-13 | Test the hall's Wi-Fi with as many phones as possible. Do it early: new hardware takes time |
 | 🟡 Intermediate | M6-03 | First tagged release, tried on Windows and macOS (maintainer) |
@@ -157,7 +156,7 @@ The exercise is loaded from a file here, in the same format the cloud will send 
 
 | Done | ID | Task | Level | Needs | Where |
 | --- | --- | --- | --- | --- | --- |
-| ⬜ | M6-01 | Load test with 150 simulated phones (§8) | 🟡 Intermediate | M2-06 | `scripts/` |
+| ✅ | M6-01 | Load test with 150 simulated phones (§8) | 🟡 Intermediate | M2-06 | `scripts/` |
 | ⬜ | M6-02 | Check on older phones: Android 8 and iOS 15 | 🟢 Starter | M2-09 | real phones |
 | ⬜ | M6-03 | First tagged release, tried on Windows and macOS (maintainer) | 🟡 Intermediate | M4-10 | release |
 | ⬜ | M6-04 | Trial run in the hall | 🟡 Intermediate | M5-03, M6-01, M6-02, M6-03 | the hall |

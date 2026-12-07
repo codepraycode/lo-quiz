@@ -55,14 +55,30 @@ With no spare phones, open the join address in private windows, one for each stu
 | Lock a phone for a minute, then unlock it | It catches up with the current screen |
 | Play to the end | A podium on the TV; each phone shows its group's place |
 
-## 4. If a phone can't open the page
+## 4. Load test with simulated phones
+
+To see whether the laptop copes with a full room, without 150 real phones:
+
+```bash
+bun run load-test        # 150 simulated phones; add a number for more or fewer
+```
+
+It starts a console of its own (with a temporary data folder, on port 4799, so it never touches
+a real game), joins all the phones at once, plays the sample exercise and prints how long each
+step took. It fails if a question reaches a phone more than 500 ms from when it reaches the TV, if
+an answer is refused or lost, or if a phone misses the end.
+
+It runs everything on one computer, so it tests the laptop and the program, **not the Wi-Fi**.
+For the Wi-Fi, do the real-phone check in section 3 with as many phones as you can.
+
+## 5. If a phone can't open the page
 
 - Check it is on the same Wi-Fi and not using mobile data.
 - Check the firewall step above.
 - Some routers stop devices from seeing each other ("client isolation"). Try a phone's hotspot as
   the network to rule that out.
 
-## 5. Reporting a problem
+## 6. Reporting a problem
 
 Say which phone (model and Android or iOS version), what you did, what you saw, and add a
 screenshot. Use made-up names and numbers in screenshots.

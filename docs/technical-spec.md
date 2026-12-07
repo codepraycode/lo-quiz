@@ -457,7 +457,7 @@ Stored in the OS app-data folder: `%APPDATA%\LoQuiz` (Windows), `~/Library/Appli
 
 | Area | Target |
 | --- | --- |
-| Players | 100+ per session; load-tested with 150 simulated phones |
+| Players | 100+ per session; load-tested with 150 simulated phones (`bun run load-test`, which checks the next row on one computer, without a real network) |
 | Speed | A question appears on phones within 500 ms of the TV on the local Wi-Fi |
 | Student page | Under 150 KB on first load |
 | Devices | As in `architecture.md`, Minimum device requirements |

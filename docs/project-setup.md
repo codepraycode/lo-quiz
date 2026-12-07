@@ -118,6 +118,7 @@ All run from the repository root.
 | `bun run dev:web` · `dev:console` · `dev:play` | Starts one part |
 | `bun run test` | Runs all tests (`bun test`) |
 | `bun run test:watch` | Re-runs tests as you save |
+| `bun run load-test [phones]` | Plays a whole game with simulated phones (150 by default) against a console of its own, and fails if a question takes over 500 ms to reach a phone (§8). It uses its own data folder and port 4799 |
 | `bun run typecheck` | TypeScript check across all workspaces |
 | `bun run lint` | Biome lint and format check |
 | `bun run format` | Biome formats your files |

@@ -3,6 +3,7 @@
 // Only ever called between games.
 
 import { randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
 import { mkdir, readdir, rename, rm } from "node:fs/promises";
 import { extname, join } from "node:path";
 import {
@@ -115,6 +116,8 @@ export function createDownloads({ cloud, folder, fetch = globalThis.fetch }: Opt
     }
 
     return {
+        has: (id: string) => folder !== "" && isId(id) && existsSync(join(folder, id, FILE)),
+
         async list(): Promise<ExerciseFile[]> {
             const ids = await savedIds();
             if (ids.length === 0) return [];

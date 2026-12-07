@@ -40,7 +40,9 @@ Everything these need is finished.
 | 🔴 Advanced | M3-06 | Teacher submission page with drafts and own edits (§6.3) |
 | 🟡 Intermediate | M4-12 | Start-up pre-flight check: memory, disk, network and port warnings on the dashboard (§5.2) |
 | 🟡 Intermediate | M4-08 | Heartbeat and the public join page (§6.4) |
-| 🔴 Advanced | M4-10 | Results upload with cloud re-check and file fallback (§5.4) |
+| 🟡 Intermediate | M4-11 | Delete a session's names and phone numbers from the laptop once the cloud has its results, and add Delete old games (§7.2) |
+| 🟡 Intermediate | M5-05 | Reports: participation, groups, most-missed, categories (§6.5) |
+| 🟡 Intermediate | M6-03 | First tagged release, tried on Windows and macOS (maintainer) |
 
 ## Milestones
 
@@ -143,7 +145,7 @@ The exercise is loaded from a file here, in the same format the cloud will send 
 | ✅ | M4-07 | Exercise download (§5.3) | 🟡 Intermediate | M3-05, M4-05 | console, web |
 | ⬜ | M4-08 | Heartbeat and the public join page (§6.4) | 🟡 Intermediate | M4-05 | console, web |
 | ✅ | M4-09 | Retry delays for uploads: growing from 5 s to 5 min (§5.4) | 🟢 Starter | — | `apps/console` |
-| ⬜ | M4-10 | Results upload with cloud re-check and file fallback (§5.4) | 🔴 Advanced | M2-08, M4-07, M4-09 | console, web |
+| ✅ | M4-10 | Results upload with cloud re-check and file fallback (§5.4) | 🔴 Advanced | M2-08, M4-07, M4-09 | console, web |
 | ⬜ | M4-11 | Delete a session's names and phone numbers from the laptop once the cloud has its results, and add Delete old games (§7.2) | 🟡 Intermediate | M4-10 | `apps/console` |
 | ⬜ | M4-12 | Start-up pre-flight check: memory, disk, network and port warnings on the dashboard (§5.2) | 🟡 Intermediate | M4-05 | `apps/console` |
 

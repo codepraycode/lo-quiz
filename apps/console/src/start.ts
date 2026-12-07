@@ -54,6 +54,9 @@ export function start(options: Options = {}) {
         exercisesDir,
         cloud,
         downloadsDir: join(dataDir, "downloads"),
+        submissions: database.submissions,
+        resultsDir: join(dataDir, "results"),
+        version,
     });
     const url = `http://localhost:${port}`;
 

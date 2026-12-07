@@ -1,5 +1,5 @@
 // The laptop's side of the cloud: activating (spec §5.1), the status check (§5.2) and
-// reading from it (§5.3).
+// reading from and sending to it (§5.3, §5.4).
 // Nothing here is called while a game is running, and nothing here can stop one.
 
 import {
@@ -214,6 +214,37 @@ export function createCloud({
         return data.success ? { ok: true, data: data.data } : refused(PROBLEMS.unreadable);
     }
 
+    /**
+     * Sends to the cloud. Needs only a credential: a laptop that is out of date or unconfirmed
+     * must still be able to hand over its results, and the cloud decides whether to take them.
+     */
+    async function post(
+        path: string,
+        json: string,
+    ): Promise<{ ok: true; data: unknown } | { ok: false; code: string | null; problem: string }> {
+        const failed = (problem: string) => ({ ok: false as const, code: null, problem });
+        const secret = credential();
+        if (!secret || !isSafe(new URL(cloudUrl))) return failed(PROBLEMS.notActivated);
+
+        let body: unknown;
+        try {
+            body = await request(path, {
+                method: "POST",
+                headers: { ...deviceHeaders(secret), "Content-Type": "application/json" },
+                body: json,
+            });
+        } catch (error) {
+            console.error("Could not reach the cloud:", error);
+            return failed(PROBLEMS.unreachable);
+        }
+        const reply = apiResponseSchema(z.unknown()).safeParse(body);
+        if (!reply.success) return failed(PROBLEMS.unreadable);
+        if (reply.data.ok) return { ok: true, data: reply.data.data };
+        // So the dashboard learns of it too.
+        if (reply.data.code === "device_revoked") await runCheck();
+        return { ok: false, code: reply.data.code, problem: reply.data.message };
+    }
+
     async function register(code: string): Promise<CloudState> {
         if (!isSafe(new URL(cloudUrl))) {
             return state(["The cloud address must start with https://."]);
@@ -259,6 +290,8 @@ export function createCloud({
 
     return {
         read,
+        post,
+        deviceId: () => (credential() ? settings.get("deviceId") : null),
         /** What is known, after any check already under way. */
         async status(): Promise<CloudState> {
             await checking?.done;

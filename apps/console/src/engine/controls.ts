@@ -18,7 +18,7 @@ export function control(state: GameState, action: ControlAction, now: number): S
     if (action.type === "results_received") {
         if (state.phase !== "ended") return reject(state, "wrong_state");
         return {
-            state: { ...session(state), phase: "submitted" },
+            state: { ...session(state), phase: "submitted", endedAt: state.endedAt },
             events: [{ type: "results_submitted" }],
         };
     }
@@ -57,7 +57,7 @@ export function control(state: GameState, action: ControlAction, now: number): S
             // A question cut short by the end counts as skipped. The dashboard confirms first.
             const runs = state.phase === "question_open" ? skipLatest(state) : state.runs;
             return {
-                state: { ...session(state), runs, phase: "ended" },
+                state: { ...session(state), runs, phase: "ended", endedAt: now },
                 events: [{ type: "game_ended" }],
             };
         }

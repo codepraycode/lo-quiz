@@ -11,6 +11,7 @@ export * from "./phone";
 export * from "./protocol";
 export * from "./question";
 export * from "./ranking";
+export * from "./results-check";
 export * from "./saved-actions";
 export * from "./scoring";
 export * from "./screen-states";

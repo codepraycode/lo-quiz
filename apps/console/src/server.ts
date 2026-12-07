@@ -10,7 +10,8 @@ import { hostChannel } from "./host-channel";
 import { createHostPin } from "./host-pin";
 import { createImageLinks, type ImageLinks } from "./image-links";
 import { createPinLockout } from "./pin-lockout";
-import { memorySettings, type Settings } from "./store";
+import { memorySettings, memorySubmissions, type Settings, type Submissions } from "./store";
+import { createUploads } from "./uploads";
 
 /** URL path → file on disk (inside the executable in a release). */
 export type Assets = ReadonlyMap<string, string>;
@@ -65,6 +66,10 @@ type Options = {
     cloud?: Cloud;
     /** Where downloaded exercises are kept. */
     downloadsDir?: string;
+    submissions?: Submissions;
+    /** Where results files are saved. */
+    resultsDir?: string;
+    version?: string;
 };
 
 const NO_CLOUD: CloudState = {
@@ -80,6 +85,8 @@ const noCloud: Cloud = {
     check: async () => NO_CLOUD,
     activate: async () => ({ ...NO_CLOUD, problems: ["No cloud is set up."] }),
     read: async () => ({ ok: false, problem: "No cloud is set up." }),
+    post: async () => ({ ok: false, code: null, problem: "No cloud is set up." }),
+    deviceId: () => null,
 };
 
 export function createConsoleServer({
@@ -90,6 +97,9 @@ export function createConsoleServer({
     exercisesDir = "",
     cloud = noCloud,
     downloadsDir = "",
+    submissions = memorySubmissions(),
+    resultsDir = "",
+    version = "0.0.0-dev",
 }: Options = {}) {
     const images = createImageLinks();
     const http = createServer((req, res) => {
@@ -110,7 +120,23 @@ export function createConsoleServer({
     addChannels(io, context);
     const pin = createHostPin(settings, createPinLockout(), () => game.now());
     const downloads = createDownloads({ cloud, folder: downloadsDir });
-    hostChannel(io.of("/host"), { ...context, pin, settings, exercisesDir, cloud, downloads });
+    const uploads = createUploads({
+        game,
+        cloud,
+        store: submissions,
+        isDownloaded: downloads.has,
+        resultsDir,
+        consoleVersion: version,
+    });
+    hostChannel(io.of("/host"), {
+        ...context,
+        pin,
+        settings,
+        exercisesDir,
+        cloud,
+        downloads,
+        uploads,
+    });
 
     return { http, io, game };
 }

@@ -29,6 +29,7 @@ const record = {
     sessionId: id(1),
     exerciseId: id(2),
     consoleVersion: "1.0.0",
+    deviceId: id(5),
     startedAt: 1,
     endedAt: 2,
     settings: sessionSettingsSchema().parse({}),

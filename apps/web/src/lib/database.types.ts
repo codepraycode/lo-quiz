@@ -521,6 +521,18 @@ export type Database = {
         Returns: string
       }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      receive_results: {
+        Args: {
+          p_answers: Json
+          p_groups: Json
+          p_participants: Json
+          p_payload: Json
+          p_questions: Json
+          p_session: Json
+          p_source: string
+        }
+        Returns: string
+      }
       reorder_questions: {
         Args: { exercise: string; question_ids: string[] }
         Returns: undefined

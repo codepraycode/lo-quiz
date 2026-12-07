@@ -13,3 +13,53 @@ export function memorySettings(): Settings {
         },
     };
 }
+
+/** A finished game waiting for the cloud (spec §7.2, the `submission` table). */
+export type Submission = {
+    sessionId: string;
+    title: string;
+    date: string;
+    /** The results record, as it will be sent. */
+    record: string;
+    attempts: number;
+    problem: string | null;
+    /** Sending it again as it is won't help. */
+    refused: boolean;
+};
+
+export type Submissions = {
+    add(submission: Pick<Submission, "sessionId" | "title" | "date" | "record">): void;
+    /** Oldest first. */
+    list(): Submission[];
+    failed(sessionId: string, problem: string, refused: boolean): void;
+    retryRefused(): void;
+    remove(sessionId: string): void;
+};
+
+export function memorySubmissions(): Submissions {
+    const waiting = new Map<string, Submission>();
+    return {
+        add: (submission) => {
+            waiting.set(submission.sessionId, {
+                ...submission,
+                attempts: 0,
+                problem: null,
+                refused: false,
+            });
+        },
+        list: () => [...waiting.values()],
+        failed: (sessionId, problem, refused) => {
+            const found = waiting.get(sessionId);
+            if (found) {
+                const attempts = found.attempts + 1;
+                waiting.set(sessionId, { ...found, attempts, problem, refused });
+            }
+        },
+        retryRefused: () => {
+            for (const [id, found] of waiting) waiting.set(id, { ...found, refused: false });
+        },
+        remove: (sessionId) => {
+            waiting.delete(sessionId);
+        },
+    };
+}

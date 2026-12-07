@@ -164,7 +164,7 @@ Registration is accepted in `lobby`, and in any later state before `ended` if la
 
 ## 4. Messages between the engine and the screens
 
-Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **5**); a mismatch is refused with `protocol_mismatch`.
+Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **6**); a mismatch is refused with `protocol_mismatch`.
 
 ### 4.1 Channels
 
@@ -204,6 +204,9 @@ A `state` message names its `screen`: `waiting`, `lobby`, `question_ready`, `que
 | `host:setPin` | dashboard on the laptop | `{ pin }` (4–6 digits) |
 | `host:exercises` | dashboard | `{}` → also `exercises` (downloads and files, each with `downloaded` and any `problem` or `blocked` reason), `wifiName` |
 | `host:openLobby` | dashboard | `{ file, downloaded?, settings }`; for a download `file` is the exercise id |
+| `host:results` | dashboard | `{}` → also `sent` (the game on screen is in the cloud) and `waiting` (`sessionId`, `title`, `date`, `refused`, `problem`) |
+| `host:sendResults` | dashboard, not during a game | `{}` → tries all again, then as `host:results` |
+| `host:saveResults` | dashboard | `{ sessionId }` → also `path` of the file written, or null |
 | `host:cloudExercises` | dashboard, between games only | `{}` → also `usable`, `exercises` (the cloud's list, each with `downloadedVersion`) and `problems` |
 | `host:download` | dashboard, between games only | `{ exerciseId }` → also `problems` |
 | `host:cloud` | dashboard | `{}` → also the cloud status (below) |
@@ -307,7 +310,7 @@ Before the cloud is connected (M2), the console reads packages from `*.json` fil
 
 Sent when the game ends; retried with growing delays (5 s up to 5 min) until `received`; kept across restarts; idempotent on `sessionId`. The record contains:
 
-- session id, exercise id, console version, start and end times, settings;
+- session id, exercise id, console version, device id, start and end times, settings;
 - questions (index, the question as played, skipped or not);
 - groups (id, name);
 - participants (id, full name, phone, group, removed or not);
@@ -317,7 +320,13 @@ Sent when the game ends; retried with growing delays (5 s up to 5 min) until `re
 
 The cloud **recomputes** scores and positions from answers and eligibility using the shared rules, and refuses the record (`inconsistent_results`) if they differ. Records from revoked devices are refused (`device_revoked`).
 
-**Fallback:** the dashboard can save the same record as a file (`lo-quiz-results-<exercise>-<date>.json`). An admin uploads it on the admin dashboard, where it goes through the same checks and is marked as uploaded by file.
+**Fallback:** the dashboard can save the same record as a file (`lo-quiz-results-<exercise>-<date>.json`). It is written to the `results` folder of the laptop's data folder, not sent to the browser: the file holds every name and number, and a dashboard may be a phone on plain HTTP. An admin uploads it on `/admin/results`, where it goes through the same checks and is marked as uploaded by file; its device id must belong to an active laptop.
+
+- Queued when a game ends, if its exercise was downloaded and at least one question was opened. A game from an exercise file isn't queued, as the cloud has no such exercise.
+- Sent only between games: never from the lobby until the game has ended. A retry that comes due during a game waits.
+- `inconsistent_results`, `invalid_payload`, `not_available` and `device_revoked` are refusals: the record is kept, shown to the host, and not retried until they press **Send now**. Anything else is retried.
+- A revoked laptop is refused, but not one that is only out of date.
+- The upload creates the session in the cloud if it isn't there, and marks a ready exercise **played**. Later sessions of it are still accepted.
 
 ---
 
@@ -338,6 +347,7 @@ One Next.js app (App Router) on Vercel.
 | `/admin/exercises/[id]/results` | Admin | Group results, reports, transcript downloads, results-file upload |
 | `/admin/devices` | Admin | Activation codes, device profiles, rename, revoke |
 | `/admin/branding` | Admin | Church name, logos |
+| `/admin/results` | Admin | Upload a results file |
 | `/admin/download` | Admin | Console downloads and pre-flight checklist |
 | `/api/console/*` | Device credential | §5 |
 | `/api/submit/[token]` | Submission token | Create and edit own submissions |

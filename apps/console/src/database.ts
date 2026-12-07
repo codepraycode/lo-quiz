@@ -1,10 +1,11 @@
-// The laptop's SQLite file (spec §7.2): remembered settings and the current game's actions.
+// The laptop's SQLite file (spec §7.2): remembered settings, the current game's actions and
+// results waiting for the cloud.
 
 import { Database } from "bun:sqlite";
 import { renameSync } from "node:fs";
 import { actionSchema } from "@lo-quiz/shared";
 import type { SavedAction } from "./engine/recovery";
-import type { Settings } from "./store";
+import type { Settings, Submission, Submissions } from "./store";
 
 export type GameLog = {
     /** Adds accepted actions, all or none. */
@@ -26,6 +27,10 @@ function connect(path: string) {
     db.run(`CREATE TABLE IF NOT EXISTS archive (
         id INTEGER PRIMARY KEY, archived_at INTEGER NOT NULL, reason TEXT NOT NULL,
         events TEXT NOT NULL)`);
+    db.run(`CREATE TABLE IF NOT EXISTS submission (
+        session_id TEXT PRIMARY KEY, title TEXT NOT NULL, date TEXT NOT NULL,
+        record TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, last_error TEXT,
+        refused INTEGER NOT NULL DEFAULT 0)`);
     return db;
 }
 
@@ -85,5 +90,35 @@ export function openDatabase(path: string) {
         }),
     };
 
-    return { settings, log, setAside, close: () => db.close() };
+    type Row = Omit<Submission, "refused"> & { refused: number };
+    const submissions: Submissions = {
+        add: ({ sessionId, title, date, record }) => {
+            db.run(
+                "INSERT OR IGNORE INTO submission (session_id, title, date, record) VALUES (?, ?, ?, ?)",
+                [sessionId, title, date, record],
+            );
+        },
+        list: () =>
+            db
+                .query<Row, []>(
+                    `SELECT session_id AS sessionId, title, date, record, attempts,
+                        last_error AS problem, refused FROM submission ORDER BY rowid`,
+                )
+                .all()
+                .map((row) => ({ ...row, refused: row.refused === 1 })),
+        failed: (sessionId, problem, refused) => {
+            db.run(
+                "UPDATE submission SET attempts = attempts + 1, last_error = ?, refused = ? WHERE session_id = ?",
+                [problem, refused ? 1 : 0, sessionId],
+            );
+        },
+        retryRefused: () => {
+            db.run("UPDATE submission SET refused = 0");
+        },
+        remove: (sessionId) => {
+            db.run("DELETE FROM submission WHERE session_id = ?", [sessionId]);
+        },
+    };
+
+    return { settings, log, submissions, setAside, close: () => db.close() };
 }

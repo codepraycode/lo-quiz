@@ -73,7 +73,7 @@ export function closeQuestion(state: InSession, now: number): Step {
 function advance(state: InSession, now: number): Step {
     if (state.runs.length < state.exercise.questions.length) return getReady(state, now);
     return {
-        state: { ...session(state), phase: "ended" },
+        state: { ...session(state), phase: "ended", endedAt: now },
         events: [{ type: "game_ended" }],
     };
 }

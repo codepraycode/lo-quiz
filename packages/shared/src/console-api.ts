@@ -149,6 +149,8 @@ export const resultsRecordSchema = z.object({
     sessionId: id,
     exerciseId: id,
     consoleVersion: version,
+    /** The laptop that played it, so an uploaded file can be attributed. */
+    deviceId: id.nullable(),
     startedAt: time,
     endedAt: time,
     settings,

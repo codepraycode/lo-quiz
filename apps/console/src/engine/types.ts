@@ -35,7 +35,7 @@ export type Session = {
 };
 
 // Phases that have no fields of their own (so far).
-type PlainPhase = "lobby" | "question_open" | "ended" | "submitted";
+type PlainPhase = "lobby" | "question_open";
 
 /** The phases of spec §3. Only a phase with a session has participants. */
 export type GameState =
@@ -43,6 +43,7 @@ export type GameState =
     | { phase: "loaded"; exercise: ExercisePackage }
     | (Session & { phase: PlainPhase })
     // The question about to open is number `runs.length`.
+    | (Session & { phase: "ended" | "submitted"; endedAt: number })
     | (Session & { phase: "question_ready"; opensAt: number })
     | (Session & { phase: "question_closed"; closedAt: number })
     | (Session & { phase: "paused"; resumeTo: "lobby" | "question_ready" | "question_closed" });

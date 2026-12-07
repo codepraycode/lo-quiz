@@ -4,6 +4,7 @@ import { strings } from "../strings";
 import { useChannel } from "../useChannel";
 import { DashboardView } from "./DashboardView";
 import { savePin } from "./pin-store";
+import { ResultsPanel } from "./ResultsPanel";
 import { Setup } from "./Setup";
 import { BUTTON } from "./ui";
 
@@ -69,6 +70,7 @@ export function Dashboard({ pin, onSignOut }: Props) {
                 </p>
             )}
             {state?.screen === "waiting" && <Setup send={send} run={run} busy={busy} />}
+            {state?.screen === "ended" && <ResultsPanel send={send} stamp={state} />}
             {state && state.screen !== "waiting" && (
                 <DashboardView
                     state={state}

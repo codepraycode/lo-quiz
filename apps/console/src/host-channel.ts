@@ -21,6 +21,7 @@ import { hostView } from "./engine/views";
 import { listExercises, loadExercise } from "./exercises";
 import type { HostPin } from "./host-pin";
 import type { Settings } from "./store";
+import type { Uploads } from "./uploads";
 
 export type HostContext = Context & {
     pin: HostPin;
@@ -28,6 +29,7 @@ export type HostContext = Context & {
     exercisesDir: string;
     cloud: Cloud;
     downloads: Downloads;
+    uploads: Uploads;
 };
 
 export function hostState({ game, images, join }: Context): HostState {
@@ -36,7 +38,7 @@ export function hostState({ game, images, join }: Context): HostState {
 }
 
 export function hostChannel(namespace: Namespace, context: HostContext) {
-    const { game, pin, settings, exercisesDir, cloud, downloads } = context;
+    const { game, pin, settings, exercisesDir, cloud, downloads, uploads } = context;
     // The internet is only used between games (spec §5).
     const betweenGames = () => ["idle", "loaded"].includes(game.state().phase);
     const signedIn = () => [...namespace.sockets.values()].filter((s) => s.data.signedIn);
@@ -119,6 +121,22 @@ export function hostChannel(namespace: Namespace, context: HostContext) {
                 ? { ok: true, ...(await downloads.download(exerciseId)) }
                 : fail("wrong_state"),
         );
+
+        on("host:results", () => ({ ok: true, ...uploads.list() }));
+
+        on("host:sendResults", async () => {
+            // A finished game still on screen counts as between games for this.
+            if (!["idle", "loaded", "ended", "submitted"].includes(game.state().phase)) {
+                return fail("wrong_state");
+            }
+            await uploads.retry();
+            return { ok: true, ...uploads.list() };
+        });
+
+        on("host:saveResults", async ({ sessionId }) => ({
+            ok: true,
+            path: await uploads.save(sessionId),
+        }));
 
         on("host:cloud", async () => ({ ok: true, ...(await cloud.status()) }));
 

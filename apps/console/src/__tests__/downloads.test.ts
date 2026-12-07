@@ -45,6 +45,8 @@ function setup() {
         }),
         check: () => cloud.status(),
         activate: () => cloud.status(),
+        post: async () => ({ ok: false, code: null, problem: "Not used." }),
+        deviceId: () => null,
         async read<Data>(path: string, schema: z.ZodType<Data>) {
             asked.push(path);
             const body = path.endsWith("/package")

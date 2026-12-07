@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { strings } from "../strings";
 import { CloudExercises } from "./CloudExercises";
 import { CloudPanel } from "./CloudPanel";
+import { ResultsPanel } from "./ResultsPanel";
 import { BUTTON, PANEL, PRIMARY, type Run } from "./ui";
 import { WifiName } from "./WifiName";
 
@@ -106,6 +107,7 @@ export function Setup({ send, run, busy }: Props) {
                     ))}
                 </ul>
             </section>
+            <ResultsPanel send={send} />
             <CloudExercises send={send} stamp={stamp} onListed={listed} />
             <CloudPanel send={send} seen={seen} onChange={refresh} />
         </div>

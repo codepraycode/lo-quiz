@@ -51,6 +51,12 @@ export const hostMessages = {
     "host:cloudExercises": nothing,
     /** Downloads or refreshes one exercise. Only between games. */
     "host:download": z.object({ exerciseId: z.guid() }),
+    /** Results still to reach the cloud. */
+    "host:results": nothing,
+    /** Tries them all again now, refused ones too. Only between games. */
+    "host:sendResults": nothing,
+    /** Writes one as a file on the laptop, for an admin to upload. */
+    "host:saveResults": z.object({ sessionId: z.guid() }),
     /** Whether this laptop is activated, and what the cloud last said about it. */
     "host:cloud": nothing,
     /** Asks the cloud again. Only between games. */
@@ -131,6 +137,31 @@ export type CloudExercisesReply = z.infer<typeof cloudExercisesReplySchema>;
 
 export const downloadReplySchema = z.discriminatedUnion("ok", [
     success.extend({ problems: z.array(z.string()) }),
+    failure,
+]);
+
+export const resultsReplySchema = z.discriminatedUnion("ok", [
+    success.extend({
+        /** The game on screen has reached the cloud. */
+        sent: z.boolean(),
+        waiting: z.array(
+            z.object({
+                sessionId: z.guid(),
+                title: z.string(),
+                date: z.string(),
+                /** The cloud won't take it as it is. */
+                refused: z.boolean(),
+                /** Why the last try failed. */
+                problem: z.string().nullable(),
+            }),
+        ),
+    }),
+    failure,
+]);
+export type ResultsReply = z.infer<typeof resultsReplySchema>;
+
+export const saveResultsReplySchema = z.discriminatedUnion("ok", [
+    success.extend({ path: z.string().nullable() }),
     failure,
 ]);
 

@@ -36,7 +36,7 @@ The skeleton is in place. Most of the product is still to be built, which means 
 | Shared rules | Phone and name checks, scoring, rounding, ranking, question rules, session settings, group assignment, exercise package, protocol version, colours | Game and API message formats |
 | Console | Web server, `/health`, Socket.IO handshake, single-file executable, the complete game engine, exercise files, player, TV and host channels, host PIN, saving and recovering a game | Cloud bridge |
 | Game screens | The player screens, TV screens and host dashboard | TV sounds and animations, results upload status |
-| Cloud app | Home page | Admin sign-in and dashboard, `/join`, `/submit`, laptop API |
+| Cloud app | Home page, admin sign-in | Admin dashboard pages, `/join`, `/submit`, laptop API |
 | Database | All tables, access rules, sample data, access tests | |
 | Tooling | CI, release workflow, git hooks, setup scripts | |
 
@@ -68,6 +68,8 @@ lo-quiz/
 │   └── web/            Cloud app (Next.js)
 │       └── src/
 │           ├── app/                      pages (App Router)
+│           ├── proxy.ts                  renews sign-ins, turns visitors away
+│           ├── lib/admin.ts              the check every admin page makes
 │           └── lib/database.types.ts     generated, never edit by hand
 ├── packages/
 │   └── shared/src/     Rules used by more than one app

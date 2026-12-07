@@ -60,6 +60,7 @@ bun run dev
 | Open | You should see |
 | --- | --- |
 | <http://localhost:3000> | The Lo! Quiz home page |
+| <http://localhost:3000/admin> | Admin sign-in: use the account from step 4 |
 | <http://localhost:5173> | Player screen, saying **Not started yet** |
 | <http://localhost:5173/tv> | TV screen, saying **Not started yet** |
 | <http://localhost:5173/host> | Game dashboard, asking for the host PIN |

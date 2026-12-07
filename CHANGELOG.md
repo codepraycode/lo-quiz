@@ -42,3 +42,5 @@ How to keep this file:
   group standings, and a final podium.
 - Game dashboard for the host: choose an exercise, change the settings, move or remove people, and
   start, pause, skip and end the game. It works on the laptop or a phone.
+- Admins can sign in to the cloud dashboard at `/admin` with an email and password. Its pages are
+  closed to everyone else.

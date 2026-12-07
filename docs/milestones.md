@@ -41,7 +41,8 @@ Everything these need is finished.
 | 🟢 Starter | M6-02 | Check on older phones: Android 8 and iOS 15 |
 | 🟢 Starter | M2-13 | Test the hall's Wi-Fi with as many phones as possible. Do it early: new hardware takes time |
 | 🟡 Intermediate | M2-14 | TV animations for the reveal (Motion) and optional sounds: countdown ticks, reveal chime (§2.3) |
-| 🔴 Advanced | M3-01 | Admin sign-in and protected `/admin` pages (§6.2) |
+| 🟡 Intermediate | M3-02 | List, create and edit exercises (§6.1) |
+| 🟡 Intermediate | M3-03 | Branding page: church name and logos |
 
 ## Milestones
 
@@ -120,7 +121,7 @@ The exercise is loaded from a file here, in the same format the cloud will send 
 
 | Done | ID | Task | Level | Needs | Where |
 | --- | --- | --- | --- | --- | --- |
-| ⬜ | M3-01 | Admin sign-in and protected `/admin` pages (§6.2) | 🔴 Advanced | — | `apps/web` |
+| ✅ | M3-01 | Admin sign-in and protected `/admin` pages (§6.2) | 🔴 Advanced | — | `apps/web` |
 | ⬜ | M3-02 | List, create and edit exercises (§6.1) | 🟡 Intermediate | M3-01 | `apps/web` |
 | ⬜ | M3-03 | Branding page: church name and logos | 🟡 Intermediate | M3-01 | `apps/web` |
 | ⬜ | M3-04 | Question editor with TV preview | 🟡 Intermediate | M1-01, M3-02 | `apps/web` |

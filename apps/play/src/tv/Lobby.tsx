@@ -1,5 +1,7 @@
 import { formatGamePin, type TvState } from "@lo-quiz/shared";
+import { ScriptureText } from "@lo-quiz/ui";
 import { motion } from "motion/react";
+import { Fragment, type ReactNode } from "react";
 import { strings } from "../strings";
 import { HostLogos, Wordmark } from "./Brand";
 import { QrCode } from "./QrCode";
@@ -45,10 +47,11 @@ function layout(count: number) {
 
 export function Lobby({ state }: { state: State }) {
     const { exercise, branding, join, groups, registered } = state;
-    const details = [
+    // The Bible passage is shown as a reference chip; the rest is plain words.
+    const details: ReactNode[] = [
         exercise.lessonNo === null ? null : strings.lesson(exercise.lessonNo),
         exercise.lessonTopic,
-        exercise.biblePassage,
+        exercise.biblePassage && <ScriptureText text={exercise.biblePassage} tone="stage" />,
         longDate(exercise.date),
     ].filter(Boolean);
     const most = Math.max(1, ...groups.map((group) => group.members));
@@ -63,7 +66,15 @@ export function Lobby({ state }: { state: State }) {
                         <p className="text-[32px] font-semibold text-gold">{branding.churchName}</p>
                     )}
                     <h1 className="truncate font-display text-6xl font-bold">{exercise.title}</h1>
-                    <p className="text-[32px] text-white/80">{details.join(" · ")}</p>
+                    <p className="flex flex-wrap items-center gap-x-3 text-[32px] text-white/80">
+                        {details.map((detail, index) => (
+                            // biome-ignore lint/suspicious/noArrayIndexKey: the details have one fixed order.
+                            <Fragment key={index}>
+                                {index > 0 && <span aria-hidden="true">·</span>}
+                                <span>{detail}</span>
+                            </Fragment>
+                        ))}
+                    </p>
                 </div>
                 <HostLogos size="tv" />
             </header>

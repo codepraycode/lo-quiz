@@ -81,8 +81,18 @@ describe("TV screens", () => {
 
     test("without a network address there is no QR code", () => {
         const screen = show({ ...lobby, join: { url: null, wifiName: "", pin: null, site: null } });
-        expect(screen).not.toContain("<svg");
+        // The QR code is the only picture marked `role="img"`; the Bible passage chip has a book icon.
+        expect(screen).not.toContain('role="img"');
         expect(screen).toContain("Wi-Fi");
+    });
+
+    test("the Bible passage is shown as a reference chip", () => {
+        const screen = show({
+            ...lobby,
+            exercise: { ...lobby.exercise, biblePassage: "heb 11:1-6" },
+        });
+        expect(screen).toContain("Hebrews 11:1–6");
+        expect(screen).toContain("rounded-full");
     });
 
     test("an open question shows how many have answered, not which is right", () => {

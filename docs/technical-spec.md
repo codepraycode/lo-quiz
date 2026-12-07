@@ -47,6 +47,7 @@ These are product decisions. Change them only with the project lead's agreement,
 
 - Time limit 5–120 s; empty means the type's default.
 - Prompt ≤ 160 characters; each option ≤ 75 characters; Bible reference ≤ 40 characters.
+- Bible passages, references and memory verses stay free text; nothing is refused or rewritten when saved. For display only, `packages/shared/src/scripture.ts` finds references such as `1 cor 13:4-7` in them, and the TV, the teachers' page and the admin pages show each as a gold chip (`1 Corinthians 13:4–7`). The forms show what was recognised as you type.
 - Category: `memory_verse`, `bible_passage`, `teaching`, `application`, `general`.
 - Optional image: JPG, PNG or WebP, ≤ 1 MB after the phone shrinks it (longest side about 1280 px).
 - Options keep the same order on the TV and every phone, labelled A–D with shapes ▲ ◆ ● ■.

@@ -1,4 +1,4 @@
-import { CARD, EYEBROW, Wordmark } from "@lo-quiz/ui";
+import { CARD, EYEBROW, ScriptureText, ScriptureVerse, Wordmark } from "@lo-quiz/ui";
 import type { Metadata } from "next";
 import { Logos } from "@/components/Logos";
 import { showDate } from "@/lib/exercises";
@@ -40,20 +40,22 @@ export default async function SubmitPage({ params }: PageProps<"/submit/[token]"
                             <h1 className="break-words font-display text-3xl font-bold tracking-tight">
                                 {exercise.title}
                             </h1>
-                            <p className="text-mist">
+                            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-mist">
                                 {[
                                     showDate(exercise.exercise_date),
                                     exercise.lesson_no !== null && `Lesson ${exercise.lesson_no}`,
                                     exercise.lesson_topic,
-                                    exercise.bible_passage,
                                 ]
                                     .filter(Boolean)
                                     .join(" · ")}
+                                {exercise.bible_passage && (
+                                    <span>
+                                        <ScriptureText text={exercise.bible_passage} />
+                                    </span>
+                                )}
                             </p>
                             {exercise.memory_verse && (
-                                <p className="mt-2 break-words">
-                                    Memory verse: {exercise.memory_verse}
-                                </p>
+                                <ScriptureVerse text={exercise.memory_verse} label="Memory verse" />
                             )}
                         </header>
                         <SubmitForm

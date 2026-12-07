@@ -1,8 +1,8 @@
 "use client";
 
 import { EXERCISE_LIMITS } from "@lo-quiz/shared";
-import { button, FIELD } from "@lo-quiz/ui";
-import { type ReactNode, useActionState } from "react";
+import { BookIcon, button, FIELD, IconField, ScriptureHint } from "@lo-quiz/ui";
+import { type ReactNode, useActionState, useState } from "react";
 import { FormStepper } from "@/components/FormStepper";
 import type { ExerciseField, ExerciseValues } from "@/lib/exercises";
 import type { ExerciseFormState } from "./actions";
@@ -22,6 +22,10 @@ export function ExerciseForm({ action, values, submitLabel }: Props) {
         problem: null,
         saved: false,
     });
+
+    // Only these two are watched, to show which Bible references were recognised as you type.
+    const [passage, setPassage] = useState(values.biblePassage);
+    const [verse, setVerse] = useState(values.memoryVerse);
 
     // React resets a form after its action, to `defaultValue`: so that must be what was typed.
     const input = (name: ExerciseField) => ({
@@ -53,10 +57,25 @@ export function ExerciseForm({ action, values, submitLabel }: Props) {
                 <input {...input("lessonTopic")} />
             </Field>
             <Field {...labelled("biblePassage", "Bible passage (optional)")} wide>
-                <input {...input("biblePassage")} />
+                <IconField icon={<BookIcon />}>
+                    <input
+                        {...input("biblePassage")}
+                        className={`${INPUT} pl-11`}
+                        placeholder="e.g. John 3:16–21"
+                        onChange={(event) => setPassage(event.target.value)}
+                    />
+                </IconField>
+                <ScriptureHint text={passage} />
             </Field>
             <Field {...labelled("memoryVerse", "Memory verse (optional)")} wide>
-                <textarea {...input("memoryVerse")} rows={3} />
+                <textarea
+                    {...input("memoryVerse")}
+                    className={`${INPUT} font-serif italic`}
+                    rows={3}
+                    placeholder="e.g. For God so loved the world… (John 3:16)"
+                    onChange={(event) => setVerse(event.target.value)}
+                />
+                <ScriptureHint text={verse} />
             </Field>
             <Field {...labelled("groupMin", "Fewest groups")}>
                 <FormStepper

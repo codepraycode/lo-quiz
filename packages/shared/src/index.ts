@@ -1,3 +1,6 @@
+export * from "./activation";
+export * from "./console-api";
+export * from "./device";
 export * from "./exercise";
 export * from "./exercise-package";
 export * from "./group-results";

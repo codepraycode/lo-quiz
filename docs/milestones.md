@@ -30,19 +30,15 @@ Everything these need is finished.
 | Level | ID | Task |
 | --- | --- | --- |
 | 🟢 Starter | M3-07 | Shrink an image in the browser: longest side about 1280 px, under 1 MB (§2.2) |
-| 🟢 Starter | M4-01 | Activation code generator: 8 unambiguous characters, stored as a hash (§5.1) |
-| 🟢 Starter | M4-02 | Laptop eligibility rule: refuse or warn, with plain reasons (§5.1) |
-| 🟢 Starter | M4-09 | Retry delays for uploads: growing from 5 s to 5 min (§5.4) |
 | 🟢 Starter | M5-01 | CSV writer: UTF-8 with BOM, phone numbers keep their + in Excel (§6.5) |
 | 🟢 Starter | M5-02 | Result summaries: positions, best students, class average (§2.7) |
-| 🟡 Intermediate | M4-04 | Laptop API schemas (§5) |
 | 🟡 Intermediate | M6-01 | Load test with 150 simulated phones (§8) |
-| 🟡 Intermediate | M4-03 | Collect the device profile and machine fingerprint (§5.1) |
 | 🟢 Starter | M6-02 | Check on older phones: Android 8 and iOS 15 |
 | 🟢 Starter | M2-13 | Test the hall's Wi-Fi with as many phones as possible. Do it early: new hardware takes time |
 | 🟡 Intermediate | M2-14 | TV animations for the reveal (Motion) and optional sounds: countdown ticks, reveal chime (§2.3) |
 | 🟡 Intermediate | M3-03 | Branding page: church name and logos |
 | 🔴 Advanced | M3-06 | Teacher submission page with drafts and own edits (§6.3) |
+| 🔴 Advanced | M4-05 | Activation from start to finish, and the devices page |
 
 ## Milestones
 
@@ -136,15 +132,15 @@ The exercise is loaded from a file here, in the same format the cloud will send 
 
 | Done | ID | Task | Level | Needs | Where |
 | --- | --- | --- | --- | --- | --- |
-| ⬜ | M4-01 | Activation code generator: 8 unambiguous characters, stored as a hash (§5.1) | 🟢 Starter | — | `apps/web` |
-| ⬜ | M4-02 | Laptop eligibility rule: refuse or warn, with plain reasons (§5.1) | 🟢 Starter | — | `packages/shared` |
-| ⬜ | M4-03 | Collect the device profile and machine fingerprint (§5.1) | 🟡 Intermediate | — | `apps/console` |
-| ⬜ | M4-04 | Laptop API schemas (§5) | 🟡 Intermediate | M1-04 | `packages/shared` |
+| ✅ | M4-01 | Activation code generator: 8 unambiguous characters, stored as a hash (§5.1) | 🟢 Starter | — | `apps/web` |
+| ✅ | M4-02 | Laptop eligibility rule: refuse or warn, with plain reasons (§5.1) | 🟢 Starter | — | `packages/shared` |
+| ✅ | M4-03 | Collect the device profile and machine fingerprint (§5.1) | 🟡 Intermediate | — | `apps/console` |
+| ✅ | M4-04 | Laptop API schemas (§5) | 🟡 Intermediate | M1-04 | `packages/shared` |
 | ⬜ | M4-05 | Activation from start to finish, and the devices page | 🔴 Advanced | M3-01, M4-01, M4-02, M4-03, M4-04 | console, web |
 | ⬜ | M4-06 | Status check, version rules and 7-day offline grace (§5.2) | 🟡 Intermediate | M4-05 | console, web |
 | ⬜ | M4-07 | Exercise download (§5.3) | 🟡 Intermediate | M3-05, M4-05 | console, web |
 | ⬜ | M4-08 | Heartbeat and the public join page (§6.4) | 🟡 Intermediate | M4-05 | console, web |
-| ⬜ | M4-09 | Retry delays for uploads: growing from 5 s to 5 min (§5.4) | 🟢 Starter | — | `apps/console` |
+| ✅ | M4-09 | Retry delays for uploads: growing from 5 s to 5 min (§5.4) | 🟢 Starter | — | `apps/console` |
 | ⬜ | M4-10 | Results upload with cloud re-check and file fallback (§5.4) | 🔴 Advanced | M2-08, M4-07, M4-09 | console, web |
 | ⬜ | M4-11 | Delete a session's names and phone numbers from the laptop once the cloud has its results, and add Delete old games (§7.2) | 🟡 Intermediate | M4-10 | `apps/console` |
 

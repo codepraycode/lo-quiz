@@ -251,13 +251,18 @@ HTTPS JSON under `/api/console` on the cloud app. Responses: `{ ok: true, data }
 | `POST /sessions/{id}/heartbeat` | Every 5 s while live | `{ phase, wifiName, localUrl, onlineUrl?, lobbyOpen, registered, groups[] }` → `{}` |
 | `POST /sessions/{id}/results` | Game ends | full results record (§5.4) → `{ received: true }` |
 
+The exact shapes are the Zod schemas in `packages/shared/src/console-api.ts`. Times are milliseconds since 1970. Heartbeat `groups` are `{ name, members }`, and join links must be web addresses (`onlineUrl` over HTTPS).
+
+**Error codes:** `invalid_payload`, `invalid_code` (wrong, used or expired), `ineligible`, `unauthorized` (missing or unknown credential), `device_mismatch`, `device_revoked`, `session_live`, `inconsistent_results`.
+
 ### 5.1 Activation and device registration
 
-1. An admin generates a one-time code on the dashboard: 8 characters from an unambiguous alphabet (no 0/O, 1/I/L), valid 15 minutes, single use. Only its hash is stored.
+1. An admin generates a one-time code on the dashboard: 8 characters from an unambiguous alphabet (no 0/O, 1/I/L), valid 15 minutes, single use. Typed in any case, with or without spaces and dashes. Only its hash is stored.
 2. The console collects a **device profile**: device name (computer name, editable later by an admin), OS name and version, architecture, CPU model, CPU cores, total memory, free disk, console version, and the **fingerprint**: SHA-256 of the OS machine ID (Windows `MachineGuid`, macOS `IOPlatformUUID`, Linux `/etc/machine-id`) plus a fixed app salt. The raw machine ID never leaves the laptop.
 3. The console checks eligibility locally and refuses early with plain reasons. The cloud repeats the check and refuses with `ineligible` and `reasons[]` if it fails.
    - **Minimum (refused below this):** 64-bit Windows 10+, macOS 12+ or 64-bit Linux; 4 GB memory; 1 GB free disk; 2 CPU cores.
    - **Recommended (warning below this):** 8 GB memory; 2 GB free disk.
+   - A system reports a little less memory than is fitted, so the reported figure is rounded up to whole gigabytes.
 4. On success the cloud returns a **credential** (`lqd_` + 32 random bytes, base64url) and stores only its SHA-256 hash with the fingerprint and profile.
 5. The credential is valid only with the matching fingerprint. A request with the right credential but a different fingerprint is refused (`device_mismatch`).
 

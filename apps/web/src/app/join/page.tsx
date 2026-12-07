@@ -5,9 +5,16 @@ import { connection } from "next/server";
 import { Logos } from "@/components/Logos";
 import { joinStatus } from "@/lib/live-sessions";
 import { liveStore } from "@/lib/live-store";
+import { shareCard } from "@/lib/site";
 import { JoinStatus } from "./JoinStatus";
 
-export const metadata: Metadata = { title: "Join · Lo! Quiz" };
+const description = "See which Lo! Quiz is live in your room and join it from your phone.";
+
+export const metadata: Metadata = {
+    title: "Join a quiz",
+    description,
+    ...shareCard({ path: "/join", title: "Join a quiz · Lo! Quiz", description }),
+};
 
 export default async function JoinPage() {
     // Asked afresh each time, never built ahead.

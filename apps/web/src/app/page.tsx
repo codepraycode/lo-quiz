@@ -1,11 +1,19 @@
 import { AnswerOption, button, CARD, EYEBROW, EYEBROW_ON_STAGE, Wordmark } from "@lo-quiz/ui";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Logos } from "@/components/Logos";
 import { joinStatus } from "@/lib/live-sessions";
 import { liveStore } from "@/lib/live-store";
+import { shareCard } from "@/lib/site";
 import { JoinStatus } from "./join/JoinStatus";
 import { PinForm } from "./PinForm";
+
+// A page that sets `openGraph` replaces the layout's, so this one is built whole, with its address.
+export const metadata: Metadata = {
+    alternates: { canonical: "/" },
+    ...shareCard({ path: "/" }),
+};
 
 const STEPS = [
     {

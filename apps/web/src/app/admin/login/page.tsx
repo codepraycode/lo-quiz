@@ -6,7 +6,7 @@ import { Logos } from "@/components/Logos";
 import { getAdmin } from "@/lib/admin";
 import { LoginForm } from "./LoginForm";
 
-export const metadata: Metadata = { title: "Sign in · Lo! Quiz" };
+export const metadata: Metadata = { title: "Sign in" };
 
 export default async function LoginPage() {
     if (await getAdmin()) redirect("/admin");

@@ -15,7 +15,6 @@ import {
     TYPE_NAMES,
 } from "@/lib/questions";
 import { PictureField } from "./PictureField";
-import { startImageUpload } from "./question-actions";
 import { TvPreview } from "./TvPreview";
 
 const INPUT = "w-full rounded-lg border border-white/25 bg-white/10 px-3 py-3 [color-scheme:dark]";
@@ -42,20 +41,24 @@ const resolver: Resolver<QuestionValues> = (values) => {
 };
 
 type Props = {
-    exerciseId: string;
     values: QuestionValues;
     /** The picture it has now, as a link the browser can show. */
     imageUrl: string | null;
     save: (values: QuestionValues, picture?: string | null) => Promise<string | null>;
-    /** The exercise's page, to go back to. */
-    back: string;
+    /** Asks where a picture may be sent. */
+    startUpload: () => Promise<{ url: string; path: string } | null>;
+    /** A page to go back to, offered as Cancel and opened after saving. */
+    back?: string;
+    /** After saving, where there is no page to go back to. */
+    onSaved?: () => void;
+    submitLabel?: string;
     /** Where it comes in the quiz, for the preview. */
     number: number;
     total: number;
 };
 
 export function QuestionEditor(props: Props) {
-    const { exerciseId, values, imageUrl, save, back, number, total } = props;
+    const { values, imageUrl, save, startUpload, back, onSaved, number, total } = props;
     const router = useRouter();
     const [busy, startSaving] = useTransition();
     const [problem, setProblem] = useState<string | null>(null);
@@ -101,7 +104,7 @@ export function QuestionEditor(props: Props) {
             try {
                 let path: string | null | undefined = picture === null ? null : undefined;
                 if (picture) {
-                    const upload = await startImageUpload(exerciseId);
+                    const upload = await startUpload();
                     if (!upload || !(await uploadImage(upload.url, picture))) {
                         return setProblem("Couldn't upload the picture. Try again.");
                     }
@@ -109,7 +112,8 @@ export function QuestionEditor(props: Props) {
                 }
                 const failed = await save(checked, path);
                 if (failed) setProblem(failed);
-                else router.push(back);
+                else if (back) router.push(back);
+                else onSaved?.();
             } catch {
                 // Without this a lost connection would replace the page and what was typed.
                 setProblem("Couldn't save. Check your connection and try again.");
@@ -263,11 +267,13 @@ export function QuestionEditor(props: Props) {
                         disabled={busy || shrinking}
                         className="rounded-lg bg-gold px-5 py-3 font-bold text-night disabled:opacity-60"
                     >
-                        {busy ? "Saving…" : "Save question"}
+                        {busy ? "Saving…" : (props.submitLabel ?? "Save question")}
                     </button>
-                    <Link href={back} className={SMALL_BUTTON}>
-                        Cancel
-                    </Link>
+                    {back && (
+                        <Link href={back} className={SMALL_BUTTON}>
+                            Cancel
+                        </Link>
+                    )}
                     <Problem message={problem ?? undefined} />
                 </div>
             </form>

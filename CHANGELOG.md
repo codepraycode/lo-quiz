@@ -70,7 +70,8 @@ How to keep this file:
 - Admins can add, change and remove a question's picture in the question editor. Large photos are
   made smaller before they are uploaded.
 - Admins can open an exercise for teachers' questions, copy or replace its link and set a cut-off.
-  The page the link leads to is still to come.
+- Teachers can send in questions from the link, with a picture, without an account. Their
+  questions wait for an admin to approve them.
 
 ### Fixed
 

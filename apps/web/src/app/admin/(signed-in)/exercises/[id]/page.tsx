@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { QuestionEditor } from "@/components/QuestionEditor";
 import { requireAdmin } from "@/lib/admin";
 import { getChurchName } from "@/lib/church";
 import { statusName, toValues } from "@/lib/exercises";
@@ -9,9 +10,8 @@ import { newQuestion, toQuestionValues } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
 import { updateExercise } from "../actions";
 import { ExerciseForm } from "../ExerciseForm";
-import { QuestionEditor } from "../QuestionEditor";
 import { QuestionList } from "../QuestionList";
-import { saveQuestion } from "../question-actions";
+import { saveQuestion, startImageUpload } from "../question-actions";
 import { ReadyPanel } from "../ReadyPanel";
 import { SubmissionPanel } from "../SubmissionPanel";
 
@@ -68,7 +68,7 @@ export default async function ExercisePage({
                 {/* A new key gives each question its own form. */}
                 <QuestionEditor
                     key={editing?.id ?? "new"}
-                    exerciseId={exercise.id}
+                    startUpload={startImageUpload.bind(null, exercise.id)}
                     imageUrl={picture?.data?.signedUrl ?? null}
                     values={editing ? toQuestionValues(editing) : newQuestion()}
                     save={saveQuestion.bind(null, exercise.id, editing?.id ?? null)}

@@ -184,10 +184,10 @@ const SECTIONS: LegalSection[] = [
                     <li>keep the service secure, and find and fix faults.</li>
                 </Ul>
                 <P>
-                    Our reasons are that you choose to join and give your details (your consent);
-                    for students under 18, a parent or guardian's permission; and the church's and
-                    our legitimate interest in running a Sunday School activity and keeping the
-                    service secure.
+                    Our reasons are that you choose to join, tick the agreement on your phone and
+                    give your details (your consent); for students under 18, a parent or guardian's
+                    permission; and the church's and our legitimate interest in running a Sunday
+                    School activity and keeping the service secure.
                 </P>
                 <P>
                     <strong>We never</strong> sell your details, show ads, build profiles, send

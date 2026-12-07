@@ -34,6 +34,7 @@ These are product decisions. Change them only with the project lead's agreement,
 - **Phone:** Nigerian mobile numbers only. Accepted input: `0803 123 4567`, `08031234567`, `2348031234567`, `+234 803 123 4567`, `8031234567`; spaces, dashes, dots and brackets ignored. The 10-digit national number must match `^[789][01]\d{8}$`. Stored as E.164: `+2348031234567`.
 - Phone is unique **within a session**. Entering a phone already registered in the session resumes that participant (name and group unchanged), even when late joining is off. A removed participant can't rejoin with that number (`not_eligible`).
 - Nothing about a participant carries over to another session.
+- **Agreement:** before **Join** works, the student ticks a box agreeing to take part on stated terms: their details are used only for the quiz, the TV and classmates see group scores only, the host and admins see what they may (§2.8), they are using their own name and number, and a student under 18 has a parent or guardian's OK. The points are written on the phone itself, since the room may have no internet. It is checked on the phone only: nothing about it is sent or saved, and the engine does not see it. A student who rejoins with the same number ticks it again.
 
 ### 2.2 Questions
 
@@ -122,7 +123,7 @@ Changing settings during a session:
 
 | Moment | TV | Student's phone | Game dashboard |
 | --- | --- | --- | --- |
-| Lobby | Lo! Quiz, the built-in RCCG and YAYA logos, exercise details (not the memory verse), registered count, groups with member counts, join QR code, Wi-Fi name | Join form; then "You're in, Group C" | Everything on the TV + participant list (name, group, last 4 digits of the phone) + settings |
+| Lobby | Lo! Quiz, the built-in RCCG and YAYA logos, exercise details (not the memory verse), registered count, groups with member counts, join QR code, Wi-Fi name | Join form (with the agreement to tick first); then "You're in, Group C" | Everything on the TV + participant list (name, group, last 4 digits of the phone) + settings |
 | Get ready | "Question 4 of 12" countdown | Same | Same |
 | Question open | Question, options, countdown, answered count | Question, options, countdown; "Locked in" after tapping | Same as TV + answered count per group + correct answer |
 | Between questions, answer shown | Correct option, how many chose each option, each group's score for the question, standings (each group's share of the top score, places gained or lost, who leads and by how much) | Right or wrong (own answer only); group's position | Same |

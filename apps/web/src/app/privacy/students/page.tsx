@@ -123,7 +123,10 @@ const SECTIONS: LegalSection[] = [
         title: "Your choices",
         body: (
             <Ul>
-                <li>You do not have to join. It is your choice.</li>
+                <li>
+                    You do not have to join. It is your choice, and you tick a box on your phone to
+                    say you agree before you can.
+                </li>
                 <li>You can ask the host to remove you from a game.</li>
                 <li>You can ask to see your details, fix them, or have them deleted.</li>
                 <li>

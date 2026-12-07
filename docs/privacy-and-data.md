@@ -18,7 +18,7 @@ say what the code does. When one changes, change the other in the same pull requ
 
 Shared pieces: `apps/web/src/lib/legal.ts` (contact, regulator, the "last updated" date, the footer
 links) and `apps/web/src/components/legal/`. Short notices sit where details are typed: the student
-join form (`apps/play`, text only because a phone may have no internet) and the teachers' form.
+join form (`apps/play`: an agreement to tick, written in full on the phone because it may have no internet) and the teachers' form.
 Footer links are on the home page, `/join`, and the admin sign-in.
 
 ## Decisions the maintainer made
@@ -62,7 +62,12 @@ individual results appear only in admin transcripts. The host sees names and the
 3. **Hosting region is not recorded.** The pages say details "may be processed abroad". If the
    Supabase project and Vercel are in Europe or the US, that is a cross-border transfer to be
    checked against the law. Note the regions here once confirmed: _not yet recorded_.
-4. **Removed students.** The host's "remove" flags a participant (`removed`); it does not erase them.
+4. **The agreement is not recorded.** A student must tick an agreement on the phone before joining
+   (`apps/play/src/player/JoinForm.tsx`), but nothing about it is sent or saved, so a church cannot
+   later show who agreed or which wording they saw. Recording it means a new protocol version, an
+   engine and results-upload change and a database migration. Do it if a church or a lawyer needs
+   proof of consent.
+5. **Removed students.** The host's "remove" flags a participant (`removed`); it does not erase them.
    The pages do not claim erasure.
 
 ## Before going live

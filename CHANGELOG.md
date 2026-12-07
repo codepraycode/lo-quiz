@@ -20,7 +20,8 @@ How to keep this file:
 
 ### Added
 
-- Legal pages: a privacy policy, a plain-words version for students and parents, terms of use, and a cookies and browser storage page, linked from the home page, the join page and the admin sign-in. The student join form and the teachers' form now carry a short notice (under 18s need a parent or guardian's OK).
+- Students now tick an agreement on their phone before they can join a game. It says, in plain words, how their name and number are used, who sees what, and that under 18s need a parent or guardian's OK.
+- Legal pages: a privacy policy, a plain-words version for students and parents, terms of use, and a cookies and browser storage page, linked from the home page, the join page and the admin sign-in. The teachers' form carries a short notice.
 - Link previews: sharing the Lo! Quiz address in WhatsApp, Facebook, X, Slack or Telegram shows the title, a short description and a 1200 × 630 picture with the RCCG and YAYA logos. Set `NEXT_PUBLIC_SITE_URL` if the site gets a custom domain.
 - Game PIN: when a quiz is on in the cloud, the TV and the host dashboard show a six-digit PIN, and students can type it on the Lo! Quiz home page to find their room's quiz.
 - A real home page, with a game PIN box, how it works, and the quizzes that are live.

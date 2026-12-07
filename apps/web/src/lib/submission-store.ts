@@ -1,7 +1,8 @@
 // The database and storage behind submissions. Server code only: it uses the service key.
 import { IMAGE_BUCKET } from "./question-image";
-import type { SubmissionStore } from "./submit";
+import { LIMITS, type SubmissionStore } from "./submit";
 import { createServiceClient } from "./supabase/service";
+import { passesTurnstile, turnstileKeys } from "./turnstile";
 
 /** What a teacher is shown about the exercise. Never its questions. */
 const DETAILS =
@@ -27,6 +28,32 @@ export const submissionStore: SubmissionStore = {
             .single();
         if (error) console.error("Saving a submitted question failed:", error.message);
         return data?.id ?? null;
+    },
+    async countFrom(exerciseId, phone) {
+        const { count, error } = await createServiceClient()
+            .from("question")
+            .select("id", { count: "exact", head: true })
+            .eq("exercise_id", exerciseId)
+            .eq("submitter_phone", phone);
+        if (error || count === null) {
+            throw new Error(`Couldn't count a teacher's questions: ${error?.message}`);
+        }
+        return count;
+    },
+    async takeSlot(link, kind) {
+        const { data, error } = await createServiceClient().rpc("take_submission_slot", {
+            p_link: link,
+            p_kind: kind,
+            p_per_minute: LIMITS[kind].perMinute,
+            p_per_day: LIMITS[kind].perDay,
+        });
+        // If it can't be counted it isn't let through.
+        if (error) console.error("Counting a submission failed:", error.message);
+        return data === true;
+    },
+    async isPerson(proof) {
+        const keys = turnstileKeys();
+        return keys ? passesTurnstile(keys.secret, proof) : true;
     },
     async findPending(exerciseId, claims) {
         const { data, error } = await createServiceClient()

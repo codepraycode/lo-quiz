@@ -112,7 +112,7 @@ export function QuestionEditor(props: Props) {
                 if (picture) {
                     const upload = await startUpload();
                     if (!upload || !(await uploadImage(upload.url, picture))) {
-                        return setProblem("Couldn't upload the picture. Try again.");
+                        return setProblem("Couldn't upload the picture. Try again in a minute.");
                     }
                     path = upload.path;
                 }

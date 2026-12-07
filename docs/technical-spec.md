@@ -370,7 +370,8 @@ One Next.js app (App Router) on Vercel.
 - The page shows the exercise's details, memory verse included: a teacher may write on it.
 - The teacher enters name and phone once (remembered in that browser), then submits questions one at a time. Drafts auto-save in the browser (the text, not a chosen picture).
 - A submission returns an edit key stored in that browser; the teacher can view and edit their own **pending** questions from the same browser only.
-- Limits: 50 questions per teacher per exercise; repeated rapid posts are throttled. Turnstile bot check is built but switched off unless spam appears.
+- Limits: 50 questions per teacher (phone number) per exercise. Because numbers aren't verified, each link also takes at most 10 questions a minute and 150 a day, and 10 picture uploads a minute and 100 a day. A new link starts a fresh count. Edits aren't counted.
+- Turnstile bot check on new questions is built but switched off unless spam appears: setting both `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` on the cloud app switches it on.
 - Images are shrunk in the browser, then uploaded with a signed upload URL to Supabase Storage.
 
 ### 6.4 Join page
@@ -405,6 +406,7 @@ Migrations live in `supabase/migrations/`; this table summarises them.
 | `branding` | one row: `church_name` |
 | `exercise` | `id`, `title`, `exercise_date`, `lesson_no`, `lesson_topic`, `bible_passage`, `memory_verse`, `submission_token`, `submission_cutoff`, `status` (draft, collecting, ready, played, archived), `group_min`, `group_max`, `package_version` |
 | `question` | `id`, `exercise_id`, `type`, `category`, `prompt`, `options` (json), `correct_index`, `time_limit_s`, `bible_ref`, `image_path`, `status` (pending, approved, rejected), `position`, `submitter_name`, `submitter_phone`, `edit_key_hash` |
+| `submission_attempt` | `link`, `kind` (question, upload), `at`; counts for the §6.3 limits, kept a day |
 | `activation_code` | `code_hash`, `expires_at`, `used_at`, `created_by` |
 | `device` | `id`, `name`, `profile` (json), `fingerprint_hash`, `credential_hash`, `status` (active, revoked), `last_seen_at`, `console_version` |
 | `session` | `id`, `exercise_id`, `device_id`, `status` (live, ended, submitted), `settings` (json), `live_state` (json), `last_heartbeat_at`, `started_at`, `ended_at` |

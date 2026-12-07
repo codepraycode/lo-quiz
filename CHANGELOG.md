@@ -74,6 +74,8 @@ How to keep this file:
   questions wait for an admin to approve them.
 - A half-written question is kept if the page is closed, and teachers can edit their own questions
   from the same browser until an admin reviews them.
+- Submission links are limited: 50 questions per teacher, and a brake on how fast questions and
+  pictures arrive.
 
 ### Fixed
 

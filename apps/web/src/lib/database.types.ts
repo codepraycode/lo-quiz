@@ -498,6 +498,25 @@ export type Database = {
           },
         ]
       }
+      submission_attempt: {
+        Row: {
+          at: string
+          kind: string
+          link: string
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          kind: string
+          link: string
+        }
+        Update: {
+          at?: string
+          kind?: string
+          link?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -530,6 +549,15 @@ export type Database = {
       reorder_questions: {
         Args: { exercise: string; question_ids: string[] }
         Returns: undefined
+      }
+      take_submission_slot: {
+        Args: {
+          p_kind: string
+          p_link: string
+          p_per_day: number
+          p_per_minute: number
+        }
+        Returns: boolean
       }
     }
     Enums: {

@@ -3,6 +3,7 @@ import { showDate } from "@/lib/exercises";
 import { findByToken } from "@/lib/submission-store";
 import { submissionsOpen } from "@/lib/submissions";
 import { CLOSED, tokenSchema } from "@/lib/submit";
+import { turnstileKeys } from "@/lib/turnstile";
 import { SubmitForm } from "./SubmitForm";
 
 // The address holds the secret: keep it out of search engines and other sites' logs.
@@ -46,7 +47,11 @@ export default async function SubmitPage({ params }: PageProps<"/submit/[token]"
                             </p>
                         )}
                     </header>
-                    <SubmitForm token={token.data} exerciseId={exercise.id} />
+                    <SubmitForm
+                        token={token.data}
+                        exerciseId={exercise.id}
+                        botCheckKey={turnstileKeys()?.site ?? null}
+                    />
                 </>
             )}
         </main>

@@ -17,6 +17,17 @@ import { submissionsOpen } from "./submissions";
 /** Said for a link that is wrong, replaced or shut, so guessing learns nothing. */
 export const CLOSED = "This link isn't taking questions. Ask for a new one.";
 
+/** Spec §6.3. The first is per teacher, by phone number; the others are per link. */
+export const LIMITS = {
+    perTeacher: 50,
+    question: { perMinute: 10, perDay: 150 },
+    upload: { perMinute: 10, perDay: 100 },
+};
+export type Kind = "question" | "upload";
+
+const TOO_FAST = "Too much is arriving at once. Wait a minute, then try again.";
+const TOO_MANY = `You've sent ${LIMITS.perTeacher} questions for this exercise, the most one teacher can.`;
+
 export const tokenSchema = z.string().regex(/^[0-9a-f]{16,100}$/);
 
 const submitterSchema = z.object({
@@ -43,6 +54,12 @@ export type SubmissionStore = {
     /** The new question's id, or null if it couldn't be saved. */
     add: (row: SubmissionRow) => Promise<string | null>;
     removeImage: (path: string) => Promise<void>;
+    /** How many questions this phone number has sent for this exercise, reviewed ones too. */
+    countFrom: (exerciseId: string, phone: string) => Promise<number>;
+    /** Counts one against the link. false if it has had its share for now. */
+    takeSlot: (link: string, kind: Kind) => Promise<boolean>;
+    /** The bot check. Always true while it is switched off. */
+    isPerson: (proof: unknown) => Promise<boolean>;
     /** Those of the claimed questions that exist in this exercise and are still pending. */
     findPending: (
         exerciseId: string,
@@ -64,6 +81,16 @@ export async function openExercise(token: unknown, store: Pick<SubmissionStore, 
     return exercise && submissionsOpen(exercise) ? exercise : null;
 }
 
+/** The exercise to send a picture to, if the link is open and not over its limit. */
+export async function allowUpload(
+    token: unknown,
+    store: Pick<SubmissionStore, "findExercise" | "takeSlot">,
+) {
+    const exercise = await openExercise(token, store);
+    const allowed = exercise && (await store.takeSlot(String(token), "upload"));
+    return allowed ? exercise : null;
+}
+
 /** The question and picture as sent, checked. A string says what is wrong. */
 function checkContent(exerciseId: string, question: unknown, picture: unknown) {
     const values = questionValuesSchema.safeParse(question);
@@ -83,7 +110,13 @@ export type Submitted =
     { ok: true; id: string; editKey: string } | { ok: false; problem: string };
 
 export async function receiveSubmission(
-    input: { token: unknown; submitter: unknown; question: unknown; picture: unknown },
+    input: {
+        token: unknown;
+        submitter: unknown;
+        question: unknown;
+        picture: unknown;
+        proof?: unknown;
+    },
     store: SubmissionStore,
 ): Promise<Submitted> {
     const refuse = (problem: string) => ({ ok: false as const, problem });
@@ -97,6 +130,20 @@ export async function receiveSubmission(
     const content = checkContent(exercise.id, input.question, input.picture);
     if (typeof content === "string") return refuse(content);
     const path = content.path ?? null;
+    // From here a refusal also throws away the picture that was uploaded for it.
+    const drop = async (problem: string) => {
+        if (path) await store.removeImage(path);
+        return refuse(problem);
+    };
+
+    if (!(await store.isPerson(input.proof))) {
+        return drop("The check that you're not a robot failed. Try again.");
+    }
+    if ((await store.countFrom(exercise.id, submitter.data.phone)) >= LIMITS.perTeacher) {
+        return drop(TOO_MANY);
+    }
+    // Last, so that only what would be saved uses up the link's share.
+    if (!(await store.takeSlot(String(input.token), "question"))) return drop(TOO_FAST);
 
     const editKey = randomBytes(32).toString("base64url");
     const id = await store.add({
@@ -108,10 +155,7 @@ export async function receiveSubmission(
         edit_key_hash: hashCredential(editKey),
         image_path: path,
     });
-    if (id === null) {
-        if (path) await store.removeImage(path);
-        return refuse("Couldn't send it. Check your connection and try again.");
-    }
+    if (id === null) return drop("Couldn't send it. Check your connection and try again.");
     return { ok: true, id, editKey };
 }
 

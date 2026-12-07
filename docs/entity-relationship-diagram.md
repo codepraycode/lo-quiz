@@ -139,6 +139,11 @@ erDiagram
         numeric total
         int position
     }
+    submission_attempt {
+        text link
+        text kind
+        timestamptz at
+    }
     results_upload {
         uuid session_id PK
         jsonb payload
@@ -156,6 +161,7 @@ erDiagram
 | `branding` | Church name | Single row (`id = 1`) |
 | `exercise` | Quizzes | `status`: draft, collecting, ready, played, archived |
 | `question` | Questions per exercise | `status`: pending, approved, rejected; `options` is a JSON array of 2–4 strings; `correct_index` empty for polls |
+| `submission_attempt` | Recent questions and uploads per submission link | Only for rate limits: no key to any table, rows kept a day |
 | `activation_code` | One-time laptop codes | Only the hash is stored; single use, 15 minutes |
 | `device` | Activated laptops | `status`: active, revoked; `profile` holds OS, CPU, cores, memory, disk |
 | `session` | Live runs of an exercise | `status`: live, ended, submitted; `live_state` feeds the join page; one live session per exercise |

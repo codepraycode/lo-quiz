@@ -3,8 +3,10 @@ import { hashCredential } from "../credential";
 import { newImagePath } from "../question-image";
 import { newQuestion } from "../questions";
 import {
+    allowUpload,
     CLOSED,
     changeSubmission,
+    LIMITS,
     ownQuestions,
     receiveSubmission,
     type SubmissionRow,
@@ -21,7 +23,18 @@ const question = {
 };
 const teacher = { name: "  Ada   Obi ", phone: "0803 000 0001" };
 
-function setup({ status = "collecting", cutoff = null as string | null, saves = true } = {}) {
+const unlimited = {
+    countFrom: async () => 0,
+    takeSlot: async () => true,
+    isPerson: async () => true,
+};
+
+function setup({
+    status = "collecting",
+    cutoff = null as string | null,
+    saves = true,
+    limits = {} as Partial<SubmissionStore>,
+} = {}) {
     const added: SubmissionRow[] = [];
     const removed: string[] = [];
     const store: SubmissionStore = {
@@ -37,13 +50,15 @@ function setup({ status = "collecting", cutoff = null as string | null, saves = 
         findPending: async () => [],
         change: async () => false,
         imageLink: async () => null,
+        ...unlimited,
+        ...limits,
     };
     const send = (changes: object = {}) =>
         receiveSubmission(
             { token: TOKEN, submitter: teacher, question, picture: null, ...changes },
             store,
         );
-    return { send, added, removed };
+    return { send, added, removed, store };
 }
 
 describe("a teacher's question", () => {
@@ -108,6 +123,58 @@ describe("a teacher's question", () => {
     });
 });
 
+describe("the limits", () => {
+    test.each([
+        ["a failed bot check", { isPerson: async () => false }, "robot"],
+        ["the teacher's 50th already sent", { countFrom: async () => LIMITS.perTeacher }, "50"],
+        ["a link over its share", { takeSlot: async () => false }, "Wait a minute"],
+    ])("refuse %s, and keep no picture", async (_, limits, said) => {
+        const { send, added, removed } = setup({ limits });
+        const picture = newImagePath(EXERCISE);
+        const result = await send({ picture });
+
+        expect(result.ok ? "" : result.problem).toContain(said);
+        expect(added).toEqual([]);
+        expect(removed).toEqual([picture]);
+    });
+
+    test("count a teacher by the tidied phone number, and let the 50th through", async () => {
+        const asked: string[] = [];
+        const { send } = setup({
+            limits: {
+                countFrom: async (_, phone) => {
+                    asked.push(phone);
+                    return LIMITS.perTeacher - 1;
+                },
+            },
+        });
+        expect((await send()).ok).toBe(true);
+        expect(asked).toEqual(["+2348030000001"]);
+    });
+
+    test("are not used up by something that would be refused anyway", async () => {
+        const taken: string[] = [];
+        const { send } = setup({
+            limits: {
+                takeSlot: async (_, kind) => {
+                    taken.push(kind);
+                    return true;
+                },
+            },
+        });
+        await send({ question: null });
+        await send({ token: "f".repeat(36) });
+        expect(taken).toEqual([]);
+    });
+
+    test("cover picture uploads too", async () => {
+        expect(await allowUpload(TOKEN, setup().store)).toMatchObject({ id: EXERCISE });
+        const full = setup({ limits: { takeSlot: async () => false } });
+        expect(await allowUpload(TOKEN, full.store)).toBeNull();
+        expect(await allowUpload(TOKEN, setup({ status: "ready" }).store)).toBeNull();
+    });
+});
+
 describe("a teacher's own questions", () => {
     const ID = "00000000-0000-0000-0000-00000000000a";
     const key = { id: ID, editKey: "the-right-key" };
@@ -131,6 +198,7 @@ describe("a teacher's own questions", () => {
             },
         };
         const store: SubmissionStore = {
+            ...unlimited,
             findExercise: async () => ({ id: EXERCISE, status, submission_cutoff: null }),
             add: async () => null,
             removeImage: async (path) => {

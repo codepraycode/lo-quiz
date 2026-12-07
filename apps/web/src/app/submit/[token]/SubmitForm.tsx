@@ -1,25 +1,37 @@
 "use client";
 
 import { normaliseName, normalisePhone } from "@lo-quiz/shared";
-import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { QuestionEditor } from "@/components/QuestionEditor";
 import { newQuestion, type QuestionValues } from "@/lib/questions";
 import type { OwnQuestion } from "@/lib/submit";
 import { type Teacher, teacherStore } from "@/lib/teacher-store";
 import { changeQuestion, listOwnQuestions, startSubmissionUpload, submitQuestion } from "./actions";
+import { BotCheck } from "./BotCheck";
 
 const INPUT = "w-full rounded-lg border border-white/25 bg-white/10 px-3 py-3";
 const store = teacherStore();
 
-type Props = { token: string; exerciseId: string };
+type Props = {
+    token: string;
+    exerciseId: string;
+    /** Set when the bot check is switched on. */
+    botCheckKey: string | null;
+};
 
 /** Name and phone once, then one question at a time. */
-export function SubmitForm({ token, exerciseId }: Props) {
+export function SubmitForm({ token, exerciseId, botCheckKey }: Props) {
     // undefined until the browser's memory has been read.
     const [teacher, setTeacher] = useState<Teacher | null | undefined>(undefined);
     const [sent, setSent] = useState(0);
     const [own, setOwn] = useState<OwnQuestion[]>([]);
     const [editing, setEditing] = useState<OwnQuestion | null>(null);
+    // What the bot check produced. It works once, so each send asks for a new one.
+    const proof = useRef<string | null>(null);
+    const [checks, setChecks] = useState(0);
+    const keepProof = useCallback((value: string | null) => {
+        proof.current = value;
+    }, []);
 
     const refresh = useCallback(async () => {
         const keys = store.sent(exerciseId);
@@ -77,7 +89,16 @@ export function SubmitForm({ token, exerciseId }: Props) {
     }
 
     async function send(values: QuestionValues, picture?: string | null) {
-        const result = await submitQuestion(token, teacher, values, picture ?? null);
+        if (botCheckKey && !proof.current) {
+            return "Wait for the robot check below to finish, then send again.";
+        }
+        const result = await submitQuestion(
+            token,
+            teacher,
+            values,
+            picture ?? null,
+            proof.current,
+        ).finally(() => setChecks((n) => n + 1));
         if (!result.ok) return result.problem;
         store.addSent(exerciseId, { id: result.id, editKey: result.editKey });
         return null;
@@ -121,7 +142,7 @@ export function SubmitForm({ token, exerciseId }: Props) {
             )}
             {/* A new key empties the form for the next question. */}
             <QuestionEditor
-                key={sent}
+                key={`question-${sent}`}
                 values={store.draft(exerciseId) ?? newQuestion()}
                 imageUrl={null}
                 save={send}
@@ -136,6 +157,9 @@ export function SubmitForm({ token, exerciseId }: Props) {
                 number={1}
                 total={1}
             />
+            {botCheckKey && (
+                <BotCheck key={`check-${checks}`} siteKey={botCheckKey} onToken={keepProof} />
+            )}
         </div>
     );
 }

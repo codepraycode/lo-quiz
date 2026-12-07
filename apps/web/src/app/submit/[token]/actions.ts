@@ -4,9 +4,9 @@
 import { IMAGE_BUCKET, newImagePath } from "@/lib/question-image";
 import { submissionStore } from "@/lib/submission-store";
 import {
+    allowUpload,
     changeSubmission,
     type OwnQuestion,
-    openExercise,
     ownQuestions,
     receiveSubmission,
     type Submitted,
@@ -17,7 +17,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 export async function startSubmissionUpload(
     token: string,
 ): Promise<{ url: string; path: string } | null> {
-    const exercise = await openExercise(token, submissionStore);
+    const exercise = await allowUpload(token, submissionStore);
     if (!exercise) return null;
     const path = newImagePath(exercise.id);
     const { data, error } = await createServiceClient()
@@ -32,8 +32,9 @@ export async function submitQuestion(
     submitter: unknown,
     question: unknown,
     picture: unknown = null,
+    proof: unknown = null,
 ): Promise<Submitted> {
-    return receiveSubmission({ token, submitter, question, picture }, submissionStore);
+    return receiveSubmission({ token, submitter, question, picture, proof }, submissionStore);
 }
 
 export async function listOwnQuestions(token: string, keys: unknown): Promise<OwnQuestion[]> {

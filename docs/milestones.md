@@ -34,7 +34,6 @@ Everything these need is finished.
 | 🟡 Intermediate | M6-01 | Load test with 150 simulated phones (§8) |
 | 🟢 Starter | M6-02 | Check on older phones: Android 8 and iOS 15 |
 | 🟢 Starter | M2-13 | Test the hall's Wi-Fi with as many phones as possible. Do it early: new hardware takes time |
-| 🟡 Intermediate | M3-08 | Submission limits and throttling (§6.3) |
 | 🟡 Intermediate | M4-12 | Start-up pre-flight check: memory, disk, network and port warnings on the dashboard (§5.2) |
 | 🟡 Intermediate | M4-08 | Heartbeat and the public join page (§6.4) |
 | 🟡 Intermediate | M5-05 | Reports: participation, groups, most-missed, categories (§6.5) |
@@ -124,7 +123,7 @@ The exercise is loaded from a file here, in the same format the cloud will send 
 | ✅ | M3-05 | Review, approve, reorder and mark ready | 🟡 Intermediate | M3-04 | `apps/web` |
 | ✅ | M3-06 | Teacher submission page with drafts and own edits (§6.3) | 🔴 Advanced | M3-04 | `apps/web` |
 | ✅ | M3-07 | Shrink an image in the browser: longest side about 1280 px, under 1 MB (§2.2) | 🟢 Starter | — | `apps/web` |
-| ⬜ | M3-08 | Submission limits and throttling (§6.3) | 🟡 Intermediate | M3-06 | `apps/web` |
+| ✅ | M3-08 | Submission limits and throttling (§6.3) | 🟡 Intermediate | M3-06 | `apps/web` |
 
 ## M4 Laptop meets cloud
 

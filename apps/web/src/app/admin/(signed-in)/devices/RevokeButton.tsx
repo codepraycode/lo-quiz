@@ -1,0 +1,41 @@
+"use client";
+
+import { useState, useTransition } from "react";
+
+type Props = { name: string; revoke: () => Promise<string | null> };
+
+export function RevokeButton({ name, revoke }: Props) {
+    const [busy, start] = useTransition();
+    const [problem, setProblem] = useState<string | null>(null);
+
+    function run() {
+        const warning = `Revoke ${name}? This can't be undone: it would need a new code.`;
+        if (!window.confirm(warning)) return;
+        start(async () => {
+            try {
+                setProblem(await revoke());
+            } catch {
+                setProblem("Couldn't revoke it. Check your connection and try again.");
+            }
+        });
+    }
+
+    return (
+        <span className="inline-flex flex-wrap items-center gap-2">
+            <button
+                type="button"
+                onClick={run}
+                disabled={busy}
+                aria-label={`Revoke ${name}`}
+                className="rounded-lg bg-white/15 px-3 py-2 disabled:opacity-50"
+            >
+                Revoke
+            </button>
+            {problem && (
+                <span role="alert" className="text-coral">
+                    {problem}
+                </span>
+            )}
+        </span>
+    );
+}

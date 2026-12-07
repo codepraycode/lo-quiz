@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { requireAdmin } from "@/lib/admin";
 import { signOut } from "../actions";
@@ -22,6 +23,14 @@ export default async function AdminLayout({ children }: { children: ReactNode })
                     </button>
                 </form>
             </header>
+            <nav className="flex gap-4 pt-3">
+                <Link href="/admin" className="underline">
+                    Exercises
+                </Link>
+                <Link href="/admin/devices" className="underline">
+                    Devices
+                </Link>
+            </nav>
             <main className="py-6">{children}</main>
         </div>
     );

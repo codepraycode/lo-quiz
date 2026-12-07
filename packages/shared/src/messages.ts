@@ -40,6 +40,10 @@ export const hostMessages = {
     "host:exercises": nothing,
     /** `settings` is checked by the engine against the exercise. */
     "host:openLobby": z.object({ file: z.string().min(1).max(255), settings: z.unknown() }),
+    /** Whether this laptop is activated. Asks nothing of the cloud. */
+    "host:activation": nothing,
+    /** Only between games, so a running one never waits on the internet. */
+    "host:activate": z.object({ code: z.string().max(40) }),
     "host:setWifiName": z.object({ wifiName: z.string().trim().max(32) }),
     "host:configure": z.object({ settings: z.unknown() }),
     "host:start": nothing,
@@ -81,3 +85,14 @@ export const exercisesReplySchema = z.discriminatedUnion("ok", [
     failure,
 ]);
 export type ExercisesReply = z.infer<typeof exercisesReplySchema>;
+
+/** `ok` means the console dealt with it; `problems` says why activation didn't work. */
+export const activationReplySchema = z.discriminatedUnion("ok", [
+    success.extend({
+        activated: z.boolean(),
+        problems: z.array(z.string()),
+        warnings: z.array(z.string()),
+    }),
+    failure,
+]);
+export type ActivationReply = z.infer<typeof activationReplySchema>;

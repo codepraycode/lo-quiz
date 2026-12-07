@@ -1,0 +1,79 @@
+import type { Metadata } from "next";
+import { requireAdmin } from "@/lib/admin";
+import { describeProfile, showTime } from "@/lib/devices";
+import { createClient } from "@/lib/supabase/server";
+import { renameDevice, revokeDevice } from "./actions";
+import { NewCodePanel } from "./NewCodePanel";
+import { RevokeButton } from "./RevokeButton";
+
+export const metadata: Metadata = { title: "Devices · Lo! Quiz" };
+
+export default async function DevicesPage() {
+    await requireAdmin();
+    const supabase = await createClient();
+    const { data: devices, error } = await supabase
+        .from("device")
+        .select("id, name, profile, status, console_version, last_seen_at, created_at")
+        .order("created_at", { ascending: false });
+    if (error) throw new Error(`Couldn't load the devices: ${error.message}`);
+
+    return (
+        <div className="space-y-6">
+            <h1 className="font-display text-2xl font-bold">Devices</h1>
+            <NewCodePanel />
+            {devices.length === 0 ? (
+                <p className="opacity-70">No laptops activated yet.</p>
+            ) : (
+                <ul className="divide-y divide-white/15">
+                    {devices.map((device) => (
+                        <li key={device.id} className="space-y-2 py-4">
+                            <p className="break-words font-bold">
+                                {device.name}
+                                {device.status === "revoked" && (
+                                    <span className="text-coral"> · Revoked</span>
+                                )}
+                            </p>
+                            <div className="break-words text-sm opacity-70">
+                                {describeProfile(device.profile).map((line) => (
+                                    <p key={line}>{line}</p>
+                                ))}
+                                <p>
+                                    Version {device.console_version ?? "unknown"} · activated{" "}
+                                    {showTime(device.created_at)}
+                                    {device.last_seen_at &&
+                                        ` · last seen ${showTime(device.last_seen_at)}`}
+                                </p>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-3">
+                                <form
+                                    action={renameDevice.bind(null, device.id)}
+                                    className="flex gap-2"
+                                >
+                                    <input
+                                        name="name"
+                                        // A new key shows the saved name after renaming.
+                                        key={device.name}
+                                        defaultValue={device.name}
+                                        required
+                                        maxLength={60}
+                                        aria-label={`Name of ${device.name}`}
+                                        className="w-48 rounded-lg border border-white/25 bg-white/10 px-3 py-2"
+                                    />
+                                    <button type="submit" className="rounded-lg bg-white/15 px-3">
+                                        Rename
+                                    </button>
+                                </form>
+                                {device.status === "active" && (
+                                    <RevokeButton
+                                        name={device.name}
+                                        revoke={revokeDevice.bind(null, device.id)}
+                                    />
+                                )}
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
+    );
+}

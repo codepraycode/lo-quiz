@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { type HostEvent, type HostState, hostMessages } from "@lo-quiz/shared";
 import type { Namespace, Socket } from "socket.io";
 import type { z } from "zod";
+import type { Activation } from "./activation";
 import {
     type Context,
     fail,
@@ -24,6 +25,7 @@ export type HostContext = Context & {
     pin: HostPin;
     settings: Settings;
     exercisesDir: string;
+    activation: Activation;
 };
 
 export function hostState({ game, images, join }: Context): HostState {
@@ -32,7 +34,7 @@ export function hostState({ game, images, join }: Context): HostState {
 }
 
 export function hostChannel(namespace: Namespace, context: HostContext) {
-    const { game, pin, settings, exercisesDir } = context;
+    const { game, pin, settings, exercisesDir, activation } = context;
     const signedIn = () => [...namespace.sockets.values()].filter((s) => s.data.signedIn);
 
     onProtocol(namespace);
@@ -100,6 +102,15 @@ export function hostChannel(namespace: Namespace, context: HostContext) {
                 { type: "open_lobby", sessionId: randomUUID(), settings: chosen },
             );
             return applied.ok ? { ok: true } : applied;
+        });
+
+        on("host:activation", () => ({ ok: true, ...activation.status() }));
+
+        on("host:activate", async ({ code }) => {
+            // No network during a game (spec §5): the host can do this before or after.
+            const { phase } = game.state();
+            if (phase !== "idle" && phase !== "loaded") return fail("wrong_state");
+            return { ok: true, ...(await activation.activate(code)) };
         });
 
         on("host:setWifiName", ({ wifiName }) => {

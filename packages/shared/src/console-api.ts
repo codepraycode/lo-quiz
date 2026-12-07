@@ -42,6 +42,7 @@ export const API_ERROR_CODES = [
     "device_revoked",
     "session_live",
     "inconsistent_results",
+    "server_error",
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];
 

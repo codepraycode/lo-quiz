@@ -62,6 +62,7 @@ async function dashboard({ pin, from }: { pin?: string; from?: string } = {}) {
 }
 
 const PHONE = "192.168.1.50";
+const exercise = () => Bun.file(join(folder, "sunday.json")).json();
 
 // These run in order, as a Sunday would.
 describe("the /host channel", () => {
@@ -161,5 +162,23 @@ describe("the /host channel", () => {
         expect(await host.send("host:end")).toEqual({ ok: true });
         expect(await host.send("host:newGame")).toEqual({ ok: true });
         expect(await host.last()).toEqual({ screen: "waiting" });
+    });
+
+    test("activation: asked about any time, but only done between games", async () => {
+        const host = await dashboard({ pin: "1357" });
+        expect(host.refused).toBeNull();
+        expect(await host.send("host:activation")).toMatchObject({ ok: true, activated: false });
+
+        game.reset();
+        expect(await host.send("host:activate", { code: "ABCD2345" })).toMatchObject({
+            ok: true,
+            problems: ["No cloud is set up."],
+        });
+        game.apply({ type: "load_exercise", package: await exercise() });
+        game.apply({ type: "open_lobby", sessionId: crypto.randomUUID(), settings: {} });
+        expect(await host.send("host:activate", { code: "ABCD2345" })).toEqual({
+            ok: false,
+            code: "wrong_state",
+        });
     });
 });

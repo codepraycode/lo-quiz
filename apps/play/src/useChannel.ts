@@ -12,7 +12,7 @@ export type Channel<State> = {
     /** Add to this device's clock to get the laptop's. */
     clockOffset: number;
     /** Sends a message and returns the console's reply, or null if none came. */
-    send: (event: string, payload?: object) => Promise<unknown>;
+    send: (event: string, payload?: object, waitMs?: number) => Promise<unknown>;
 };
 
 /** Connects to one of the console's channels and keeps its latest state. */
@@ -70,11 +70,11 @@ export function useChannel<State>(
         };
     }, [namespace, schema]);
 
-    const send = useCallback(async (event: string, payload: object = {}) => {
+    const send = useCallback(async (event: string, payload: object = {}, waitMs = 5000) => {
         // Socket.IO would queue it and send it later by itself. Sending late is our decision.
         if (!socket.current?.connected) return null;
         try {
-            return await socket.current.timeout(5000).emitWithAck(event, payload);
+            return await socket.current.timeout(waitMs).emitWithAck(event, payload);
         } catch {
             return null;
         }

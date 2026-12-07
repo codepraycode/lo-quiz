@@ -164,7 +164,7 @@ Registration is accepted in `lobby`, and in any later state before `ended` if la
 
 ## 4. Messages between the engine and the screens
 
-Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **2**); a mismatch is refused with `protocol_mismatch`.
+Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **3**); a mismatch is refused with `protocol_mismatch`.
 
 ### 4.1 Channels
 
@@ -204,6 +204,8 @@ A `state` message names its `screen`: `waiting`, `lobby`, `question_ready`, `que
 | `host:setPin` | dashboard on the laptop | `{ pin }` (4–6 digits) |
 | `host:exercises` | dashboard | `{}` → also `exercises` (files, with any problem), `wifiName` |
 | `host:openLobby` | dashboard | `{ file, settings }` |
+| `host:activation` | dashboard | `{}` → also `activated`, `problems`, `warnings` |
+| `host:activate` | dashboard, between games only (`wrong_state` otherwise) | `{ code }` → also `activated`, `problems`, `warnings` |
 | `host:setWifiName` | dashboard | `{ wifiName }` (up to 32 characters, remembered) |
 | `host:configure` | dashboard | `{ settings }`: all session settings (§2.3) |
 | `host:start`, `host:next`, `host:skip`, `host:pause`, `host:resume`, `host:end`, `host:newGame` | dashboard | `{}` |
@@ -253,7 +255,7 @@ HTTPS JSON under `/api/console` on the cloud app. Responses: `{ ok: true, data }
 
 The exact shapes are the Zod schemas in `packages/shared/src/console-api.ts`. Times are milliseconds since 1970. Heartbeat `groups` are `{ name, members }`, and join links must be web addresses (`onlineUrl` over HTTPS).
 
-**Error codes:** `invalid_payload`, `invalid_code` (wrong, used or expired), `ineligible`, `unauthorized` (missing or unknown credential), `device_mismatch`, `device_revoked`, `session_live`, `inconsistent_results`.
+**Error codes:** `invalid_payload`, `invalid_code` (wrong, used or expired), `ineligible`, `unauthorized` (missing or unknown credential), `device_mismatch`, `device_revoked`, `session_live`, `inconsistent_results`, `server_error`.
 
 ### 5.1 Activation and device registration
 
@@ -265,6 +267,9 @@ The exact shapes are the Zod schemas in `packages/shared/src/console-api.ts`. Ti
    - A system reports a little less memory than is fitted, so the reported figure is rounded up to whole gigabytes.
 4. On success the cloud returns a **credential** (`lqd_` + 32 random bytes, base64url) and stores only its SHA-256 hash with the fingerprint and profile.
 5. The credential is valid only with the matching fingerprint. A request with the right credential but a different fingerprint is refused (`device_mismatch`).
+
+- The host types the code on the game dashboard, before or after a game. Activating again replaces the laptop's earlier activation. An unactivated laptop can still play exercise files.
+- The console sends the credential only over HTTPS, except to a cloud on the same computer.
 
 ### 5.2 Start-up and offline grace
 

@@ -1,7 +1,9 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { createActivation } from "./activation";
 import { loadConfig } from "./config";
 import { openDatabase } from "./database";
+import { collectDeviceProfile } from "./device-profile";
 import { createGame } from "./game";
 import { lanAddress } from "./join-address";
 import { type Assets, createConsoleServer } from "./server";
@@ -19,7 +21,7 @@ function openBrowser(url: string) {
 }
 
 export function start(options: { assets?: Assets; version?: string; open?: boolean } = {}) {
-    const { port, dataDir } = loadConfig();
+    const { port, dataDir, cloudUrl } = loadConfig();
     const exercisesDir = join(dataDir, "exercises");
     mkdirSync(exercisesDir, { recursive: true });
 
@@ -34,12 +36,19 @@ export function start(options: { assets?: Assets; version?: string; open?: boole
         console.warn(`The saved data was damaged. It is kept at ${database.setAside}`);
     }
     const game = createGame({ log: database.log });
+    const activation = createActivation({
+        settings: database.settings,
+        cloudUrl,
+        profile: () =>
+            collectDeviceProfile({ dataDir, consoleVersion: options.version ?? "0.0.0-dev" }),
+    });
     const { http } = createConsoleServer({
         assets: options.assets,
         game,
         joinUrl,
         settings: database.settings,
         exercisesDir,
+        activation,
     });
     const url = `http://localhost:${port}`;
 

@@ -1,11 +1,12 @@
 import { type ExerciseFile, exercisesReplySchema } from "@lo-quiz/shared";
 import { useCallback, useEffect, useState } from "react";
 import { strings } from "../strings";
+import { CloudPanel } from "./CloudPanel";
 import { BUTTON, PANEL, PRIMARY, type Run } from "./ui";
 import { WifiName } from "./WifiName";
 
 type Props = {
-    send: (event: string, payload?: object) => Promise<unknown>;
+    send: (event: string, payload?: object, waitMs?: number) => Promise<unknown>;
     run: Run;
     busy: boolean;
 };
@@ -80,6 +81,7 @@ export function Setup({ send, run, busy }: Props) {
                     ))}
                 </ul>
             </section>
+            <CloudPanel send={send} />
         </div>
     );
 }

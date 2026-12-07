@@ -49,3 +49,5 @@ How to keep this file:
   Images can't be added yet.
 - Admins can approve, reject and send back questions, drag them into playing order, and mark an
   exercise ready.
+- Laptops can be activated: an admin makes a one-time code on the new Devices page, and the host
+  types it on the game dashboard. Admins can see, rename and revoke laptops.

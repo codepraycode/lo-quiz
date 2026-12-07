@@ -509,6 +509,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      activate_device: {
+        Args: {
+          p_code_hash: string
+          p_console_version: string
+          p_credential_hash: string
+          p_fingerprint_hash: string
+          p_name: string
+          p_profile: Json
+        }
+        Returns: string
+      }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       reorder_questions: {
         Args: { exercise: string; question_ids: string[] }

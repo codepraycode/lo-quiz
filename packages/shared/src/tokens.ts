@@ -30,17 +30,17 @@ export const colors = {
     iris: "#6C4CF0",
     marigold: "#F6B92B",
     emerald: "#1FB574",
+    /** Darker twins of the answer colours, for letters and shapes on their pale tints. */
+    rubyink: "#B42626",
+    irisink: "#4A2FC2",
 } as const;
 
-/**
- * The shapes and order are fixed by the spec (§2.2). `ink` is the colour of the shape on its tile,
- * chosen so each pair reads clearly.
- */
+/** The shapes and order are fixed by the spec (§2.2). */
 export const answerOptions = [
-    { label: "A", shape: "▲", color: "ruby", ink: "text-white" },
-    { label: "B", shape: "◆", color: "iris", ink: "text-white" },
-    { label: "C", shape: "●", color: "marigold", ink: "text-ink" },
-    { label: "D", shape: "■", color: "emerald", ink: "text-white" },
+    { label: "A", shape: "▲", color: "ruby" },
+    { label: "B", shape: "◆", color: "iris" },
+    { label: "C", shape: "●", color: "marigold" },
+    { label: "D", shape: "■", color: "emerald" },
 ] as const;
 
 /** Bundled with the screens (no Google Fonts: the room may be offline). */

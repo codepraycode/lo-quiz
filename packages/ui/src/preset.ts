@@ -8,6 +8,29 @@ import { colors, fonts, shadows } from "../../shared/src/tokens";
 const RAYS =
     "repeating-conic-gradient(from -90deg at 50% 100%, rgb(255 255 255 / 0.09) 0deg 5deg, transparent 5deg 10deg)";
 
+/**
+ * Film grain: a small tile of noise drawn once by the browser (an SVG filter inside a data
+ * address, so no file to download). `rgb` is the speckle colour as 0 to 1 values; `strength`
+ * is how visible it is. It gives flat colour a rough, printed-paper feel.
+ */
+function grain(rgb: [number, number, number], strength: number): string {
+    const [r, g, b] = rgb;
+    const svg =
+        "<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'>" +
+        "<filter id='n' color-interpolation-filters='sRGB'>" +
+        "<feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/>" +
+        `<feColorMatrix values='0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} 0 0 0 ${2 * strength} ${-0.8 * strength}'/>` +
+        "</filter><rect width='100%' height='100%' filter='url(#n)'/></svg>";
+    return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
+/** Dots on a fine grid: a quiet "graph paper" texture. */
+const dots = (colour: string) => `radial-gradient(${colour} 1px, transparent 1.6px)`;
+
+// Ink (#1B1446) specks on paper, white specks on the stage.
+const INK_GRAIN = grain([0.106, 0.078, 0.275], 0.16);
+const LIGHT_GRAIN = grain([1, 1, 1], 0.22);
+
 export const preset = {
     content: [],
     theme: {
@@ -16,12 +39,6 @@ export const preset = {
             fontFamily: fonts,
             boxShadow: shadows,
             backgroundImage: {
-                // The stage: royal indigo with a gold dawn along the bottom, and light rays.
-                dawn: `radial-gradient(90% 55% at 50% 118%, rgb(246 185 43 / 0.6), transparent 70%), ${RAYS}, linear-gradient(180deg, #190F63 0%, #2F1FA0 62%, #4B36D6 100%)`,
-                // A quieter dawn for the TV, whose rays stay out of the way of the text.
-                dusk: "radial-gradient(70% 40% at 50% 125%, rgb(246 185 43 / 0.35), transparent 70%), linear-gradient(180deg, #190F63 0%, #2F1FA0 100%)",
-                // Daylight pages: paper with two soft pools of colour.
-                wash: "radial-gradient(48rem 28rem at 105% -12%, rgb(246 185 43 / 0.22), transparent 60%), radial-gradient(40rem 26rem at -10% -8%, rgb(75 54 214 / 0.10), transparent 60%)",
                 goldleaf: "linear-gradient(180deg, #FFCB55 0%, #F6B92B 100%)",
             },
             keyframes: {
@@ -41,6 +58,33 @@ export const preset = {
         },
     },
     plugins: [
+        // The textured backgrounds. Written as utilities (not theme images) so each layer can have
+        // its own tile size.
+        plugin(({ addUtilities }) => {
+            addUtilities({
+                // Daylight pages: paper with grain, a dot grid and two soft pools of colour.
+                ".bg-wash": {
+                    backgroundImage: `${INK_GRAIN}, ${dots("rgb(27 20 70 / 0.07)")}, radial-gradient(48rem 28rem at 105% -12%, rgb(246 185 43 / 0.26), transparent 60%), radial-gradient(40rem 26rem at -10% -8%, rgb(75 54 214 / 0.12), transparent 60%)`,
+                    backgroundSize: "200px 200px, 24px 24px, auto, auto",
+                },
+                // The stage: royal indigo with a gold dawn along the bottom, light rays and grain.
+                ".bg-dawn": {
+                    backgroundImage: `${LIGHT_GRAIN}, ${dots("rgb(255 255 255 / 0.1)")}, radial-gradient(90% 55% at 50% 118%, rgb(246 185 43 / 0.6), transparent 70%), ${RAYS}, linear-gradient(180deg, #190F63 0%, #2F1FA0 62%, #4B36D6 100%)`,
+                    backgroundSize: "200px 200px, 26px 26px, auto, auto, auto",
+                },
+                // The TV: the same stage, without rays behind the text.
+                ".bg-dusk": {
+                    backgroundImage: `${LIGHT_GRAIN}, ${dots("rgb(255 255 255 / 0.07)")}, radial-gradient(70% 40% at 50% 125%, rgb(246 185 43 / 0.35), transparent 70%), linear-gradient(180deg, #190F63 0%, #2F1FA0 100%)`,
+                    backgroundSize: "200px 200px, 32px 32px, auto, auto",
+                },
+                // The darkest indigo, for footers and the edge around the TV.
+                ".bg-deep": {
+                    backgroundColor: colors.royal.deep,
+                    backgroundImage: `${LIGHT_GRAIN}, radial-gradient(60% 90% at 15% 0%, rgb(75 54 214 / 0.35), transparent 70%)`,
+                    backgroundSize: "200px 200px, auto",
+                },
+            });
+        }),
         plugin(({ addBase }) => {
             addBase({
                 ":root": { colorScheme: "light" },

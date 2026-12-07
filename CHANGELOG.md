@@ -91,7 +91,8 @@ How to keep this file:
 ### Changed
 
 - A new "Sunday morning" look across every screen: warm paper pages, a bright royal-blue stage on the TV, and gold light. The RCCG and YAYA logos now appear on the home page, the player screens, the TV, the host dashboard and the admin pages.
-- Answer buttons are easier to read: the letter and shape sit on a coloured tile (red, purple, gold, green), and the buttons press down when tapped.
+- Answer options are now ticket-stub slips: a solid colour strip down the edge, a pale tab with a big letter and a small shape, then the answer. They no longer look like coloured blocks, and press down when tapped.
+- Backgrounds have texture instead of flat colour: fine grain on the paper pages, grain, a dot grid and rays of light on the blue stage.
 - The Lo! Quiz laptop and the website now speak protocol 11 (the lobby carries the game PIN). Reload any open screens after updating.
 
 ### Fixed

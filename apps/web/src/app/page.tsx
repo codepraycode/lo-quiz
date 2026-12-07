@@ -244,7 +244,7 @@ export default async function HomePage() {
                 )}
             </main>
 
-            <footer className="bg-royal-deep text-white">
+            <footer className="bg-deep text-white">
                 <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-10">
                     <div className="flex items-center gap-4">
                         <Logos size="md" />

@@ -1,0 +1,14 @@
+preview console on 4747
+Could not keep the results for upload: ZodError: [
+  {
+    "origin": "string",
+    "code": "invalid_format",
+    "format": "guid",
+    "pattern": "/^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$/",
+    "path": [
+      "deviceId"
+    ],
+    "message": "Invalid GUID"
+  }
+]
+

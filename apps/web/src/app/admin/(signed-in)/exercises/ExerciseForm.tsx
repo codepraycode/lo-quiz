@@ -1,11 +1,12 @@
 "use client";
 
 import { EXERCISE_LIMITS } from "@lo-quiz/shared";
+import { button, FIELD } from "@lo-quiz/ui";
 import { type ReactNode, useActionState } from "react";
 import type { ExerciseField, ExerciseValues } from "@/lib/exercises";
 import type { ExerciseFormState } from "./actions";
 
-const INPUT = "w-full rounded-lg border border-white/25 bg-white/10 px-3 py-3 [color-scheme:dark]";
+const INPUT = `${FIELD} [color-scheme:dark]`;
 
 type Props = {
     action: (state: ExerciseFormState, form: FormData) => Promise<ExerciseFormState>;
@@ -76,11 +77,7 @@ export function ExerciseForm({ action, values, submitLabel }: Props) {
             </Field>
 
             <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-                <button
-                    type="submit"
-                    disabled={busy}
-                    className="rounded-lg bg-gold px-5 py-3 font-bold text-night disabled:opacity-60"
-                >
+                <button type="submit" disabled={busy} className={button("primary")}>
                     {busy ? "Saving…" : submitLabel}
                 </button>
                 {state.saved && !busy && <p role="status">Saved.</p>}

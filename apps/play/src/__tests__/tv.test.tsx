@@ -26,7 +26,7 @@ const lobby: Of<"lobby"> = {
     branding: { churchName: "Sample Parish" },
     registered: 7,
     groups: [{ name: "Lions", members: 4 }],
-    join: { url: "http://192.168.1.20:4747", wifiName: "Youth Wi-Fi" },
+    join: { url: "http://192.168.1.20:4747", wifiName: "Youth Wi-Fi", pin: null, site: null },
 };
 
 const closed: Of<"question_closed"> = {
@@ -80,7 +80,7 @@ describe("TV screens", () => {
     });
 
     test("without a network address there is no QR code", () => {
-        const screen = show({ ...lobby, join: { url: null, wifiName: "" } });
+        const screen = show({ ...lobby, join: { url: null, wifiName: "", pin: null, site: null } });
         expect(screen).not.toContain("<svg");
         expect(screen).toContain("Wi-Fi");
     });

@@ -24,7 +24,7 @@ export function PreflightView({ warnings }: { warnings: string[] }) {
     if (warnings.length === 0) return null;
     return (
         <section className={`${PANEL} space-y-2`}>
-            <h2 className="text-lg font-semibold text-gold">
+            <h2 className="font-display text-lg font-bold text-gold">
                 {strings.dashboard.preflightHeading}
             </h2>
             {warnings.map((warning) => (

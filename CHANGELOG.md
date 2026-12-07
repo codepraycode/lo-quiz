@@ -20,6 +20,8 @@ How to keep this file:
 
 ### Added
 
+- Game PIN: when a quiz is on in the cloud, the TV and the host dashboard show a six-digit PIN, and students can type it on the Lo! Quiz home page to find their room's quiz.
+- A real home page, with a game PIN box, how it works, and the quizzes that are live.
 - Project foundations: console, game screens, cloud app and shared rules in one repository.
 - Shared rules for Nigerian phone numbers, full names, group scoring, rounding and dense ranking.
 - Console program that serves the game screens, answers `/health` and checks the protocol version.
@@ -85,6 +87,13 @@ How to keep this file:
   says so, instead of refusing to start. It still refuses if Lo! Quiz is already running.
 - Reports for each game on the cloud: participation, group results, most-missed questions and
   performance by category, on one page with a CSV download for each.
+
+### Changed
+
+- A new look across every screen: phones, the TV, the host dashboard, the cloud admin pages and the
+  teachers' question page share one design, with calmer surfaces, clearer type and one gold accent.
+- Answer buttons are easier to read: the letter and shape sit on a tile, and the buttons press down when tapped.
+- The Lo! Quiz laptop and the website now speak protocol 11 (the lobby carries the game PIN). Reload any open screens after updating.
 
 ### Fixed
 

@@ -9,8 +9,8 @@ export default async function BrandingPage() {
 
     return (
         <>
-            <h1 className="font-display text-2xl font-bold">Church</h1>
-            <p className="mt-2 opacity-70">
+            <h1 className="font-display text-3xl font-bold tracking-tight">Church</h1>
+            <p className="mt-2 text-mist">
                 The name shows on the TV while people join. It is needed before an exercise can be
                 marked ready.
             </p>

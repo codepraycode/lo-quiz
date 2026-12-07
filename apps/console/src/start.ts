@@ -76,6 +76,7 @@ export async function start(options: Options = {}) {
         resultsDir: join(dataDir, "results"),
         preflight: createPreflight({ dataDir, wantedPort, port }),
         version,
+        siteHost: new URL(cloudUrl).host,
     });
     const url = `http://localhost:${port}`;
 

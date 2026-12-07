@@ -30,7 +30,7 @@ export default function Tv() {
             {notice && (
                 <p
                     role="status"
-                    className="absolute inset-x-0 bottom-0 bg-night py-3 text-center text-[32px] text-gold"
+                    className="absolute inset-x-0 bottom-0 bg-night/95 py-3 text-center text-[32px] text-gold"
                 >
                     {notice}
                 </p>

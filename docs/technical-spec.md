@@ -15,6 +15,7 @@ What builders need to implement Lo! Quiz correctly. The product brief explains *
 | Participant | A student registered in a session: full name + Nigerian phone number. |
 | Group | A team inside a session (Group A, B, C…). Every participant is in exactly one group. |
 | Host | Whoever runs the game dashboard on the day, authenticated by a host PIN. |
+| Game PIN | Six digits that find a live session from the website (§2.10). Not the same as the host PIN. |
 | Admin | A Sunday School leader with an account on the admin dashboard. |
 | Teacher | Anyone submitting questions through an exercise's submission link. No account. |
 | Console | The Lo! Quiz program running on a laptop (engine + local screens + bridge). |
@@ -141,6 +142,15 @@ Changing settings during a session:
 | Memory verse | optional, ≤ 500 characters |
 | Fewest and most groups | 1–100, the most not below the fewest (defaults 2 and 20) |
 
+### 2.10 Game PIN
+
+A game PIN takes a student from the Lo! Quiz website to the quiz that is on in their room.
+
+- Six digits, never starting with 0. It is worked out from the session's id (`gamePin` in `packages/shared`), so it is the same on every screen and survives a laptop restart.
+- A PIN is not a password. It only finds a live quiz, and tells the student no more than the join page does (§6.4). Two live quizzes may share a PIN by chance (about 1 in 900,000): the student is then shown both and chooses.
+- It is shown only when the cloud can find the quiz, that is, the laptop is activated and the exercise was downloaded from the cloud. The lobby on the TV and the dashboard then show the PIN and the website to type it on. Otherwise they show the QR code and address alone, so a PIN that wouldn't work is never shown.
+- A student may type it as `482 913`, `482-913` or `482913`.
+
 ---
 
 ## 3. Game states
@@ -167,7 +177,7 @@ Registration is accepted in `lobby`, and in any later state before `ended` if la
 
 ## 4. Messages between the engine and the screens
 
-Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **10**); a mismatch is refused with `protocol_mismatch`.
+Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **11**); a mismatch is refused with `protocol_mismatch`.
 
 ### 4.1 Channels
 
@@ -195,7 +205,7 @@ A `state` message names its `screen`: `waiting`, `lobby`, `question_ready`, `que
 - The TV never gets anything about a person. A phone gets its own details under `you`, and nothing about anyone else.
 - `correct` is present only when it may be shown: after the question closes in `answer_and_stats`, and always (for scored questions) on the dashboard.
 - The TV's lobby and question screens carry `sound`, the TV sound setting (§2.3).
-- Lobby screens carry `join: { url, wifiName }` for the TV and dashboard.
+- Lobby screens carry `join: { url, wifiName, pin, site }` for the TV and dashboard. `pin` (the game PIN, §2.10) and `site` (the website to type it on) are both `null` when the cloud can't find the quiz.
 
 **Screens → console.** Every message is acknowledged with `{ ok: true }` or `{ ok: false, code }`.
 
@@ -265,10 +275,10 @@ HTTPS JSON under `/api/console` on the cloud app. Responses: `{ ok: true, data }
 | `GET /exercises` | Choosing an exercise | → `[{ id, title, date, questionCount, packageVersion }]` (exercises marked ready) |
 | `GET /exercises/{id}/package` | Download | → `{ packageVersion, exercise, questions[], branding }`; image links are signed, valid 10 minutes; the console saves the files locally |
 | `POST /sessions` | Lobby opens | `{ exerciseId, sessionId, settings }` → `{ accepted }`; `409 session_live` if another session is live for that exercise |
-| `POST /sessions/{id}/heartbeat` | Every 5 s in the lobby, between questions and while paused | `{ phase, wifiName, localUrl, onlineUrl?, lobbyOpen, registered, groups[] }` → `{}` |
+| `POST /sessions/{id}/heartbeat` | Every 5 s in the lobby, between questions and while paused | `{ phase, wifiName, localUrl, onlineUrl?, pin?, lobbyOpen, registered, groups[] }` → `{}` |
 | `POST /sessions/{id}/results` | Game ends | full results record (§5.4) → `{ received: true }` |
 
-The exact shapes are the Zod schemas in `packages/shared/src/console-api.ts`. Times are milliseconds since 1970. Heartbeat `groups` are `{ name, members }`, and join links must be web addresses (`onlineUrl` over HTTPS).
+The exact shapes are the Zod schemas in `packages/shared/src/console-api.ts`. Times are milliseconds since 1970. Heartbeat `groups` are `{ name, members }`, `pin` is the game PIN (§2.10; left out by older laptops, which can't then be found by PIN), and join links must be web addresses (`onlineUrl` over HTTPS).
 
 **Live status.** Only an activated laptop playing a downloaded exercise reports. Nothing is sent from the get-ready countdown until the question has closed. A failed send waits 30 s, and none of it can delay or stop a game. When the game ends, one last heartbeat says `ended`. `POST /sessions` first ends any session of that exercise not heard from for 150 s, so a laptop that died doesn't block the next one.
 
@@ -351,7 +361,7 @@ One Next.js app (App Router) on Vercel.
 
 | Route | Access | Purpose |
 | --- | --- | --- |
-| `/` | Public | What Lo! Quiz is; link to join |
+| `/` | Public | Landing page: what Lo! Quiz is, the game PIN box, quizzes that are live |
 | `/join` | Public | Live quiz status, Wi-Fi name, Join and Join online buttons |
 | `/submit/[token]` | Anyone with the link | Teachers' question submission |
 | `/admin/login` | Public | Admin sign-in |
@@ -366,6 +376,7 @@ One Next.js app (App Router) on Vercel.
 | `/api/console/*` | Device credential | §5 |
 | `/api/submit/[token]` | Submission token | Create and edit own submissions |
 | `/api/join/status` | Public | Live quiz info for `/join` |
+| `/api/join/pin/[pin]` | Public | The live quizzes with that game PIN (§6.4) |
 
 ### 6.2 Access
 
@@ -390,6 +401,7 @@ One Next.js app (App Router) on Vercel.
 - Live: title, Wi-Fi name, "Connect to the Wi-Fi *name* first", **Join** (link to the laptop's local address), and **Join online** (ngrok link) if present, with a note to tap "Visit Site" on ngrok's warning page.
 - The page doesn't test whether the phone can reach the laptop: browsers block an `https` page from calling an `http` address.
 - `GET /api/join/status` returns `{ quizzes: [{ title, wifiName, localUrl, onlineUrl? }] }` and nothing else.
+- The home page (`/`) has a game PIN box. It calls `GET /api/join/pin/{pin}`, which returns the same shape for the live quizzes whose PIN matches (usually one, possibly none), or `400` if the PIN can't be one. The student then sees the same card as on `/join`: the Wi-Fi to join first, and **Join**. The PIN never appears in either response.
 
 ### 6.5 Transcripts and reports
 

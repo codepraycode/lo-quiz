@@ -104,11 +104,11 @@ export function CloudView({ status, code, setCode, busy, failed, activate, check
                 </p>
             )}
             <details>
-                <summary className="cursor-pointer text-lg font-semibold">
+                <summary className="cursor-pointer font-display text-lg font-bold">
                     {text.cloud}
                     <span
                         className={`block text-sm font-normal ${
-                            blocked ? "text-coral" : "opacity-70"
+                            blocked ? "text-coral" : "text-mist"
                         }`}
                     >
                         {summary}
@@ -128,13 +128,13 @@ export function CloudView({ status, code, setCode, busy, failed, activate, check
                     <form className="space-y-3" onSubmit={activate}>
                         {/* A blocked laptop's heading already says what to do. */}
                         {!blocked && (
-                            <p className="text-sm opacity-70">
+                            <p className="text-sm text-mist">
                                 {status.activated ? text.activateAgain : text.activateHelp}
                             </p>
                         )}
                         <div className="flex items-end gap-2">
                             <label className="flex-1 space-y-1">
-                                <span className="text-sm opacity-70">{text.code}</span>
+                                <span className="text-sm text-mist">{text.code}</span>
                                 <input
                                     className={`${FIELD} font-mono uppercase tracking-widest`}
                                     name="code"

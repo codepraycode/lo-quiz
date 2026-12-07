@@ -12,31 +12,40 @@ type Props = {
 /** Groups only, never a person. Fits 20 rows. */
 export function Standings({ standings, scores }: Props) {
     return (
-        <table className="w-full table-fixed border-separate border-spacing-y-0.5 text-[32px] leading-tight">
-            <thead className="text-left opacity-70">
-                <tr>
-                    <th className="w-20 font-normal">#</th>
-                    <th className="font-normal">{strings.group}</th>
-                    {scores && (
-                        <th className="w-36 text-right font-normal">{strings.thisQuestion}</th>
-                    )}
-                    <th className="w-40 pr-4 text-right font-normal">{strings.total}</th>
-                </tr>
-            </thead>
-            <tbody className="tabular-nums">
-                {standings.map((row) => (
-                    <tr key={row.groupIndex} className="bg-white/10">
-                        <td className="pl-4 font-bold text-gold">{row.position}</td>
-                        <td className="truncate">{row.name}</td>
+        <div className="rounded-[32px] border border-white/10 bg-surface/90 p-6 shadow-raised">
+            <table className="w-full table-fixed border-separate border-spacing-y-1 text-[32px] leading-tight">
+                <thead className="text-left text-[26px] uppercase tracking-wider text-mist">
+                    <tr>
+                        <th className="w-20 pl-4 font-medium">#</th>
+                        <th className="font-medium">{strings.group}</th>
                         {scores && (
-                            <td className="text-right opacity-80">
-                                {formatScore(scores[row.groupIndex] ?? null)}
-                            </td>
+                            <th className="w-36 text-right font-medium">{strings.thisQuestion}</th>
                         )}
-                        <td className="pr-4 text-right font-bold">{formatScore(row.total)}</td>
+                        <th className="w-40 pr-4 text-right font-medium">{strings.total}</th>
                     </tr>
-                ))}
-            </tbody>
-        </table>
+                </thead>
+                <tbody className="tabular-nums">
+                    {standings.map((row) => (
+                        <tr
+                            key={row.groupIndex}
+                            className={
+                                row.position === 1
+                                    ? "bg-gold/15 [&>td:first-child]:rounded-l-xl [&>td:last-child]:rounded-r-xl"
+                                    : "bg-white/[0.06] [&>td:first-child]:rounded-l-xl [&>td:last-child]:rounded-r-xl"
+                            }
+                        >
+                            <td className="py-1 pl-4 font-bold text-gold">{row.position}</td>
+                            <td className="truncate">{row.name}</td>
+                            {scores && (
+                                <td className="text-right text-mist">
+                                    {formatScore(scores[row.groupIndex] ?? null)}
+                                </td>
+                            )}
+                            <td className="pr-4 text-right font-bold">{formatScore(row.total)}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
     );
 }

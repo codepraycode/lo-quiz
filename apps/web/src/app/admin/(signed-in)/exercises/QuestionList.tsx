@@ -1,3 +1,4 @@
+import { button } from "@lo-quiz/ui";
 import Link from "next/link";
 import { TYPE_NAMES, toQuestionValues } from "@/lib/questions";
 import type { QuestionStatus } from "@/lib/review";
@@ -31,7 +32,7 @@ export function QuestionList({ exerciseId, exerciseStatus, questions }: Props) {
                 >
                     {question.prompt}
                 </Link>
-                <p className="text-sm opacity-70">
+                <p className="text-sm text-mist">
                     {TYPE_NAMES[type]}
                     {question.submitter_name && ` · from ${question.submitter_name}`}
                 </p>
@@ -58,19 +59,16 @@ export function QuestionList({ exerciseId, exerciseStatus, questions }: Props) {
         <section className="mt-10 space-y-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="font-display text-xl font-bold">Questions</h2>
-                <Link
-                    href={`${page}?question=new`}
-                    className="rounded-lg bg-gold px-4 py-2 font-bold text-night"
-                >
+                <Link href={`${page}?question=new`} className={button("primary")}>
                     New question
                 </Link>
             </div>
-            {questions.length === 0 && <p className="opacity-70">No questions yet.</p>}
+            {questions.length === 0 && <p className="text-mist">No questions yet.</p>}
 
             {pending.length > 0 && (
                 <div>
                     <h3 className="font-bold text-gold">Waiting for review ({pending.length})</h3>
-                    <ul className="mt-2 divide-y divide-white/15">
+                    <ul className="mt-2 divide-y divide-white/[0.08]">
                         {pending.map((question) => (
                             <li key={question.id} className="space-y-2 py-3">
                                 {details(question)}
@@ -118,7 +116,7 @@ export function QuestionList({ exerciseId, exerciseStatus, questions }: Props) {
                     <summary className="cursor-pointer font-bold">
                         Rejected ({rejected.length})
                     </summary>
-                    <ul className="mt-2 divide-y divide-white/15">
+                    <ul className="mt-2 divide-y divide-white/[0.08]">
                         {rejected.map((question) => (
                             <li key={question.id} className="space-y-2 py-3">
                                 {details(question)}

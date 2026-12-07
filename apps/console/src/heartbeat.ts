@@ -2,7 +2,12 @@
 // reports: nothing here can delay or stop a game, and nothing is sent while a question is open
 // or about to open.
 
-import { HEARTBEAT, type heartbeatRequestSchema, openSessionResponseSchema } from "@lo-quiz/shared";
+import {
+    gamePin,
+    HEARTBEAT,
+    type heartbeatRequestSchema,
+    openSessionResponseSchema,
+} from "@lo-quiz/shared";
 import type { z } from "zod";
 import type { Cloud } from "./cloud";
 import type { GameState } from "./engine/types";
@@ -38,6 +43,7 @@ function bodyFor(state: LiveState, localUrl: string, wifiName: string): Body {
         phase,
         wifiName,
         localUrl,
+        pin: gamePin(state.sessionId),
         lobbyOpen: inLobby || settings.lateJoining,
         registered: here.length,
         groups: settings.groupNames.map((name, index) => ({

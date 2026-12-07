@@ -20,9 +20,9 @@ export default async function AdminPage() {
 
     return (
         <>
-            <h1 className="font-display text-2xl font-bold">Exercises</h1>
+            <h1 className="font-display text-3xl font-bold tracking-tight">Exercises</h1>
             {churchName === null && (
-                <p role="alert" className="mt-4 rounded-lg border border-gold p-4">
+                <p role="alert" className="mt-4 rounded-2xl border border-gold/40 bg-gold/10 p-5">
                     <Link href="/admin/branding" className="font-bold text-gold underline">
                         Set the church name
                     </Link>
@@ -30,7 +30,7 @@ export default async function AdminPage() {
                 </p>
             )}
 
-            <details className="mt-4 rounded-lg border border-white/15 p-4">
+            <details className="mt-4 rounded-2xl border border-white/10 bg-surface p-5 shadow-card">
                 <summary className="cursor-pointer font-bold text-gold">New exercise</summary>
                 <div className="mt-4">
                     <ExerciseForm
@@ -42,9 +42,9 @@ export default async function AdminPage() {
             </details>
 
             {exercises.length === 0 ? (
-                <p className="mt-6 opacity-70">No exercises yet. Create the first one above.</p>
+                <p className="mt-6 text-mist">No exercises yet. Create the first one above.</p>
             ) : (
-                <ul className="mt-6 divide-y divide-white/15">
+                <ul className="mt-6 divide-y divide-white/[0.08]">
                     {exercises.map((exercise) => (
                         <li key={exercise.id}>
                             <Link
@@ -52,7 +52,7 @@ export default async function AdminPage() {
                                 className="flex flex-wrap items-baseline justify-between gap-2 py-3"
                             >
                                 <span className="break-words font-bold">{exercise.title}</span>
-                                <span className="opacity-70">
+                                <span className="text-mist">
                                     {showDate(exercise.exercise_date)}
                                     {exercise.lesson_no !== null &&
                                         ` · Lesson ${exercise.lesson_no}`}

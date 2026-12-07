@@ -1,4 +1,4 @@
-import { fitScale, STAGE } from "@lo-quiz/ui";
+import { button, fitScale, STAGE } from "@lo-quiz/ui";
 import { type ReactNode, useEffect, useState } from "react";
 import { strings } from "../strings";
 
@@ -26,7 +26,7 @@ export function Stage({ children }: { children: ReactNode }) {
     return (
         <div className="fixed inset-0 overflow-hidden bg-night">
             <div
-                className="absolute left-1/2 top-1/2 overflow-hidden font-body"
+                className="absolute left-1/2 top-1/2 overflow-hidden bg-aurora font-body"
                 style={{
                     width: STAGE.width,
                     height: STAGE.height,
@@ -38,7 +38,7 @@ export function Stage({ children }: { children: ReactNode }) {
             {!full && (
                 <button
                     type="button"
-                    className="absolute bottom-3 right-3 rounded-lg bg-white/10 px-4 py-2 text-sm"
+                    className={`${button("soft", "sm")} absolute bottom-3 right-3`}
                     onClick={() => document.documentElement.requestFullscreen?.().catch(() => {})}
                 >
                     ⛶ {strings.fullscreen}

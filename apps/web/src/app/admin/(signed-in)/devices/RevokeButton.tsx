@@ -1,5 +1,6 @@
 "use client";
 
+import { button } from "@lo-quiz/ui";
 import { useState, useTransition } from "react";
 
 type Props = { name: string; revoke: () => Promise<string | null> };
@@ -27,7 +28,7 @@ export function RevokeButton({ name, revoke }: Props) {
                 onClick={run}
                 disabled={busy}
                 aria-label={`Revoke ${name}`}
-                className="rounded-lg bg-white/15 px-3 py-2 disabled:opacity-50"
+                className={button("soft", "sm")}
             >
                 Revoke
             </button>

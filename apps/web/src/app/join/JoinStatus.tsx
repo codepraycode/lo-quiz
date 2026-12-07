@@ -1,9 +1,9 @@
 "use client";
 
 import { HEARTBEAT, joinStatusSchema, type JoinStatus as Status } from "@lo-quiz/shared";
+import { NOTICE_BAD } from "@lo-quiz/ui";
 import { useEffect, useState } from "react";
-
-const BUTTON = "block rounded-lg px-5 py-4 text-center text-lg font-bold";
+import { QuizCard } from "./QuizCard";
 
 /** Shows what is live, and asks again every few seconds. */
 export function JoinStatus({ first }: { first: Status | null }) {
@@ -42,48 +42,18 @@ export function JoinStatus({ first }: { first: Status | null }) {
     const quizzes = status?.quizzes ?? [];
 
     return (
-        <div className="space-y-6" aria-live="polite">
+        <div className="space-y-4" aria-live="polite">
             {quizzes.length === 0 && (
-                <p>
+                <p className="rounded-2xl border border-dashed border-white/15 p-5 text-mist">
                     {status ? "No quiz is live right now." : "Checking for a live quiz…"} This page
                     checks again by itself.
                 </p>
             )}
             {quizzes.map((quiz) => (
-                <section
-                    key={`${quiz.localUrl} ${quiz.title}`}
-                    className="space-y-3 rounded-lg border border-white/15 p-4"
-                >
-                    <h2 className="break-words font-display text-2xl font-bold">{quiz.title}</h2>
-                    <p>
-                        {quiz.wifiName ? (
-                            <>
-                                Connect to the Wi-Fi{" "}
-                                <strong className="break-all">{quiz.wifiName}</strong> first, then
-                                tap Join.
-                            </>
-                        ) : (
-                            "Connect to the Wi-Fi in the room first, then tap Join."
-                        )}
-                    </p>
-                    <a href={quiz.localUrl} className={`${BUTTON} bg-gold text-night`}>
-                        Join
-                    </a>
-                    {quiz.onlineUrl && (
-                        <>
-                            <a href={quiz.onlineUrl} className={`${BUTTON} bg-white/15`}>
-                                Join online
-                            </a>
-                            <p className="text-sm opacity-70">
-                                Join online uses your own data. If a warning page appears, tap
-                                “Visit Site”.
-                            </p>
-                        </>
-                    )}
-                </section>
+                <QuizCard key={`${quiz.localUrl} ${quiz.title}`} quiz={quiz} />
             ))}
             {offline && (
-                <p role="status" className="text-coral">
+                <p role="status" className={NOTICE_BAD}>
                     Can't reach the internet. Check your connection.
                 </p>
             )}

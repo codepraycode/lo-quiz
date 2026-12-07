@@ -1,5 +1,5 @@
-import { formatScore } from "@lo-quiz/shared";
-import { AnswerOption } from "@lo-quiz/ui";
+import { formatGamePin, formatScore } from "@lo-quiz/shared";
+import { AnswerOption, EYEBROW, INSET } from "@lo-quiz/ui";
 import { useSecondsLeft } from "../countdown";
 import { strings } from "../strings";
 import type { Session } from "./controls";
@@ -16,18 +16,20 @@ type TableProps = {
 function Standings({ standings, scores }: TableProps) {
     return (
         <table className="w-full text-left tabular-nums">
-            <thead className="text-sm opacity-60">
+            <thead className="text-xs uppercase tracking-wider text-mist">
                 <tr>
-                    <th className="w-10 font-normal">#</th>
-                    <th className="font-normal">{strings.group}</th>
-                    {scores && <th className="text-right font-normal">{strings.thisQuestion}</th>}
-                    <th className="text-right font-normal">{strings.total}</th>
+                    <th className="w-10 pb-1 font-medium">#</th>
+                    <th className="pb-1 font-medium">{strings.group}</th>
+                    {scores && (
+                        <th className="pb-1 text-right font-medium">{strings.thisQuestion}</th>
+                    )}
+                    <th className="pb-1 text-right font-medium">{strings.total}</th>
                 </tr>
             </thead>
             <tbody>
                 {standings.map((row) => (
-                    <tr key={row.groupIndex} className="border-t border-white/10">
-                        <td className="font-bold text-gold">{row.position}</td>
+                    <tr key={row.groupIndex} className="border-t border-white/[0.08]">
+                        <td className="py-2 font-bold text-gold">{row.position}</td>
                         <td className="break-words">{row.name}</td>
                         {scores && (
                             <td className="text-right">
@@ -77,7 +79,7 @@ function Options({ options, correct, counts }: OptionsProps) {
 
 function Countdown({ until, clockOffset }: { until: number; clockOffset: number }) {
     return (
-        <span className="text-3xl font-bold tabular-nums text-gold">
+        <span className="font-display text-3xl font-bold tabular-nums text-gold">
             {useSecondsLeft(until, clockOffset)}
         </span>
     );
@@ -91,11 +93,23 @@ export function LiveView({ state, clockOffset, run }: Props) {
         case "lobby":
             return (
                 <section className={`${PANEL} space-y-4`}>
-                    <h2 className="text-xl font-semibold">{state.exercise.title}</h2>
-                    <p>
-                        {strings.joined(state.registered)}
-                        {state.join?.url && <span className="opacity-70"> · {state.join.url}</span>}
-                    </p>
+                    <h2 className="font-display text-2xl font-bold">{state.exercise.title}</h2>
+                    {state.join?.pin && (
+                        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gold/30 bg-gold/[0.07] p-4">
+                            <div>
+                                <p className={EYEBROW}>{strings.gamePin}</p>
+                                <p className="font-display text-5xl font-bold tabular-nums tracking-[0.12em] text-gold">
+                                    {formatGamePin(state.join.pin)}
+                                </p>
+                            </div>
+                            {state.join.site && (
+                                <p className="max-w-xs text-sm text-mist">
+                                    {strings.gamePinAt(state.join.site)}
+                                </p>
+                            )}
+                        </div>
+                    )}
+                    <p className="text-lg font-semibold">{strings.joined(state.registered)}</p>
                     <WifiName
                         key={state.join?.wifiName}
                         saved={state.join?.wifiName ?? ""}
@@ -105,7 +119,7 @@ export function LiveView({ state, clockOffset, run }: Props) {
                         {state.groups.map((group) => (
                             <li
                                 key={group.name}
-                                className="flex justify-between gap-2 rounded-lg bg-white/5 px-3 py-2"
+                                className={`${INSET} flex justify-between gap-2 px-3 py-2`}
                             >
                                 <span className="min-w-0 break-words">{group.name}</span>
                                 <span className="font-bold">{group.members}</span>
@@ -117,7 +131,7 @@ export function LiveView({ state, clockOffset, run }: Props) {
         case "question_ready":
             return (
                 <section className={`${PANEL} flex items-center justify-between`}>
-                    <h2 className="text-xl font-semibold">
+                    <h2 className="font-display text-xl font-bold">
                         {strings.questionOf(state.index + 1, state.total)}
                     </h2>
                     {state.startsAt !== undefined && (
@@ -132,7 +146,7 @@ export function LiveView({ state, clockOffset, run }: Props) {
                         <span>{strings.questionOf(state.index + 1, state.total)}</span>
                         <Countdown until={state.endsAt} clockOffset={clockOffset} />
                     </p>
-                    <h2 className="break-words text-xl font-semibold">{state.prompt}</h2>
+                    <h2 className="break-words font-display text-xl font-bold">{state.prompt}</h2>
                     <Options options={state.options} correct={state.correct} />
                     <p className="font-semibold">
                         {strings.answered(state.answered, state.eligible)}
@@ -161,7 +175,7 @@ export function LiveView({ state, clockOffset, run }: Props) {
                         {strings.questionOf(state.index + 1, state.total)}
                         {state.skipped && <span className="text-gold"> · {strings.skipped}</span>}
                     </p>
-                    <h2 className="break-words text-xl font-semibold">{state.prompt}</h2>
+                    <h2 className="break-words font-display text-xl font-bold">{state.prompt}</h2>
                     <Options
                         options={state.options}
                         correct={state.correct}
@@ -173,7 +187,7 @@ export function LiveView({ state, clockOffset, run }: Props) {
         case "ended":
             return (
                 <section className={`${PANEL} space-y-3`}>
-                    <h2 className="text-xl font-semibold">{strings.finalResults}</h2>
+                    <h2 className="font-display text-xl font-bold">{strings.finalResults}</h2>
                     <Standings standings={state.standings} />
                 </section>
             );

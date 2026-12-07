@@ -1,4 +1,5 @@
 import { formatScore } from "@lo-quiz/shared";
+import { button } from "@lo-quiz/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -7,7 +8,7 @@ import { getExerciseDetails, getResults } from "@/lib/session-results";
 import { createClient } from "@/lib/supabase/server";
 import { showTime } from "@/lib/transcript";
 
-const BUTTON = "rounded-lg bg-white/15 px-4 py-2";
+const BUTTON = button("soft");
 
 export default async function ExerciseResultsPage({
     params,
@@ -25,13 +26,16 @@ export default async function ExerciseResultsPage({
 
     return (
         <section className="space-y-4">
-            <Link href={`/admin/exercises/${id.data}`} className="underline opacity-70">
+            <Link
+                href={`/admin/exercises/${id.data}`}
+                className="text-sm text-mist transition hover:text-white"
+            >
                 ← Back to the exercise
             </Link>
-            <h1 className="break-words font-display text-2xl font-bold">
+            <h1 className="break-words font-display text-3xl font-bold tracking-tight">
                 Results: {exercise.title}
             </h1>
-            <p className="opacity-70">
+            <p className="text-mist">
                 {results.length === 0 ? "No results yet. " : "A game missing? "}A laptop sends its
                 results by itself when it has internet, or you can{" "}
                 <Link href="/admin/results" className="underline">
@@ -47,15 +51,15 @@ export default async function ExerciseResultsPage({
                 return (
                     <section
                         key={record.sessionId}
-                        className="space-y-3 rounded-lg border border-white/15 p-4"
+                        className="space-y-3 rounded-2xl border border-white/10 bg-surface p-5 shadow-card"
                     >
-                        <h2 className="font-bold">
+                        <h2 className="font-display text-lg font-bold">
                             Played {showTime(record.startedAt)} ·{" "}
                             {players.length === 1
                                 ? "1 participant"
                                 : `${players.length} participants`}
                         </h2>
-                        <ol className="divide-y divide-white/15">
+                        <ol className="divide-y divide-white/[0.08]">
                             {record.groupResults.map((result) => (
                                 <li key={result.groupIndex} className="flex gap-3 py-2">
                                     <span className="w-8">{result.position}.</span>
@@ -83,7 +87,7 @@ export default async function ExerciseResultsPage({
                             >
                                 Reports for this game
                             </Link>{" "}
-                            <span className="opacity-70">
+                            <span className="text-mist">
                                 (participation, groups, most-missed, categories)
                             </span>
                         </p>
@@ -91,13 +95,13 @@ export default async function ExerciseResultsPage({
                             <summary className="cursor-pointer py-2">
                                 Individual transcripts ({players.length})
                             </summary>
-                            <ul className="divide-y divide-white/15">
+                            <ul className="divide-y divide-white/[0.08]">
                                 {players.map((player) => (
                                     <li key={player.id} className="flex items-center gap-3 py-2">
                                         <span className="min-w-0 flex-1 break-words">
                                             {player.fullName}
                                             {/* Tells apart two students with one name. */}
-                                            <span className="block text-sm opacity-70">
+                                            <span className="block text-sm text-mist">
                                                 {player.phone}
                                             </span>
                                         </span>
@@ -105,7 +109,7 @@ export default async function ExerciseResultsPage({
                                             href={`${base}/${player.id}`}
                                             download
                                             aria-label={`Download ${player.fullName}'s transcript`}
-                                            className="rounded-lg bg-white/15 px-3 py-2"
+                                            className={button("soft", "sm")}
                                         >
                                             PDF
                                         </a>

@@ -21,7 +21,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
     return (
         // biome-ignore lint/a11y/noLabelWithoutControl: the control is passed in as a child.
         <label className="block space-y-1">
-            <span className="text-sm opacity-70">{label}</span>
+            <span className="text-sm text-mist">{label}</span>
             {children}
         </label>
     );

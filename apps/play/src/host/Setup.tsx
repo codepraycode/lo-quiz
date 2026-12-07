@@ -53,13 +53,13 @@ export function Setup({ send, run, busy }: Props) {
             </section>
             <section className={`${PANEL} space-y-3`}>
                 <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-semibold">{text.chooseExercise}</h2>
+                    <h2 className="font-display text-lg font-bold">{text.chooseExercise}</h2>
                     <button type="button" className={BUTTON} onClick={refresh}>
                         {text.refresh}
                     </button>
                 </div>
                 {exercises?.length === 0 && (
-                    <p className="opacity-70">
+                    <p className="text-mist">
                         {text.noExercises} {text.noExercisesHelp}
                     </p>
                 )}
@@ -67,7 +67,7 @@ export function Setup({ send, run, busy }: Props) {
                     {exercises?.map((exercise) => (
                         <li
                             key={`${exercise.downloaded}:${exercise.file}`}
-                            className="flex items-center justify-between gap-3 rounded-lg bg-white/5 p-3"
+                            className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.04] p-3"
                         >
                             <div className="min-w-0 break-words">
                                 {"problem" in exercise ? (
@@ -78,7 +78,7 @@ export function Setup({ send, run, busy }: Props) {
                                 ) : (
                                     <>
                                         <p className="font-semibold">{exercise.title}</p>
-                                        <p className="text-sm opacity-70">
+                                        <p className="text-sm text-mist">
                                             {exercise.date} ·{" "}
                                             {text.questions(exercise.questionCount)}
                                         </p>

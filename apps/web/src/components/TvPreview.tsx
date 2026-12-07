@@ -36,7 +36,7 @@ export function TvPreview(props: ComponentProps<typeof QuestionView>) {
                     <QuestionView {...props} />
                 </div>
             </div>
-            <figcaption className="mt-1 text-sm opacity-70">How the TV will show it</figcaption>
+            <figcaption className="mt-1 text-sm text-mist">How the TV will show it</figcaption>
         </figure>
     );
 }

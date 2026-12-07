@@ -1,6 +1,7 @@
 "use client";
 
 import { answerOptions, QUESTION_CATEGORIES, QUESTION_LIMITS } from "@lo-quiz/shared";
+import { button, FIELD } from "@lo-quiz/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -17,8 +18,8 @@ import {
 import { PictureField } from "./PictureField";
 import { TvPreview } from "./TvPreview";
 
-const INPUT = "w-full rounded-lg border border-white/25 bg-white/10 px-3 py-3 [color-scheme:dark]";
-const SMALL_BUTTON = "rounded-lg bg-white/15 px-3 py-2";
+const INPUT = `${FIELD} [color-scheme:dark]`;
+const SMALL_BUTTON = button("soft", "sm");
 
 // The shared question rules, in the shape React Hook Form reports errors.
 const resolver: Resolver<QuestionValues> = (values) => {
@@ -271,7 +272,7 @@ export function QuestionEditor(props: Props) {
                     <button
                         type="submit"
                         disabled={busy || shrinking}
-                        className="rounded-lg bg-gold px-5 py-3 font-bold text-night disabled:opacity-60"
+                        className={button("primary")}
                     >
                         {busy ? "Saving…" : (props.submitLabel ?? "Save question")}
                     </button>
@@ -305,7 +306,7 @@ function Problem({ message }: { message: string | undefined }) {
 function Counter({ text, max }: { text: string; max: number }) {
     const length = [...text.normalize("NFC").trim()].length;
     return (
-        <span className={`block text-sm ${length > max ? "text-coral" : "opacity-70"}`}>
+        <span className={`block text-sm ${length > max ? "text-coral" : "text-mist"}`}>
             {length} of {max} characters
         </span>
     );

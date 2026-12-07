@@ -69,7 +69,7 @@ export function ApprovedList({ items, reorder }: Props) {
                 onDragEnd={drop}
             >
                 <SortableContext items={shown} strategy={verticalListSortingStrategy}>
-                    <ol className="mt-2 divide-y divide-white/15">
+                    <ol className="mt-2 divide-y divide-white/[0.08]">
                         {shown.map((item, index) => (
                             <Row key={item.id} item={item} number={index + 1} />
                         ))}

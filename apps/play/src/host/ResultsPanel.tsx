@@ -70,19 +70,22 @@ export function ResultsView({ results, busy, saved, sendNow, save }: ViewProps) 
     return (
         <section className={`${PANEL} space-y-3`}>
             <div className="flex items-center justify-between gap-3">
-                <h2 className="text-lg font-semibold">{text.resultsWaiting}</h2>
+                <h2 className="font-display text-lg font-bold">{text.resultsWaiting}</h2>
                 <button type="button" className={BUTTON} disabled={busy} onClick={sendNow}>
                     {busy ? text.sending : text.sendNow}
                 </button>
             </div>
             <ul className="space-y-2">
                 {results.waiting.map((game) => (
-                    <li key={game.sessionId} className="space-y-2 rounded-lg bg-white/5 p-3">
+                    <li
+                        key={game.sessionId}
+                        className="space-y-2 rounded-xl border border-white/[0.06] bg-white/[0.04] p-3"
+                    >
                         <p className="break-words font-semibold">
-                            {game.title} <span className="font-normal opacity-70">{game.date}</span>
+                            {game.title} <span className="font-normal text-mist">{game.date}</span>
                         </p>
                         {game.problem && (
-                            <p className={`text-sm ${game.refused ? "text-coral" : "opacity-70"}`}>
+                            <p className={`text-sm ${game.refused ? "text-coral" : "text-mist"}`}>
                                 {game.refused ? `${text.refused} ` : ""}
                                 {game.problem}
                             </p>
@@ -97,7 +100,7 @@ export function ResultsView({ results, busy, saved, sendNow, save }: ViewProps) 
                     </li>
                 ))}
             </ul>
-            <p className="text-sm opacity-70">
+            <p className="text-sm text-mist">
                 {results.waiting.every((game) => game.refused)
                     ? text.refusedKept
                     : text.resultsKept}

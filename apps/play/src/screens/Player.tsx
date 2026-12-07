@@ -4,6 +4,7 @@ import {
     registerReplySchema,
     replySchema,
 } from "@lo-quiz/shared";
+import { Wordmark } from "@lo-quiz/ui";
 import { useRef, useState } from "react";
 import { PlayerView } from "../player/PlayerView";
 import { shouldResend, type Unconfirmed } from "../player/resend";
@@ -103,35 +104,37 @@ export function Player() {
             : null;
 
     return (
-        <main className="mx-auto flex min-h-screen max-w-md flex-col items-center gap-6 p-4">
+        <main className="min-h-screen bg-aurora bg-fixed">
             {state !== null && !connected && (
                 <p
                     role="status"
-                    className="fixed inset-x-0 top-0 z-10 bg-gold py-2 text-center font-bold text-night"
+                    className="fixed inset-x-0 top-0 z-10 bg-gold py-2 text-center text-sm font-bold text-night shadow-raised"
                 >
                     {strings.reconnecting}
                 </p>
             )}
-            <h1 className="mt-6 font-display text-2xl font-bold">
-                Lo<span className="text-gold">!</span> Quiz
-            </h1>
-            <div className="flex w-full flex-1 flex-col items-center justify-center">
-                {refused === "protocol_mismatch" ? (
-                    <p className="text-lg">{strings.outdated}</p>
-                ) : state === null ? (
-                    <p className="opacity-70">{strings.connecting}</p>
-                ) : (
-                    <PlayerView
-                        state={state}
-                        online={connected}
-                        clockOffset={clockOffset}
-                        sending={waiting}
-                        problem={connected && problem?.screen === where ? problem.text : null}
-                        onJoin={join}
-                        onChoose={choose}
-                        onAnswer={answer}
-                    />
-                )}
+            <div className="mx-auto flex min-h-screen max-w-md flex-col px-4 pb-8 pt-5">
+                <header className="flex justify-center py-2">
+                    <Wordmark className="text-xl" />
+                </header>
+                <div className="flex w-full flex-1 flex-col justify-center py-6">
+                    {refused === "protocol_mismatch" ? (
+                        <p className="text-center text-lg">{strings.outdated}</p>
+                    ) : state === null ? (
+                        <p className="text-center text-mist">{strings.connecting}</p>
+                    ) : (
+                        <PlayerView
+                            state={state}
+                            online={connected}
+                            clockOffset={clockOffset}
+                            sending={waiting}
+                            problem={connected && problem?.screen === where ? problem.text : null}
+                            onJoin={join}
+                            onChoose={choose}
+                            onAnswer={answer}
+                        />
+                    )}
+                </div>
             </div>
         </main>
     );

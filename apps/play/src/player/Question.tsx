@@ -31,27 +31,50 @@ export function Question({ state, online, clockOffset, sending, problem, onAnswe
               : problem;
 
     return (
-        <div className="w-full space-y-3">
-            <p className="flex justify-between text-sm opacity-80">
-                <span>{strings.questionOf(state.index + 1, state.total)}</span>
-                <span className="text-lg font-bold tabular-nums">{left}</span>
-            </p>
-            <h2 className="break-words text-xl font-semibold">{state.prompt}</h2>
+        <div className="w-full animate-rise space-y-4">
+            <div className="flex items-center justify-between">
+                <p className="text-sm font-medium text-mist">
+                    {strings.questionOf(state.index + 1, state.total)}
+                </p>
+                <p
+                    className={`min-w-14 rounded-full border px-3 py-1 text-center font-display text-xl font-bold tabular-nums ${
+                        left <= 5 && left > 0
+                            ? "border-coral/50 bg-coral/10 text-coral"
+                            : "border-white/10 bg-white/[0.07] text-gold"
+                    }`}
+                >
+                    {left}
+                </p>
+            </div>
+            <h2 className="break-words font-display text-2xl font-bold leading-snug">
+                {state.prompt}
+            </h2>
             {state.imageUrl && (
-                <img src={state.imageUrl} alt="" className="mx-auto max-h-40 rounded-xl" />
-            )}
-            {state.options.map((text, index) => (
-                <AnswerOption
-                    // biome-ignore lint/suspicious/noArrayIndexKey: an option is its position.
-                    key={index}
-                    index={index}
-                    text={text}
-                    mark={chosen === null ? undefined : chosen === index ? "chosen" : "dimmed"}
-                    disabled={closed}
-                    onSelect={() => onAnswer(index)}
+                <img
+                    src={state.imageUrl}
+                    alt=""
+                    className="mx-auto max-h-40 rounded-2xl border border-white/10"
                 />
-            ))}
-            <p role="status" className="min-h-7 text-center text-lg font-semibold">
+            )}
+            <div className="space-y-3">
+                {state.options.map((text, index) => (
+                    <AnswerOption
+                        // biome-ignore lint/suspicious/noArrayIndexKey: an option is its position.
+                        key={index}
+                        index={index}
+                        text={text}
+                        mark={chosen === null ? undefined : chosen === index ? "chosen" : "dimmed"}
+                        disabled={closed}
+                        onSelect={() => onAnswer(index)}
+                    />
+                ))}
+            </div>
+            <p role="status" className="min-h-7 text-center font-semibold text-mist">
+                {chosen !== null && state.you.canAnswer && (
+                    <span aria-hidden="true" className="mr-1.5 text-mint">
+                        ✓
+                    </span>
+                )}
                 {note}
             </p>
         </div>

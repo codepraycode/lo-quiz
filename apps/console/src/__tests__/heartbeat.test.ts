@@ -1,6 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { join as path } from "node:path";
-import { HEARTBEAT, heartbeatRequestSchema, openSessionRequestSchema } from "@lo-quiz/shared";
+import {
+    gamePin,
+    HEARTBEAT,
+    heartbeatRequestSchema,
+    openSessionRequestSchema,
+} from "@lo-quiz/shared";
 import type { Cloud } from "../cloud";
 import type { Action } from "../engine/types";
 import { createGame } from "../game";
@@ -85,6 +90,8 @@ describe("the heartbeat", () => {
         expect(last).toMatchObject({
             phase: "lobby",
             wifiName: "Church Hall",
+            // The same PIN the TV shows, so a student can find the quiz by it.
+            pin: gamePin(SESSION),
             lobbyOpen: true,
             registered: 1,
         });

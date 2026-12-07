@@ -1,3 +1,4 @@
+import { button } from "@lo-quiz/ui";
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/admin";
 import { describeProfile, showTime } from "@/lib/devices";
@@ -19,12 +20,12 @@ export default async function DevicesPage() {
 
     return (
         <div className="space-y-6">
-            <h1 className="font-display text-2xl font-bold">Devices</h1>
+            <h1 className="font-display text-3xl font-bold tracking-tight">Devices</h1>
             <NewCodePanel />
             {devices.length === 0 ? (
-                <p className="opacity-70">No laptops activated yet.</p>
+                <p className="text-mist">No laptops activated yet.</p>
             ) : (
-                <ul className="divide-y divide-white/15">
+                <ul className="divide-y divide-white/[0.08]">
                     {devices.map((device) => (
                         <li key={device.id} className="space-y-2 py-4">
                             <p className="break-words font-bold">
@@ -33,7 +34,7 @@ export default async function DevicesPage() {
                                     <span className="text-coral"> · Revoked</span>
                                 )}
                             </p>
-                            <div className="break-words text-sm opacity-70">
+                            <div className="break-words text-sm text-mist">
                                 {describeProfile(device.profile).map((line) => (
                                     <p key={line}>{line}</p>
                                 ))}
@@ -57,9 +58,9 @@ export default async function DevicesPage() {
                                         required
                                         maxLength={60}
                                         aria-label={`Name of ${device.name}`}
-                                        className="w-48 rounded-lg border border-white/25 bg-white/10 px-3 py-2"
+                                        className="w-48 rounded-xl border border-white/15 bg-night/70 px-3 py-2"
                                     />
-                                    <button type="submit" className="rounded-lg bg-white/15 px-3">
+                                    <button type="submit" className={button("soft", "sm")}>
                                         Rename
                                     </button>
                                 </form>

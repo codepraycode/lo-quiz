@@ -4,6 +4,7 @@ export * from "./console-api";
 export * from "./device";
 export * from "./exercise";
 export * from "./exercise-package";
+export * from "./game-pin";
 export * from "./group-results";
 export * from "./groups";
 export * from "./individual-results";

@@ -1,5 +1,6 @@
 "use client";
 
+import { button } from "@lo-quiz/ui";
 import { type ReactNode, useState, useTransition } from "react";
 
 type Props = {
@@ -39,9 +40,7 @@ export function ActionButton(props: Props) {
                 onClick={run}
                 disabled={busy || disabled}
                 aria-label={label}
-                className={`rounded-lg px-4 py-2 disabled:opacity-50 ${
-                    primary ? "bg-gold font-bold text-night" : "bg-white/15"
-                }`}
+                className={primary ? button("primary") : button("soft")}
             >
                 {children}
             </button>

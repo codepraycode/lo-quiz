@@ -1,4 +1,5 @@
 import { hostPinSchema } from "@lo-quiz/shared";
+import { CARD, NOTICE_BAD } from "@lo-quiz/ui";
 import { type FormEvent, useState } from "react";
 import { strings } from "../strings";
 import { FIELD, PRIMARY } from "./ui";
@@ -25,9 +26,9 @@ export function PinForm({ title, button, problem, onPin }: Props) {
     const message = invalid ? strings.dashboard.pinFormat : problem;
 
     return (
-        <form className="w-full max-w-xs space-y-4" onSubmit={submit} noValidate>
-            <label className="block space-y-2">
-                <span className="text-lg font-semibold">{title}</span>
+        <form className={`${CARD} w-full max-w-xs space-y-5 p-6`} onSubmit={submit} noValidate>
+            <label className="block space-y-3">
+                <span className="font-display text-lg font-bold">{title}</span>
                 <input
                     className={`${FIELD} text-center text-2xl tracking-widest`}
                     name="pin"
@@ -40,11 +41,11 @@ export function PinForm({ title, button, problem, onPin }: Props) {
                 />
             </label>
             {message && (
-                <p role="alert" className="text-coral">
+                <p role="alert" className={NOTICE_BAD}>
                     {message}
                 </p>
             )}
-            <button type="submit" className={`${PRIMARY} w-full`}>
+            <button type="submit" className={`${PRIMARY} w-full py-3`}>
                 {button}
             </button>
         </form>

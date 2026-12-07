@@ -1,3 +1,4 @@
+import { button } from "@lo-quiz/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -5,7 +6,7 @@ import { requireAdmin } from "@/lib/admin";
 import { gameReport, REPORT_TITLES, type ReportName } from "@/lib/report";
 import { loadGame } from "@/lib/session-results";
 
-const BUTTON = "rounded-lg bg-white/15 px-4 py-2";
+const BUTTON = button("soft");
 const CELL = "px-2 py-2 align-top";
 const NUMBER = `${CELL} text-right tabular-nums`;
 
@@ -24,9 +25,9 @@ function Report({
     children: ReactNode;
 }) {
     return (
-        <section className="space-y-3 rounded-lg border border-white/15 p-4">
+        <section className="space-y-3 rounded-2xl border border-white/10 bg-surface p-5 shadow-card">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-bold">{REPORT_TITLES[name]}</h2>
+                <h2 className="font-display text-lg font-bold">{REPORT_TITLES[name]}</h2>
                 {/* A plain link: this is a download, not a page. */}
                 <a
                     href={`/admin/exercises/${id}/results/${sessionId}/report/${name}`}
@@ -56,13 +57,16 @@ export default async function ReportPage({
 
     return (
         <section className="space-y-4">
-            <Link href={`/admin/exercises/${id}/results`} className="underline opacity-70">
+            <Link
+                href={`/admin/exercises/${id}/results`}
+                className="text-sm text-mist transition hover:text-white"
+            >
                 ← Back to the results
             </Link>
-            <h1 className="break-words font-display text-2xl font-bold">
+            <h1 className="break-words font-display text-3xl font-bold tracking-tight">
                 Reports: {exercise.title}
             </h1>
-            <p className="opacity-70">
+            <p className="text-mist">
                 Played {report.played}. These count students and questions. They don't name anyone.
                 Students who were removed are left out.
             </p>
@@ -74,7 +78,7 @@ export default async function ReportPage({
                 </p>
                 <table className="w-full text-left">
                     <thead>
-                        <tr className="opacity-70">
+                        <tr className="text-mist">
                             <th className={CELL}>Group</th>
                             <th className={NUMBER}>Registered</th>
                             <th className={NUMBER}>Answered</th>
@@ -83,7 +87,7 @@ export default async function ReportPage({
                     </thead>
                     <tbody>
                         {participation.groups.map((group) => (
-                            <tr key={group.name} className="border-t border-white/15">
+                            <tr key={group.name} className="border-t border-white/10">
                                 <td className={`${CELL} break-words`}>{group.name}</td>
                                 <td className={NUMBER}>{group.registered}</td>
                                 <td className={NUMBER}>{group.answered}</td>
@@ -94,7 +98,7 @@ export default async function ReportPage({
                 </table>
                 <table className="mt-4 w-full text-left">
                     <thead>
-                        <tr className="opacity-70">
+                        <tr className="text-mist">
                             <th className={CELL}>Question</th>
                             <th className={NUMBER}>Eligible</th>
                             <th className={NUMBER}>Answered</th>
@@ -103,7 +107,7 @@ export default async function ReportPage({
                     </thead>
                     <tbody>
                         {participation.questions.map((q) => (
-                            <tr key={q.number} className="border-t border-white/15">
+                            <tr key={q.number} className="border-t border-white/10">
                                 <td className={`${CELL} break-words`}>
                                     {q.number}. {q.prompt}
                                 </td>
@@ -119,7 +123,7 @@ export default async function ReportPage({
             <Report {...where} name="groups">
                 <table className="w-full text-left">
                     <thead>
-                        <tr className="opacity-70">
+                        <tr className="text-mist">
                             <th className={CELL}>Place</th>
                             <th className={CELL}>Group</th>
                             <th className={NUMBER}>Members</th>
@@ -133,7 +137,7 @@ export default async function ReportPage({
                     </thead>
                     <tbody>
                         {groups.rows.map((row) => (
-                            <tr key={row.name} className="border-t border-white/15">
+                            <tr key={row.name} className="border-t border-white/10">
                                 <td className={CELL}>{row.position}.</td>
                                 <td className={`${CELL} break-words`}>{row.name}</td>
                                 <td className={NUMBER}>{row.members}</td>
@@ -156,7 +160,7 @@ export default async function ReportPage({
                 ) : (
                     <table className="w-full text-left">
                         <thead>
-                            <tr className="opacity-70">
+                            <tr className="text-mist">
                                 <th className={CELL}>Question</th>
                                 <th className={CELL}>Category</th>
                                 <th className={NUMBER}>Missed</th>
@@ -165,7 +169,7 @@ export default async function ReportPage({
                         </thead>
                         <tbody>
                             {mostMissed.map((q) => (
-                                <tr key={q.number} className="border-t border-white/15">
+                                <tr key={q.number} className="border-t border-white/10">
                                     <td className={`${CELL} break-words`}>
                                         {q.number}. {q.prompt}
                                     </td>
@@ -187,7 +191,7 @@ export default async function ReportPage({
                 ) : (
                     <table className="w-full text-left">
                         <thead>
-                            <tr className="opacity-70">
+                            <tr className="text-mist">
                                 <th className={CELL}>Category</th>
                                 <th className={NUMBER}>Questions</th>
                                 <th className={NUMBER}>Correct</th>
@@ -196,7 +200,7 @@ export default async function ReportPage({
                         </thead>
                         <tbody>
                             {categories.map((c) => (
-                                <tr key={c.name} className="border-t border-white/15">
+                                <tr key={c.name} className="border-t border-white/10">
                                     <td className={CELL}>{c.name}</td>
                                     <td className={NUMBER}>{c.questions}</td>
                                     <td className={NUMBER}>

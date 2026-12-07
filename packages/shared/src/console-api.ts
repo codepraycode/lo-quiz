@@ -4,6 +4,7 @@ import { z } from "zod";
 import { normaliseActivationCode } from "./activation";
 import { deviceProfileSchema } from "./device";
 import { EXERCISE_LIMITS } from "./exercise";
+import { gamePinSchema } from "./game-pin";
 import { fullNameSchema } from "./name";
 import { QUESTION_LIMITS, questionSchema } from "./question";
 import { sessionSettingsSchema } from "./settings";
@@ -122,6 +123,8 @@ export const heartbeatRequestSchema = z.object({
         .url({ protocol: /^https$/ })
         .max(200)
         .optional(),
+    /** What a student types on the website to find this quiz. Older laptops don't send it. */
+    pin: gamePinSchema.optional(),
     lobbyOpen: z.boolean(),
     registered: whole,
     groups: z
@@ -142,7 +145,8 @@ export const HEARTBEAT = {
     liveForMs: 150_000,
 } as const;
 
-// GET /api/join/status (spec §6.4). Public, so it holds nothing but this.
+// GET /api/join/status and GET /api/join/pin/{pin} (spec §6.4). Public, so they hold nothing
+// but this. A PIN that matches no live quiz gets an empty list.
 
 export const joinStatusSchema = z.object({
     quizzes: z.array(

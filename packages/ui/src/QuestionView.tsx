@@ -18,9 +18,11 @@ type Props = {
 export function QuestionView({ heading, secondsLeft, prompt, options, imageUrl, footer }: Props) {
     return (
         <div className="flex h-full flex-col gap-8 p-16">
-            <header className="flex items-center justify-between text-[40px]">
-                <p>{heading}</p>
-                <p className="font-display text-8xl font-bold tabular-nums text-gold">
+            <header className="flex items-center justify-between">
+                <p className="rounded-full border border-white/10 bg-white/[0.07] px-8 py-3 text-[36px] font-medium text-mist">
+                    {heading}
+                </p>
+                <p className="flex h-36 w-36 items-center justify-center rounded-full border-4 border-gold/40 bg-gold/10 font-display text-8xl font-bold tabular-nums text-gold">
                     {secondsLeft}
                 </p>
             </header>
@@ -37,7 +39,9 @@ export function QuestionView({ heading, secondsLeft, prompt, options, imageUrl, 
                     <AnswerOption key={index} index={index} text={text} size="tv" />
                 ))}
             </div>
-            <p className="text-center text-[40px]">{footer}</p>
+            <p className="mx-auto rounded-full border border-white/10 bg-white/[0.07] px-10 py-3 text-[36px] text-mist">
+                {footer}
+            </p>
         </div>
     );
 }

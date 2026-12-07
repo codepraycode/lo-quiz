@@ -3,6 +3,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import {
     type ErrorCode,
+    gamePin,
     handshakeSchema,
     type PlayerState,
     playerMessages,
@@ -19,6 +20,8 @@ export type Context = {
     images: ImageLinks;
     /** What the QR code and the lobby show. */
     join: () => { url: string | null; wifiName: string };
+    /** The website where students type the game PIN, if the cloud knows about this exercise. */
+    site: (exerciseId: string) => string | null;
 };
 
 export type ReplyBody = { ok: true; [key: string]: unknown } | { ok: false; code: ErrorCode };
@@ -73,9 +76,22 @@ export function onProtocol(namespace: Namespace) {
     });
 }
 
-export function tvState({ game, images, join }: Context): TvState {
-    const view = withImageUrls(tvView(game.state()), images);
-    return view.screen === "lobby" ? { ...view, join: join() } : view;
+/** What the lobby shows for joining: the QR code's address, the Wi-Fi and, if it works, the game PIN. */
+export function withJoin<T extends { screen: string }>(view: T, { game, join, site }: Context) {
+    const state = game.state();
+    // Only a game that has begun has a session, and so a PIN. The lobby is always in one.
+    if (view.screen !== "lobby" || !("sessionId" in state)) return view;
+    // The cloud finds a quiz by its PIN only if the laptop has told it about the quiz.
+    const where = site(state.exercise.exercise.id);
+    return {
+        ...view,
+        join: { ...join(), pin: where ? gamePin(state.sessionId) : null, site: where },
+    };
+}
+
+export function tvState(context: Context): TvState {
+    const { game, images } = context;
+    return withJoin(withImageUrls(tvView(game.state()), images), context) as TvState;
 }
 
 const playerState = ({ game, images }: Context, participantId: string | null): PlayerState =>

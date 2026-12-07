@@ -38,7 +38,7 @@ export function ClosedQuestion({ state }: { state: Closed }) {
     return (
         <div className="flex h-full gap-12 p-14">
             <section className="flex w-[1000px] shrink-0 flex-col justify-center gap-4">
-                <p className="text-[32px] opacity-80">
+                <p className="text-[32px] text-mist">
                     {strings.questionOf(state.index + 1, state.total)}
                     {state.skipped && (
                         <span className="font-bold text-gold"> · {strings.skipped}</span>

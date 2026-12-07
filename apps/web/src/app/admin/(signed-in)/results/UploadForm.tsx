@@ -1,5 +1,6 @@
 "use client";
 
+import { button } from "@lo-quiz/ui";
 import { useActionState } from "react";
 import { type UploadState, uploadResults } from "./actions";
 
@@ -18,11 +19,7 @@ export function UploadForm() {
                     className="block w-full"
                 />
             </label>
-            <button
-                type="submit"
-                disabled={pending}
-                className="rounded-lg bg-gold px-4 py-2 font-semibold text-night disabled:opacity-50"
-            >
+            <button type="submit" disabled={pending} className={button("primary")}>
                 {pending ? "Uploading…" : "Upload"}
             </button>
             {state && (

@@ -1,4 +1,6 @@
+import { Wordmark } from "@lo-quiz/ui";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { connection } from "next/server";
 import { joinStatus } from "@/lib/live-sessions";
 import { liveStore } from "@/lib/live-store";
@@ -15,11 +17,24 @@ export default async function JoinPage() {
     });
 
     return (
-        <main className="mx-auto max-w-md space-y-6 p-4">
-            <h1 className="font-display text-3xl font-bold">
-                Lo<span className="text-gold">!</span> Quiz
-            </h1>
-            <JoinStatus first={first} />
-        </main>
+        <div className="min-h-screen bg-aurora bg-fixed">
+            <main className="mx-auto max-w-md space-y-8 px-5 py-8">
+                <header className="flex items-center justify-between">
+                    <Link href="/" aria-label="Lo! Quiz home">
+                        <Wordmark className="text-2xl" />
+                    </Link>
+                    <Link href="/" className="text-sm text-mist hover:text-white">
+                        Have a game PIN?
+                    </Link>
+                </header>
+                <div className="space-y-2">
+                    <h1 className="font-display text-3xl font-bold">Join a quiz</h1>
+                    <p className="text-mist">
+                        Quizzes that are on right now. Connect to the room's Wi-Fi, then tap Join.
+                    </p>
+                </div>
+                <JoinStatus first={first} />
+            </main>
+        </div>
     );
 }

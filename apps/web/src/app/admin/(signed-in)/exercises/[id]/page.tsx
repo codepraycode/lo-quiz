@@ -1,3 +1,4 @@
+import { button } from "@lo-quiz/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -59,10 +60,10 @@ export default async function ExercisePage({
 
         return (
             <>
-                <Link href={page} className="underline opacity-70">
+                <Link href={page} className="text-sm text-mist transition hover:text-white">
                     ← {exercise.title}
                 </Link>
-                <h1 className="mb-4 mt-3 font-display text-2xl font-bold">
+                <h1 className="mb-4 mt-3 font-display text-3xl font-bold tracking-tight">
                     {editing ? "Edit question" : "New question"}
                 </h1>
                 {/* A new key gives each question its own form. */}
@@ -82,11 +83,13 @@ export default async function ExercisePage({
 
     return (
         <>
-            <Link href="/admin" className="underline opacity-70">
+            <Link href="/admin" className="text-sm text-mist transition hover:text-white">
                 ← All exercises
             </Link>
-            <h1 className="mt-3 break-words font-display text-2xl font-bold">{exercise.title}</h1>
-            <p className="mb-4 opacity-70">{statusName(exercise.status)}</p>
+            <h1 className="mt-3 break-words font-display text-3xl font-bold tracking-tight">
+                {exercise.title}
+            </h1>
+            <p className="mb-4 text-mist">{statusName(exercise.status)}</p>
             <div className="mb-6">
                 <ReadyPanel
                     exerciseId={exercise.id}
@@ -100,7 +103,7 @@ export default async function ExercisePage({
                 <p className="mb-6">
                     <Link
                         href={`/admin/exercises/${exercise.id}/results`}
-                        className="rounded-lg bg-gold px-4 py-2 font-bold text-night"
+                        className={button("primary")}
                     >
                         Results and transcripts
                     </Link>

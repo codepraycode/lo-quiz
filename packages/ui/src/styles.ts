@@ -42,9 +42,12 @@ export const CARD = "rounded-2xl border border-ink/10 bg-white shadow-card";
 /** A sheet on a sheet: a row in a list, a stat in a panel. */
 export const INSET = "rounded-xl border border-ink/[0.07] bg-sand/70";
 
-/** A text box. */
+/**
+ * A text box: a soft inset, a border that wakes up under the pointer, and a glow when it has
+ * focus (red instead if the value is wrong). Used for every input, select and text area.
+ */
 export const FIELD =
-    "w-full rounded-xl border border-ink/20 bg-white px-3.5 py-2.5 text-ink placeholder:text-mist/60 transition focus:border-royal-bright focus:outline-none focus:ring-4 focus:ring-royal-bright/15 disabled:opacity-50";
+    "w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-ink caret-royal-bright shadow-[inset_0_1px_2px_rgb(27_20_70/0.06)] placeholder:text-mist/55 transition duration-150 hover:border-royal/40 focus:border-royal-bright focus:outline-none focus:ring-4 focus:ring-royal-bright/15 disabled:cursor-not-allowed disabled:bg-sand disabled:opacity-60 aria-[invalid=true]:border-ember aria-[invalid=true]:ring-4 aria-[invalid=true]:ring-ember/15";
 /** The words above a text box. */
 export const LABEL = "block space-y-1.5 text-sm font-semibold text-ink/80";
 

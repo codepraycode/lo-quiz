@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Logos } from "@/components/Logos";
+import { LegalLinks } from "@/components/legal/LegalLinks";
 import { getAdmin } from "@/lib/admin";
 import { LoginForm } from "./LoginForm";
 
@@ -26,6 +27,7 @@ export default async function LoginPage() {
             <Link href="/" className="text-sm text-white/80 hover:text-white">
                 ← Back to the home page
             </Link>
+            <LegalLinks className="text-white/70" />
         </main>
     );
 }

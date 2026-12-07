@@ -1,4 +1,4 @@
-import { button, Collapsible } from "@lo-quiz/ui";
+import { button, Collapsible, FIELD } from "@lo-quiz/ui";
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/admin";
 import { describeProfile, showTime } from "@/lib/devices";
@@ -59,7 +59,7 @@ export default async function DevicesPage() {
                                                 required
                                                 maxLength={60}
                                                 aria-label={`Name of ${device.name}`}
-                                                className="w-48 rounded-xl border border-ink/15 bg-paper/80 px-3 py-2"
+                                                className={`${FIELD} !w-48 !py-2`}
                                             />
                                             <button type="submit" className={button("soft", "sm")}>
                                                 Rename

@@ -20,6 +20,11 @@ How to keep this file:
 
 ### Added
 
+- Lo! Quiz is for people aged 18 and over. Students, before they can join a game, and teachers, before they can send a question, must tick "I am 18 years old or older", as well as the agreement. The privacy, terms and student pages now say under 18s should not take part (replacing the earlier parent-or-guardian route).
+- Admins can delete a played game's results from the cloud (exercise → Results → "Delete this game's results"). Every name, phone number, answer and score of that game is erased, and its transcripts and reports go with it. This answers a student's or parent's request to delete.
+- Bible passages are recognised wherever they are typed or shown: `1 cor 13:4-7`, `Ps 23` or `Jn 3:16` appear as a gold book chip with the tidy name (1 Corinthians 13:4–7, Psalm 23, John 3:16) on the TV lobby, the teachers' page and the admin pages, memory verses are set as quotations, and the forms show what was recognised as you type. What was typed is saved as it is.
+- Students now tick an agreement on their phone before they can join a game. It says, in plain words, how their name and number are used and who sees what.
+- Legal pages: a privacy policy, a plain-words version for students and parents, terms of use, and a cookies and browser storage page, linked from the home page, the join page and the admin sign-in. The teachers' form carries a short notice.
 - Link previews: sharing the Lo! Quiz address in WhatsApp, Facebook, X, Slack or Telegram shows the title, a short description and a 1200 × 630 picture with the RCCG and YAYA logos. Set `NEXT_PUBLIC_SITE_URL` if the site gets a custom domain.
 - Game PIN: when a quiz is on in the cloud, the TV and the host dashboard show a six-digit PIN, and students can type it on the Lo! Quiz home page to find their room's quiz.
 - A real home page, with a game PIN box, how it works, and the quizzes that are live.
@@ -91,6 +96,7 @@ How to keep this file:
 
 ### Changed
 
+- Text boxes across the admin pages are softer and clearer: a raised white box, a blue glow when you click in, a red one when something is wrong, and a greyed look when switched off.
 - Home page: the "Why Lo! Quiz" section now reads "Made for students of scripture", and a line about evaluating understanding of the Word.
 - Host and admin dashboards use the whole screen. On a laptop the host sees the game on the left and the participants on the right (a long list scrolls inside its own box), with the settings across the full width underneath; the admin exercise, exercise detail and device pages follow the same layout. On a phone, each of these is a panel that opens and closes as needed. Scrollbars everywhere are now thin and violet.
 - A new "Sunday morning" look across every screen: warm paper pages, a bright royal-blue stage on the TV, and gold light. The RCCG and YAYA logos now appear on the home page, the player screens, the TV, the host dashboard and the admin pages.

@@ -7,6 +7,8 @@ import { requireAdmin } from "@/lib/admin";
 import { getExerciseDetails, getResults } from "@/lib/session-results";
 import { createClient } from "@/lib/supabase/server";
 import { showTime } from "@/lib/transcript";
+import { deleteGameResults } from "./actions";
+import { DeleteGameButton } from "./DeleteGameButton";
 
 const BUTTON = button("soft");
 
@@ -121,6 +123,15 @@ export default async function ExerciseResultsPage({
                                     ))}
                                 </ul>
                             </details>
+                            <div className="border-t border-ink/10 pt-3">
+                                <DeleteGameButton
+                                    when={showTime(record.startedAt)}
+                                    remove={deleteGameResults.bind(null, id.data, record.sessionId)}
+                                />
+                                <p className="mt-1 text-sm text-mist">
+                                    For a data request, or when the results are no longer needed.
+                                </p>
+                            </div>
                         </section>
                     );
                 })}

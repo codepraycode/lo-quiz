@@ -1,4 +1,4 @@
-import { button } from "@lo-quiz/ui";
+import { button, ScriptureText } from "@lo-quiz/ui";
 import Link from "next/link";
 import { TYPE_NAMES, toQuestionValues } from "@/lib/questions";
 import type { QuestionStatus } from "@/lib/review";
@@ -23,7 +23,7 @@ export function QuestionList({ exerciseId, exerciseStatus, questions }: Props) {
         moveQuestion.bind(null, exerciseId, question.id, question.status, to);
 
     function details(question: Row) {
-        const { type, options, correct } = toQuestionValues(question);
+        const { type, options, correct, bibleRef } = toQuestionValues(question);
         return (
             <>
                 <Link
@@ -36,6 +36,11 @@ export function QuestionList({ exerciseId, exerciseStatus, questions }: Props) {
                     {TYPE_NAMES[type]}
                     {question.submitter_name && ` · from ${question.submitter_name}`}
                 </p>
+                {bibleRef && (
+                    <p className="text-sm">
+                        <ScriptureText text={bibleRef} />
+                    </p>
+                )}
                 {/* Reviewing needs the answers in view. True and False need no list. */}
                 <p className="break-words text-sm">
                     {type === "true_false"

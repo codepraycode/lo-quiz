@@ -34,6 +34,7 @@ These are product decisions. Change them only with the project lead's agreement,
 - **Phone:** Nigerian mobile numbers only. Accepted input: `0803 123 4567`, `08031234567`, `2348031234567`, `+234 803 123 4567`, `8031234567`; spaces, dashes, dots and brackets ignored. The 10-digit national number must match `^[789][01]\d{8}$`. Stored as E.164: `+2348031234567`.
 - Phone is unique **within a session**. Entering a phone already registered in the session resumes that participant (name and group unchanged), even when late joining is off. A removed participant can't rejoin with that number (`not_eligible`).
 - Nothing about a participant carries over to another session.
+- **Agreement:** before **Join** works, the student ticks a box agreeing to take part on stated terms: their details are used only for the quiz, the TV and classmates see group scores only, the host and admins see what they may (§2.8), they are using their own name and number. A second tick-box, "I am 18 years old or older", must also be ticked; Lo! Quiz is for people aged 18 and over. Both are checked in the order name, number, age, agreement. The points are written on the phone itself, since the room may have no internet. It is checked on the phone only: nothing about it is sent or saved, and the engine does not see it. A student who rejoins with the same number ticks it again.
 
 ### 2.2 Questions
 
@@ -46,6 +47,7 @@ These are product decisions. Change them only with the project lead's agreement,
 
 - Time limit 5–120 s; empty means the type's default.
 - Prompt ≤ 160 characters; each option ≤ 75 characters; Bible reference ≤ 40 characters.
+- Bible passages, references and memory verses stay free text; nothing is refused or rewritten when saved. For display only, `packages/shared/src/scripture.ts` finds references such as `1 cor 13:4-7` in them, and the TV, the teachers' page and the admin pages show each as a gold chip (`1 Corinthians 13:4–7`). The forms show what was recognised as you type.
 - Category: `memory_verse`, `bible_passage`, `teaching`, `application`, `general`.
 - Optional image: JPG, PNG or WebP, ≤ 1 MB after the phone shrinks it (longest side about 1280 px).
 - Options keep the same order on the TV and every phone, labelled A–D with shapes ▲ ◆ ● ■.
@@ -122,7 +124,7 @@ Changing settings during a session:
 
 | Moment | TV | Student's phone | Game dashboard |
 | --- | --- | --- | --- |
-| Lobby | Lo! Quiz, the built-in RCCG and YAYA logos, exercise details (not the memory verse), registered count, groups with member counts, join QR code, Wi-Fi name | Join form; then "You're in, Group C" | Everything on the TV + participant list (name, group, last 4 digits of the phone) + settings |
+| Lobby | Lo! Quiz, the built-in RCCG and YAYA logos, exercise details (not the memory verse), registered count, groups with member counts, join QR code, Wi-Fi name | Join form (with the agreement to tick first); then "You're in, Group C" | Everything on the TV + participant list (name, group, last 4 digits of the phone) + settings |
 | Get ready | "Question 4 of 12" countdown | Same | Same |
 | Question open | Question, options, countdown, answered count | Question, options, countdown; "Locked in" after tapping | Same as TV + answered count per group + correct answer |
 | Between questions, answer shown | Correct option, how many chose each option, each group's score for the question, standings (each group's share of the top score, places gained or lost, who leads and by how much) | Right or wrong (own answer only); group's position | Same |
@@ -364,6 +366,7 @@ One Next.js app (App Router) on Vercel.
 | `/` | Public | Landing page: what Lo! Quiz is, the game PIN box, quizzes that are live |
 | `/join` | Public | Live quiz status, Wi-Fi name, Join and Join online buttons |
 | `/submit/[token]` | Anyone with the link | Teachers' question submission |
+| `/privacy`, `/privacy/students`, `/terms`, `/cookies` | Public | Privacy policy, the same in plain words for students and parents, terms of use, and cookies and browser storage. See [Privacy and data](privacy-and-data.md) |
 | `/admin/login` | Public | Admin sign-in |
 | `/admin` | Admin | Exercises |
 | `/admin/exercises/[id]` | Admin | Details, submission link, question editor (with an optional picture, sent as in §6.3), review and ordering, mark ready (needs the church name) |
@@ -389,7 +392,7 @@ One Next.js app (App Router) on Vercel.
 - Link `/submit/[token]`; the token is random and an admin can replace it, which stops the old link.
 - Open once an admin opens the exercise for questions (`collecting`), until its optional cut-off or until it's marked ready. Reopening a ready exercise opens it again. Cut-offs are typed and shown in Nigerian time.
 - The page shows the exercise's details, memory verse included: a teacher may write on it.
-- The teacher enters name and phone once (remembered in that browser), then submits questions one at a time. Drafts auto-save in the browser (the text, not a chosen picture).
+- Before continuing, the teacher also ticks "I am 18 years old or older" and "I agree to the terms of use and accept the privacy policy" (checked in the browser only; nothing is sent or saved). The teacher enters name and phone once (remembered in that browser), then submits questions one at a time. Drafts auto-save in the browser (the text, not a chosen picture).
 - A submission returns an edit key stored in that browser; the teacher can view and edit their own **pending** questions from the same browser only.
 - Limits: 50 questions per teacher (phone number) per exercise. Because numbers aren't verified, each link also takes at most 10 questions a minute and 150 a day, and 10 picture uploads a minute and 100 a day. A new link starts a fresh count. Edits aren't counted.
 - Turnstile bot check on new questions is built but switched off unless spam appears: setting both `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` on the cloud app switches it on.

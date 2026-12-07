@@ -1,7 +1,7 @@
 "use client";
 
 import { answerOptions, QUESTION_CATEGORIES, QUESTION_LIMITS } from "@lo-quiz/shared";
-import { button, FIELD, Segmented, Stepper } from "@lo-quiz/ui";
+import { BookIcon, button, FIELD, IconField, ScriptureHint, Segmented, Stepper } from "@lo-quiz/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -300,11 +300,15 @@ export function QuestionEditor(props: Props) {
                 </div>
                 <label className="block space-y-1">
                     <span>Bible reference (optional)</span>
-                    <input
-                        className={INPUT}
-                        aria-invalid={errors.bibleRef !== undefined}
-                        {...register("bibleRef")}
-                    />
+                    <IconField icon={<BookIcon />}>
+                        <input
+                            className={`${INPUT} pl-11`}
+                            placeholder="e.g. Romans 8:28"
+                            aria-invalid={errors.bibleRef !== undefined}
+                            {...register("bibleRef")}
+                        />
+                    </IconField>
+                    <ScriptureHint text={now.bibleRef ?? ""} />
                     <Problem message={errors.bibleRef?.message} />
                 </label>
 

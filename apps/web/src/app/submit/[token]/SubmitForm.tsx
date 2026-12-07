@@ -1,11 +1,13 @@
 "use client";
 
-import { normaliseName, normalisePhone } from "@lo-quiz/shared";
+import { normaliseName } from "@lo-quiz/shared";
 import { button, FIELD } from "@lo-quiz/ui";
+import Link from "next/link";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { QuestionEditor } from "@/components/QuestionEditor";
 import { newQuestion, type QuestionValues } from "@/lib/questions";
 import type { OwnQuestion } from "@/lib/submit";
+import { teacherProblem } from "@/lib/teacher-entry";
 import { type Teacher, teacherStore } from "@/lib/teacher-store";
 import { changeQuestion, listOwnQuestions, startSubmissionUpload, submitQuestion } from "./actions";
 import { BotCheck } from "./BotCheck";
@@ -177,12 +179,17 @@ function WhoAreYou({ done }: { done: (teacher: Teacher) => void }) {
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
-        const name = normaliseName(String(form.get("name") ?? ""));
-        const phone = String(form.get("phone") ?? "");
-        if (!name) return setProblem("Enter your name using letters (2 to 60 characters).");
-        if (!normalisePhone(phone)) {
-            return setProblem("Enter a Nigerian mobile number, like 0803 123 4567.");
-        }
+        const found = teacherProblem(
+            String(form.get("name") ?? ""),
+            String(form.get("phone") ?? ""),
+            form.get("adult") === "on",
+            form.get("agree") === "on",
+        );
+        if (found) return setProblem(found);
+        // Both are valid now, so these cannot be null.
+        const name = normaliseName(String(form.get("name")));
+        const phone = String(form.get("phone"));
+        if (!name) return;
         done({ name, phone });
     }
 
@@ -196,6 +203,31 @@ function WhoAreYou({ done }: { done: (teacher: Teacher) => void }) {
             <label className="block space-y-1">
                 <span>Your phone number</span>
                 <input name="phone" type="tel" autoComplete="tel" className={INPUT} />
+            </label>
+            <label className="flex cursor-pointer items-start gap-3">
+                <input
+                    type="checkbox"
+                    name="adult"
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-royal"
+                />
+                <span>I am 18 years old or older</span>
+            </label>
+            <label className="flex cursor-pointer items-start gap-3">
+                <input
+                    type="checkbox"
+                    name="agree"
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-royal"
+                />
+                <span>
+                    I agree to the{" "}
+                    <Link href="/terms" className="underline">
+                        terms of use
+                    </Link>{" "}
+                    and accept the{" "}
+                    <Link href="/privacy" className="underline">
+                        privacy policy
+                    </Link>
+                </span>
             </label>
             <button type="submit" className={button("primary")}>
                 Continue

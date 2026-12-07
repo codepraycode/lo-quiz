@@ -1,4 +1,5 @@
 export * from "./activation";
+export * from "./church";
 export * from "./console-api";
 export * from "./device";
 export * from "./exercise";

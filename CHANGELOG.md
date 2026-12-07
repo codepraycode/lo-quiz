@@ -63,3 +63,11 @@ How to keep this file:
   sent, such as practice games.
 - The TV animates the results after each question, and can tick through the last seconds of a
   countdown and chime at the reveal. Sounds are off until the host turns them on.
+- The TV shows Lo! Quiz with the RCCG and YAYA logos before the game, in the lobby and with the
+  final results.
+- Admins set the church name on a new **Church** page. Exercises can't be marked ready until it is
+  set.
+
+### Fixed
+
+- Countdowns no longer start a second too high, such as at 4 for a 3 second get-ready.

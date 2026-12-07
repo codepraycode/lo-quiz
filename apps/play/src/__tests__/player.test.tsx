@@ -137,4 +137,12 @@ describe("helpers", () => {
         expect(secondsLeft(30_000, 0, 29_001)).toBe(1);
         expect(secondsLeft(30_000, 0, 40_000)).toBe(0);
     });
+
+    test("a message that took a moment to arrive doesn't add a second", () => {
+        // 3 s to go, with an offset that is 22 ms out.
+        expect(secondsLeft(13_000, -22, 10_000)).toBe(3);
+        // Never 0 early: the phone stops taking answers at 0.
+        expect(secondsLeft(30_000, 0, 29_999)).toBe(1);
+        expect(secondsLeft(30_000, 0, 30_000)).toBe(0);
+    });
 });

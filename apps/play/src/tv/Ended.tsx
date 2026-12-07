@@ -1,5 +1,6 @@
 import { formatScore, type TvState } from "@lo-quiz/shared";
 import { strings } from "../strings";
+import { HostLogos, Wordmark } from "./Brand";
 import { Standings } from "./Standings";
 
 type State = Extract<TvState, { screen: "ended" }>;
@@ -15,7 +16,13 @@ export function Ended({ state }: { state: State }) {
     return (
         <div className="flex h-full gap-12 p-14">
             <section className="flex w-[1000px] shrink-0 flex-col">
-                <h1 className="font-display text-7xl font-bold">{strings.finalResults}</h1>
+                <header className="flex items-center justify-between gap-6">
+                    <div>
+                        <Wordmark className="text-5xl" />
+                        <h1 className="font-display text-7xl font-bold">{strings.finalResults}</h1>
+                    </div>
+                    <HostLogos />
+                </header>
                 <div className="flex flex-1 items-end gap-6">
                     {STEPS.map(({ position, height, colour }) => {
                         // Tied groups share a step.

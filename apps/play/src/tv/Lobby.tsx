@@ -1,5 +1,6 @@
 import type { TvState } from "@lo-quiz/shared";
 import { strings } from "../strings";
+import { HostLogos, Wordmark } from "./Brand";
 import { QrCode } from "./QrCode";
 
 type State = Extract<TvState, { screen: "lobby" }>;
@@ -14,7 +15,6 @@ const longDate = (date: string) =>
 
 export function Lobby({ state }: { state: State }) {
     const { exercise, branding, join, groups, registered } = state;
-    const logo = branding.logoWideUrl ?? branding.logoUrl;
     const details = [
         exercise.lessonNo === null ? null : strings.lesson(exercise.lessonNo),
         exercise.lessonTopic,
@@ -25,14 +25,15 @@ export function Lobby({ state }: { state: State }) {
     return (
         <div className="flex h-full flex-col gap-10 p-16">
             <header className="flex items-center gap-8">
-                {logo && <img src={logo} alt="" className="h-28 max-w-[28rem] object-contain" />}
-                <div className="min-w-0">
+                <Wordmark className="border-r-2 border-white/20 pr-8 text-6xl" />
+                <div className="min-w-0 flex-1">
                     {branding.churchName && (
                         <p className="text-[32px] text-gold">{branding.churchName}</p>
                     )}
-                    <h1 className="truncate font-display text-7xl font-bold">{exercise.title}</h1>
+                    <h1 className="truncate font-display text-6xl font-bold">{exercise.title}</h1>
                     <p className="text-[32px] opacity-80">{details.join(" · ")}</p>
                 </div>
+                <HostLogos />
             </header>
 
             <div className="flex min-h-0 flex-1 gap-16">

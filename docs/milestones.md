@@ -35,7 +35,6 @@ Everything these need is finished.
 | 🟡 Intermediate | M6-01 | Load test with 150 simulated phones (§8) |
 | 🟢 Starter | M6-02 | Check on older phones: Android 8 and iOS 15 |
 | 🟢 Starter | M2-13 | Test the hall's Wi-Fi with as many phones as possible. Do it early: new hardware takes time |
-| 🟡 Intermediate | M3-03 | Branding page: church name and logos |
 | 🔴 Advanced | M3-06 | Teacher submission page with drafts and own edits (§6.3) |
 | 🟡 Intermediate | M4-12 | Start-up pre-flight check: memory, disk, network and port warnings on the dashboard (§5.2) |
 | 🟡 Intermediate | M4-08 | Heartbeat and the public join page (§6.4) |
@@ -121,7 +120,7 @@ The exercise is loaded from a file here, in the same format the cloud will send 
 | --- | --- | --- | --- | --- | --- |
 | ✅ | M3-01 | Admin sign-in and protected `/admin` pages (§6.2) | 🔴 Advanced | — | `apps/web` |
 | ✅ | M3-02 | List, create and edit exercises (§6.1) | 🟡 Intermediate | M3-01 | `apps/web` |
-| ⬜ | M3-03 | Branding page: church name and logos | 🟡 Intermediate | M3-01 | `apps/web` |
+| ✅ | M3-03 | Branding: church name page (required), and built-in RCCG and YAYA logos on the TV | 🟡 Intermediate | M3-01 | web, `apps/play` |
 | ✅ | M3-04 | Question editor with TV preview | 🟡 Intermediate | M1-01, M3-02 | `apps/web` |
 | ✅ | M3-05 | Review, approve, reorder and mark ready | 🟡 Intermediate | M3-04 | `apps/web` |
 | ⬜ | M3-06 | Teacher submission page with drafts and own edits (§6.3) | 🔴 Advanced | M3-04 | `apps/web` |

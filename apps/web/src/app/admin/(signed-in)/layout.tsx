@@ -33,6 +33,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
                 <Link href="/admin/devices" className="underline">
                     Devices
                 </Link>
+                <Link href="/admin/branding" className="underline">
+                    Church
+                </Link>
             </nav>
             <main className="py-6">{children}</main>
         </div>

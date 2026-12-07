@@ -68,6 +68,17 @@ describe("TV screens", () => {
         }
     });
 
+    test("Lo! Quiz and the host logos frame the game", () => {
+        const waiting: TvState = { screen: "waiting" };
+        const ended: TvState = { screen: "ended", standings, podium: standings };
+        for (const state of [waiting, lobby, ended]) {
+            const screen = show(state);
+            for (const text of ['alt="RCCG"', 'alt="YAYA"', "Quiz"]) {
+                expect(screen).toContain(text);
+            }
+        }
+    });
+
     test("without a network address there is no QR code", () => {
         const screen = show({ ...lobby, join: { url: null, wifiName: "" } });
         expect(screen).not.toContain("<svg");

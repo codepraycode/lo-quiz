@@ -119,13 +119,13 @@ Changing settings during a session:
 
 | Moment | TV | Student's phone | Game dashboard |
 | --- | --- | --- | --- |
-| Lobby | Exercise details (not the memory verse), logos, registered count, groups with member counts, join QR code, Wi-Fi name | Join form; then "You're in, Group C" | Everything on the TV + participant list (name, group, last 4 digits of the phone) + settings |
+| Lobby | Lo! Quiz, the built-in RCCG and YAYA logos, exercise details (not the memory verse), registered count, groups with member counts, join QR code, Wi-Fi name | Join form; then "You're in, Group C" | Everything on the TV + participant list (name, group, last 4 digits of the phone) + settings |
 | Get ready | "Question 4 of 12" countdown | Same | Same |
 | Question open | Question, options, countdown, answered count | Question, options, countdown; "Locked in" after tapping | Same as TV + answered count per group + correct answer |
 | Between questions, answer shown | Correct option, how many chose each option, each group's score for the question, standings | Right or wrong (own answer only); group's position | Same |
 | Between questions, stats only | How many chose each option (no correct marking), each group's score, standings | "Answer received"; group's position | Same + correct answer |
 | Paused | "Paused" over the last screen | "Paused" | Resume control |
-| Ended | Final standings and top-three podium | Group's final position | Results upload status |
+| Ended | Lo! Quiz and the logos, final standings and top-three podium | Group's final position | Results upload status |
 
 ### 2.9 Exercise details
 
@@ -295,7 +295,7 @@ The exact shapes are the Zod schemas in `packages/shared/src/console-api.ts`. Ti
 
 ### 5.3 Exercise package
 
-Downloaded any time before the session and kept locally with its `packageVersion`. Changing an exercise's details (§2.9) or its approved questions, or marking it ready, raises the version; the database does this. The dashboard compares versions whenever it shows the cloud's list, and offers an update when the cloud's differs.
+Downloaded any time before the session and kept locally with its `packageVersion`. Changing an exercise's details (§2.9) or its approved questions, or marking it ready, raises the version, and so does setting or changing the church name (for ready exercises); the database does this. The dashboard compares versions whenever it shows the cloud's list, and offers an update when the cloud's differs.
 
 The console keeps each download in `downloads/<exercise id>/` in its data folder, as `package.json` beside the images, and replaces the earlier copy only once the whole new one is saved. A question whose picture can't be saved fails the download; a logo that can't is left out. A downloaded exercise stays on the laptop if it stops being ready, and can be played only while the laptop is confirmed (§5.2).
 
@@ -347,10 +347,10 @@ One Next.js app (App Router) on Vercel.
 | `/submit/[token]` | Anyone with the link | Teachers' question submission |
 | `/admin/login` | Public | Admin sign-in |
 | `/admin` | Admin | Exercises |
-| `/admin/exercises/[id]` | Admin | Details, submission link, question review and ordering, mark ready |
+| `/admin/exercises/[id]` | Admin | Details, submission link, question review and ordering, mark ready (needs the church name) |
+| `/admin/branding` | Admin | Church name (required, up to 80 characters) |
 | `/admin/exercises/[id]/results` | Admin | Group results, reports, transcript downloads, results-file upload |
 | `/admin/devices` | Admin | Activation codes, device profiles, rename, revoke |
-| `/admin/branding` | Admin | Church name, logos |
 | `/admin/results` | Admin | Upload a results file |
 | `/admin/download` | Admin | Console downloads and pre-flight checklist |
 | `/api/console/*` | Device credential | §5 |

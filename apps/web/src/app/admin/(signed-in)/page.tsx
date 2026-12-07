@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
+import { getChurchName } from "@/lib/church";
 import { NEW_EXERCISE, showDate, statusName } from "@/lib/exercises";
 import { createClient } from "@/lib/supabase/server";
 import { createExercise } from "./exercises/actions";
@@ -15,10 +16,19 @@ export default async function AdminPage() {
         .order("created_at", { ascending: false });
     // An empty list would look like every exercise had gone.
     if (error) throw new Error(`Couldn't load the exercises: ${error.message}`);
+    const churchName = await getChurchName(supabase);
 
     return (
         <>
             <h1 className="font-display text-2xl font-bold">Exercises</h1>
+            {churchName === null && (
+                <p role="alert" className="mt-4 rounded-lg border border-gold p-4">
+                    <Link href="/admin/branding" className="font-bold text-gold underline">
+                        Set the church name
+                    </Link>
+                    . Exercises can't be marked ready without it.
+                </p>
+            )}
 
             <details className="mt-4 rounded-lg border border-white/15 p-4">
                 <summary className="cursor-pointer font-bold text-gold">New exercise</summary>

@@ -4,6 +4,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin";
+import { getChurchName } from "@/lib/church";
 import { canMoveQuestion, EXERCISE_FROM, REFUSED_BY_RULE } from "@/lib/review";
 import { createClient } from "@/lib/supabase/server";
 
@@ -89,6 +90,9 @@ export async function setExerciseStatus(
     const to = z.enum(["ready", "collecting"]).parse(status);
 
     const supabase = await createClient();
+    if (to === "ready" && (await getChurchName(supabase)) === null) {
+        return "Set the church name first, on the Church page.";
+    }
     const { data, error } = await supabase
         .from("exercise")
         .update({ status: to })

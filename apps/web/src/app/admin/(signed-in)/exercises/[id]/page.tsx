@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin";
+import { getChurchName } from "@/lib/church";
 import { statusName, toValues } from "@/lib/exercises";
 import { newQuestion, toQuestionValues } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
@@ -37,6 +38,7 @@ export default async function ExercisePage({
     if (!exercise) notFound();
 
     const questions = questionResult.data ?? [];
+    const churchName = await getChurchName(supabase);
     const page = `/admin/exercises/${exercise.id}`;
     const { question: wanted } = await searchParams;
 
@@ -83,6 +85,7 @@ export default async function ExercisePage({
                     status={exercise.status}
                     approved={questions.filter((q) => q.status === "approved").length}
                     pending={questions.filter((q) => q.status === "pending").length}
+                    named={churchName !== null}
                 />
             </div>
             {/* A new key gives each exercise its own form. */}

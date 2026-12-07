@@ -2,6 +2,7 @@ import type { TvState } from "@lo-quiz/shared";
 import type { ReactNode } from "react";
 import { useSecondsLeft } from "../countdown";
 import { strings } from "../strings";
+import { HostLogos } from "./Brand";
 import { Ended } from "./Ended";
 import { Lobby } from "./Lobby";
 import { ClosedQuestion, OpenQuestion } from "./Question";
@@ -32,6 +33,7 @@ function Body({ state, clockOffset }: { state: TvState; clockOffset: number }) {
                         Lo<span className="text-gold">!</span> Quiz
                     </h1>
                     <p className="text-[48px] opacity-80">{strings.notStarted}</p>
+                    <HostLogos />
                 </Centre>
             );
         case "lobby":

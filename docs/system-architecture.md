@@ -104,7 +104,7 @@ flowchart LR
 
 | Container | Runs on | Responsibility |
 | --- | --- | --- |
-| Admin dashboard | Vercel | Exercises, question review, devices, branding, results and transcripts |
+| Admin dashboard | Vercel | Exercises, question review, devices, church name, results and transcripts |
 | Question submission | Vercel | Teachers submit questions from a secret link |
 | Join page | Vercel | Tells students whether a quiz is live and links them to the laptop |
 | Laptop API | Vercel | Activation, exercise download, live status, results upload |
@@ -331,7 +331,7 @@ sequenceDiagram
 
 | Part | Does | Stack |
 | --- | --- | --- |
-| Admin dashboard | Exercises, question review, devices, branding, results, transcripts, downloads | Next.js App Router, server-first, Tailwind + shadcn/ui, TanStack Table, dnd-kit, React Hook Form + Zod, @react-pdf/renderer |
+| Admin dashboard | Exercises, question review, devices, church name, results, transcripts, downloads | Next.js App Router, server-first, Tailwind + shadcn/ui, TanStack Table, dnd-kit, React Hook Form + Zod, @react-pdf/renderer |
 | Join page | Live status, Join and Join online | Next.js route, polls every 5 s |
 | Question submission | Teachers' form with TV preview, drafts, own-edits | Next.js route, shared question form |
 | Cloud backend | Data, admin sign-in, files, laptop API | Supabase (Postgres + RLS, Auth, Storage), SQL migrations, Next.js route handlers |

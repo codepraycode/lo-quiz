@@ -4,6 +4,7 @@ import { HEALTH_RESPONSE } from "@lo-quiz/shared";
 import { Server } from "socket.io";
 import { addChannels } from "./channels";
 import type { Cloud, CloudState } from "./cloud";
+import { createDownloads } from "./downloads";
 import { createGame, type Game } from "./game";
 import { hostChannel } from "./host-channel";
 import { createHostPin } from "./host-pin";
@@ -62,6 +63,8 @@ type Options = {
     settings?: Settings;
     exercisesDir?: string;
     cloud?: Cloud;
+    /** Where downloaded exercises are kept. */
+    downloadsDir?: string;
 };
 
 const NO_CLOUD: CloudState = {
@@ -76,6 +79,7 @@ const noCloud: Cloud = {
     status: async () => NO_CLOUD,
     check: async () => NO_CLOUD,
     activate: async () => ({ ...NO_CLOUD, problems: ["No cloud is set up."] }),
+    read: async () => ({ ok: false, problem: "No cloud is set up." }),
 };
 
 export function createConsoleServer({
@@ -85,6 +89,7 @@ export function createConsoleServer({
     settings = memorySettings(),
     exercisesDir = "",
     cloud = noCloud,
+    downloadsDir = "",
 }: Options = {}) {
     const images = createImageLinks();
     const http = createServer((req, res) => {
@@ -104,7 +109,8 @@ export function createConsoleServer({
     const context = { game, images, join };
     addChannels(io, context);
     const pin = createHostPin(settings, createPinLockout(), () => game.now());
-    hostChannel(io.of("/host"), { ...context, pin, settings, exercisesDir, cloud });
+    const downloads = createDownloads({ cloud, folder: downloadsDir });
+    hostChannel(io.of("/host"), { ...context, pin, settings, exercisesDir, cloud, downloads });
 
     return { http, io, game };
 }

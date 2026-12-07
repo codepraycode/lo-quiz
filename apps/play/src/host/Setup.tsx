@@ -1,6 +1,7 @@
 import { type ExerciseFile, exercisesReplySchema } from "@lo-quiz/shared";
 import { useCallback, useEffect, useState } from "react";
 import { strings } from "../strings";
+import { CloudExercises } from "./CloudExercises";
 import { CloudPanel } from "./CloudPanel";
 import { BUTTON, PANEL, PRIMARY, type Run } from "./ui";
 import { WifiName } from "./WifiName";
@@ -11,10 +12,12 @@ type Props = {
     busy: boolean;
 };
 
-/** Before there is a game: pick an exercise file and open the lobby. */
+/** Before there is a game: pick an exercise and open the lobby. */
 export function Setup({ send, run, busy }: Props) {
     const [exercises, setExercises] = useState<ExerciseFile[] | null>(null);
     const [wifiName, setWifiName] = useState("");
+    const [stamp, setStamp] = useState(0);
+    const [seen, setSeen] = useState(0);
     const text = strings.dashboard;
 
     const load = useCallback(async () => {
@@ -28,6 +31,17 @@ export function Setup({ send, run, busy }: Props) {
         load();
     }, [load]);
 
+    /** Everything that might have changed, both here and in the cloud. */
+    const refresh = useCallback(() => {
+        load();
+        setStamp((n) => n + 1);
+    }, [load]);
+
+    const listed = useCallback(() => {
+        load();
+        setSeen((n) => n + 1);
+    }, [load]);
+
     return (
         <div className="mx-auto w-full max-w-xl space-y-4">
             <section className={PANEL}>
@@ -36,15 +50,19 @@ export function Setup({ send, run, busy }: Props) {
             <section className={`${PANEL} space-y-3`}>
                 <div className="flex items-center justify-between">
                     <h2 className="text-lg font-semibold">{text.chooseExercise}</h2>
-                    <button type="button" className={BUTTON} onClick={load}>
+                    <button type="button" className={BUTTON} onClick={refresh}>
                         {text.refresh}
                     </button>
                 </div>
-                {exercises?.length === 0 && <p className="opacity-70">{text.noExercises}</p>}
+                {exercises?.length === 0 && (
+                    <p className="opacity-70">
+                        {text.noExercises} {text.noExercisesHelp}
+                    </p>
+                )}
                 <ul className="space-y-2">
                     {exercises?.map((exercise) => (
                         <li
-                            key={exercise.file}
+                            key={`${exercise.downloaded}:${exercise.file}`}
                             className="flex items-center justify-between gap-3 rounded-lg bg-white/5 p-3"
                         >
                             <div className="min-w-0 break-words">
@@ -60,10 +78,13 @@ export function Setup({ send, run, busy }: Props) {
                                             {exercise.date} ·{" "}
                                             {text.questions(exercise.questionCount)}
                                         </p>
+                                        {exercise.blocked && (
+                                            <p className="text-sm text-coral">{exercise.blocked}</p>
+                                        )}
                                     </>
                                 )}
                             </div>
-                            {!("problem" in exercise) && (
+                            {!("problem" in exercise) && !exercise.blocked && (
                                 <button
                                     type="button"
                                     className={`${PRIMARY} shrink-0`}
@@ -71,7 +92,11 @@ export function Setup({ send, run, busy }: Props) {
                                     // Default settings: they are changed in the lobby, where the
                                     // exercise's group limits are known.
                                     onClick={() =>
-                                        run("host:openLobby", { file: exercise.file, settings: {} })
+                                        run("host:openLobby", {
+                                            file: exercise.file,
+                                            downloaded: exercise.downloaded,
+                                            settings: {},
+                                        })
                                     }
                                 >
                                     {text.openLobby}
@@ -81,7 +106,8 @@ export function Setup({ send, run, busy }: Props) {
                     ))}
                 </ul>
             </section>
-            <CloudPanel send={send} />
+            <CloudExercises send={send} stamp={stamp} onListed={listed} />
+            <CloudPanel send={send} seen={seen} onChange={refresh} />
         </div>
     );
 }

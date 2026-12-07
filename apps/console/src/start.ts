@@ -53,6 +53,7 @@ export function start(options: Options = {}) {
         settings: database.settings,
         exercisesDir,
         cloud,
+        downloadsDir: join(dataDir, "downloads"),
     });
     const url = `http://localhost:${port}`;
 

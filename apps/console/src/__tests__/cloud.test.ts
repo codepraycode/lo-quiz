@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { DeviceProfile } from "@lo-quiz/shared";
+import { z } from "zod";
 import { createCloud, OFFLINE_GRACE_MS, RELEASES_URL } from "../cloud";
 import { memorySettings } from "../store";
 
@@ -239,5 +240,37 @@ describe("a slow check overtaken by a new activation", () => {
 
         expect(await activation).toMatchObject({ usable: true, problems: [] });
         expect((await cloud.status()).usable).toBe(true);
+    });
+});
+
+describe("reading from the cloud", () => {
+    test("checks first, sends the device headers, and reads the data", async () => {
+        const { cloud, answers, requests } = setup();
+        await cloud.activate("ABCD2345");
+        requests.length = 0;
+        answers.activate = { ok: true, data: { n: 1 } };
+
+        const reply = await cloud.read("/api/console/exercises", z.object({ n: z.number() }));
+
+        expect(reply).toEqual({ ok: true, data: { n: 1 } });
+        expect(requests.map((r) => new URL(r.url).pathname)).toEqual([
+            "/api/console/status",
+            "/api/console/exercises",
+        ]);
+        expect(requests[1]?.init.headers).toMatchObject({
+            Authorization: `Bearer ${credential}`,
+        });
+    });
+
+    test("a revoked or unactivated laptop asks for nothing more", async () => {
+        const { cloud, answers, requests } = setup();
+        expect((await cloud.read("/api/console/exercises", z.unknown())).ok).toBe(false);
+        expect(requests).toEqual([]);
+
+        await cloud.activate("ABCD2345");
+        requests.length = 0;
+        answers.status = status({ status: "revoked" });
+        expect((await cloud.read("/api/console/exercises", z.unknown())).ok).toBe(false);
+        expect(requests).toHaveLength(1);
     });
 });

@@ -40,6 +40,8 @@ export const API_ERROR_CODES = [
     "unauthorized",
     "device_mismatch",
     "device_revoked",
+    "update_required",
+    "not_available",
     "session_live",
     "inconsistent_results",
     "server_error",

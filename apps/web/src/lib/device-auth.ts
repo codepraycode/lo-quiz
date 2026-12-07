@@ -1,5 +1,5 @@
 // Who is calling the laptop API (spec §5.1). Server code only.
-import { CONSOLE_HEADERS, credentialSchema } from "@lo-quiz/shared";
+import { CONSOLE_HEADERS, credentialSchema, versionStanding } from "@lo-quiz/shared";
 import { type Answer, refuse } from "./api";
 import { hashCredential } from "./credential";
 
@@ -38,4 +38,26 @@ export async function authenticateDevice(headers: Headers, find: FindDevice): Pr
         return { ok: false, answer: refuse(400, "invalid_payload", "The version is missing.") };
     }
     return { ok: true, device, consoleVersion };
+}
+
+/**
+ * The same check, for requests only a laptop in good standing may make: revoked ones and
+ * versions below the minimum are refused (spec §5.2).
+ */
+export async function authoriseDevice(
+    headers: Headers,
+    find: FindDevice,
+    versions: { latest: string; minimum: string },
+): Promise<Result> {
+    const caller = await authenticateDevice(headers, find);
+    if (!caller.ok) return caller;
+    if (caller.device.status !== "active") {
+        const message = "An admin has revoked this laptop.";
+        return { ok: false, answer: refuse(403, "device_revoked", message) };
+    }
+    if (versionStanding(caller.consoleVersion, versions) === "too_old") {
+        const message = "This version is too old to use the cloud. Download the new one.";
+        return { ok: false, answer: refuse(403, "update_required", message) };
+    }
+    return caller;
 }

@@ -1,4 +1,5 @@
-// The laptop's side of the cloud: activating (spec §5.1) and the status check (§5.2).
+// The laptop's side of the cloud: activating (spec §5.1), the status check (§5.2) and
+// reading from it (§5.3).
 // Nothing here is called while a game is running, and nothing here can stop one.
 
 import {
@@ -32,6 +33,7 @@ const PROBLEMS = {
     stale: "The cloud hasn't confirmed this laptop for 7 days. Connect to the internet and check.",
     unreachable: "Couldn't reach the cloud. Check the internet connection.",
     unreadable: "The cloud's answer wasn't understood.",
+    notActivated: "Activate this laptop first.",
 };
 
 /** What is remembered of the last answer. */
@@ -82,7 +84,7 @@ type Options = {
 };
 
 /** The credential travels with every request, so only a laptop's own test cloud may be http. */
-function isSafe(url: URL): boolean {
+export function isSafe(url: URL): boolean {
     return url.protocol === "https:" || ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
 }
 
@@ -134,17 +136,17 @@ export function createCloud({
         return response.json();
     }
 
+    const deviceHeaders = (secret: string) => ({
+        Authorization: `Bearer ${secret}`,
+        [CONSOLE_HEADERS.fingerprint]: fingerprint(),
+        [CONSOLE_HEADERS.version]: version,
+    });
+
     /** Asks the cloud about this laptop. Returns why it couldn't, or null. */
     async function ask(secret: string): Promise<string | null> {
         let body: unknown;
         try {
-            body = await request("/api/console/status", {
-                headers: {
-                    Authorization: `Bearer ${secret}`,
-                    [CONSOLE_HEADERS.fingerprint]: fingerprint(),
-                    [CONSOLE_HEADERS.version]: version,
-                },
-            });
+            body = await request("/api/console/status", { headers: deviceHeaders(secret) });
         } catch (error) {
             console.error("The status check could not reach the cloud:", error);
             return PROBLEMS.unreachable;
@@ -182,6 +184,34 @@ export function createCloud({
         });
         checking = { secret, done };
         return done;
+    }
+
+    /** Reads from the cloud, after checking this laptop still may (spec §5.2). */
+    async function read<Data>(
+        path: string,
+        schema: z.ZodType<Data>,
+    ): Promise<{ ok: true; data: Data } | { ok: false; problem: string }> {
+        const refused = (problem: string) => ({ ok: false as const, problem });
+
+        const failed = await runCheck();
+        const now = state(failed ? [failed] : []);
+        const secret = credential();
+        if (!secret || !now.usable) {
+            return refused(now.problems.join(" ") || PROBLEMS.notActivated);
+        }
+
+        let body: unknown;
+        try {
+            body = await request(path, { headers: deviceHeaders(secret) });
+        } catch (error) {
+            console.error("Could not reach the cloud:", error);
+            return refused(PROBLEMS.unreachable);
+        }
+        const reply = apiResponseSchema(z.unknown()).safeParse(body);
+        if (!reply.success) return refused(PROBLEMS.unreadable);
+        if (!reply.data.ok) return refused(reply.data.message);
+        const data = schema.safeParse(reply.data.data);
+        return data.success ? { ok: true, data: data.data } : refused(PROBLEMS.unreadable);
     }
 
     async function register(code: string): Promise<CloudState> {
@@ -228,6 +258,7 @@ export function createCloud({
     }
 
     return {
+        read,
         /** What is known, after any check already under way. */
         async status(): Promise<CloudState> {
             await checking?.done;

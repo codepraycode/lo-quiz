@@ -36,10 +36,21 @@ export const playerMessages = {
 export const hostMessages = {
     /** Accepted only from a browser on the laptop. */
     "host:setPin": z.object({ pin: hostPinSchema }),
-    /** Lists the exercise files and the remembered Wi-Fi name. */
+    /** Lists the exercises on this laptop and the remembered Wi-Fi name. */
     "host:exercises": nothing,
-    /** `settings` is checked by the engine against the exercise. */
-    "host:openLobby": z.object({ file: z.string().min(1).max(255), settings: z.unknown() }),
+    /**
+     * `file` is a file name, or the exercise's id for a downloaded one. `settings` is checked
+     * by the engine against the exercise.
+     */
+    "host:openLobby": z.object({
+        file: z.string().min(1).max(255),
+        downloaded: z.boolean().default(false),
+        settings: z.unknown(),
+    }),
+    /** What the cloud has ready to download. Only between games. */
+    "host:cloudExercises": nothing,
+    /** Downloads or refreshes one exercise. Only between games. */
+    "host:download": z.object({ exerciseId: z.guid() }),
     /** Whether this laptop is activated, and what the cloud last said about it. */
     "host:cloud": nothing,
     /** Asks the cloud again. Only between games. */
@@ -75,10 +86,19 @@ export const registerReplySchema = z.discriminatedUnion("ok", [
 ]);
 export type RegisterReply = z.infer<typeof registerReplySchema>;
 
+/** An exercise on this laptop: a file in the folder, or one downloaded from the cloud. */
+const onLaptop = { file: z.string(), downloaded: z.boolean() };
 export const exerciseFileSchema = z.union([
-    z.object({ file: z.string(), title: z.string(), date: z.string(), questionCount: z.int() }),
-    /** A file that can't be played, and why. */
-    z.object({ file: z.string(), problem: z.string() }),
+    z.object({
+        ...onLaptop,
+        title: z.string(),
+        date: z.string(),
+        questionCount: z.int(),
+        /** Why a downloaded exercise may not be played just now. */
+        blocked: z.string().optional(),
+    }),
+    /** One that can't be read, and why. */
+    z.object({ ...onLaptop, problem: z.string() }),
 ]);
 export type ExerciseFile = z.infer<typeof exerciseFileSchema>;
 
@@ -87,6 +107,32 @@ export const exercisesReplySchema = z.discriminatedUnion("ok", [
     failure,
 ]);
 export type ExercisesReply = z.infer<typeof exercisesReplySchema>;
+
+export const cloudExercisesReplySchema = z.discriminatedUnion("ok", [
+    success.extend({
+        /** False when there is nothing to offer; the cloud status says why. */
+        usable: z.boolean(),
+        exercises: z.array(
+            z.object({
+                id: z.guid(),
+                title: z.string(),
+                date: z.string(),
+                questionCount: z.int(),
+                packageVersion: z.int(),
+                /** The version already on this laptop. */
+                downloadedVersion: z.int().nullable(),
+            }),
+        ),
+        problems: z.array(z.string()),
+    }),
+    failure,
+]);
+export type CloudExercisesReply = z.infer<typeof cloudExercisesReplySchema>;
+
+export const downloadReplySchema = z.discriminatedUnion("ok", [
+    success.extend({ problems: z.array(z.string()) }),
+    failure,
+]);
 
 /** The reply to the cloud messages. `ok` means the console dealt with the message. */
 export const cloudReplySchema = z.discriminatedUnion("ok", [

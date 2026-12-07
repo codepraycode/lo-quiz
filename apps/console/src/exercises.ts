@@ -1,4 +1,4 @@
-// Exercises read from files (M2). A file has the same format the cloud will send.
+// Exercises read from files. A file has the same format the cloud sends.
 
 import { existsSync } from "node:fs";
 import { readdir } from "node:fs/promises";
@@ -70,9 +70,10 @@ export async function listExercises(folder: string): Promise<ExerciseFile[]> {
     return Promise.all(
         files.map(async (file) => {
             const loaded = await loadExercise(folder, file);
-            if (!loaded.ok) return { file, problem: loaded.problem };
+            if (!loaded.ok) return { file, downloaded: false, problem: loaded.problem };
             const { title, date } = loaded.exercise.exercise;
-            return { file, title, date, questionCount: loaded.exercise.questions.length };
+            const questionCount = loaded.exercise.questions.length;
+            return { file, downloaded: false, title, date, questionCount };
         }),
     );
 }

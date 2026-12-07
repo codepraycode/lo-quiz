@@ -11,7 +11,15 @@ type Busy = "activating" | "checking" | null;
 const WAIT_MS = 35_000;
 
 /** What the cloud thinks of this laptop, and the form that activates it. */
-export function CloudPanel({ send }: { send: Send }) {
+type Props = {
+    send: Send;
+    /** Changes when the cloud may have answered again, elsewhere on the page. */
+    seen: number;
+    /** After the cloud has been asked, as what it allows may be different. */
+    onChange: () => void;
+};
+
+export function CloudPanel({ send, seen, onChange }: Props) {
     const [status, setStatus] = useState<Status | null>(null);
     const [code, setCode] = useState("");
     const [busy, setBusy] = useState<Busy>(null);
@@ -35,15 +43,17 @@ export function CloudPanel({ send }: { send: Send }) {
         [send],
     );
 
+    // biome-ignore lint/correctness/useExhaustiveDependencies: `seen` asks again.
     useEffect(() => {
         ask("host:cloud");
-    }, [ask]);
+    }, [ask, seen]);
 
     async function activate(event: FormEvent) {
         event.preventDefault();
         setBusy("activating");
         const reply = await ask("host:activate", { code });
         setBusy(null);
+        onChange();
         if (reply?.activated && reply.problems.length === 0) setCode("");
     }
 
@@ -51,6 +61,7 @@ export function CloudPanel({ send }: { send: Send }) {
         setBusy("checking");
         await ask("host:checkCloud");
         setBusy(null);
+        onChange();
     }
 
     if (!status) return failed ? <p className={PANEL}>{`${text.cloud}: ${failed}`}</p> : null;
@@ -115,9 +126,12 @@ export function CloudView({ status, code, setCode, busy, failed, activate, check
                         </button>
                     )}
                     <form className="space-y-3" onSubmit={activate}>
-                        <p className="text-sm opacity-70">
-                            {status.activated ? text.activateAgain : text.activateHelp}
-                        </p>
+                        {/* A blocked laptop's heading already says what to do. */}
+                        {!blocked && (
+                            <p className="text-sm opacity-70">
+                                {status.activated ? text.activateAgain : text.activateHelp}
+                            </p>
+                        )}
                         <div className="flex items-end gap-2">
                             <label className="flex-1 space-y-1">
                                 <span className="text-sm opacity-70">{text.code}</span>

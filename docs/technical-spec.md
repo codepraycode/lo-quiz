@@ -164,7 +164,7 @@ Registration is accepted in `lobby`, and in any later state before `ended` if la
 
 ## 4. Messages between the engine and the screens
 
-Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **4**); a mismatch is refused with `protocol_mismatch`.
+Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **5**); a mismatch is refused with `protocol_mismatch`.
 
 ### 4.1 Channels
 
@@ -202,8 +202,10 @@ A `state` message names its `screen`: `waiting`, `lobby`, `question_ready`, `que
 | `group:choose` | phone | `{ groupIndex }` |
 | `answer:submit` | phone | `{ questionIndex, option }` |
 | `host:setPin` | dashboard on the laptop | `{ pin }` (4–6 digits) |
-| `host:exercises` | dashboard | `{}` → also `exercises` (files, with any problem), `wifiName` |
-| `host:openLobby` | dashboard | `{ file, settings }` |
+| `host:exercises` | dashboard | `{}` → also `exercises` (downloads and files, each with `downloaded` and any `problem` or `blocked` reason), `wifiName` |
+| `host:openLobby` | dashboard | `{ file, downloaded?, settings }`; for a download `file` is the exercise id |
+| `host:cloudExercises` | dashboard, between games only | `{}` → also `usable`, `exercises` (the cloud's list, each with `downloadedVersion`) and `problems` |
+| `host:download` | dashboard, between games only | `{ exerciseId }` → also `problems` |
 | `host:cloud` | dashboard | `{}` → also the cloud status (below) |
 | `host:checkCloud` | dashboard, between games only (`wrong_state` otherwise) | `{}` → also the cloud status |
 | `host:activate` | dashboard, between games only | `{ code }` → also the cloud status |
@@ -258,7 +260,7 @@ HTTPS JSON under `/api/console` on the cloud app. Responses: `{ ok: true, data }
 
 The exact shapes are the Zod schemas in `packages/shared/src/console-api.ts`. Times are milliseconds since 1970. Heartbeat `groups` are `{ name, members }`, and join links must be web addresses (`onlineUrl` over HTTPS).
 
-**Error codes:** `invalid_payload`, `invalid_code` (wrong, used or expired), `ineligible`, `unauthorized` (missing or unknown credential), `device_mismatch`, `device_revoked`, `session_live`, `inconsistent_results`, `server_error`.
+**Error codes:** `invalid_payload`, `invalid_code` (wrong, used or expired), `ineligible`, `unauthorized` (missing or unknown credential), `device_mismatch`, `device_revoked`, `update_required` (version below the minimum), `not_available` (the exercise isn't marked ready), `session_live`, `inconsistent_results`, `server_error`.
 
 ### 5.1 Activation and device registration
 
@@ -286,7 +288,9 @@ The exact shapes are the Zod schemas in `packages/shared/src/console-api.ts`. Ti
 
 ### 5.3 Exercise package
 
-Downloaded any time before the session and kept locally with its `packageVersion`. Changing an exercise's details (§2.9) or its approved questions, or marking it ready, raises the version; the database does this. At start, if online, the console compares versions and offers a refresh when a newer one exists.
+Downloaded any time before the session and kept locally with its `packageVersion`. Changing an exercise's details (§2.9) or its approved questions, or marking it ready, raises the version; the database does this. The dashboard compares versions whenever it shows the cloud's list, and offers an update when the cloud's differs.
+
+The console keeps each download in `downloads/<exercise id>/` in its data folder, as `package.json` beside the images, and replaces the earlier copy only once the whole new one is saved. A question whose picture can't be saved fails the download; a logo that can't is left out. A downloaded exercise stays on the laptop if it stops being ready, and can be played only while the laptop is confirmed (§5.2).
 
 | Part | Fields |
 | --- | --- |

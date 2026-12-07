@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { versionStanding } from "@lo-quiz/shared";
 import { CONSOLE_VERSIONS } from "../console-versions";
 import { hashCredential, newCredential } from "../credential";
-import { authenticateDevice, type StoredDevice } from "../device-auth";
+import { authenticateDevice, authoriseDevice, type StoredDevice } from "../device-auth";
 
 const credential = newCredential();
 const stored: StoredDevice = { id: "d1", fingerprint: "f".repeat(64), status: "active" };
@@ -48,6 +48,24 @@ describe("device authentication", () => {
         const given = headers();
         given.delete("X-LoQuiz-Version");
         expect(await code(given)).toBe("invalid_payload");
+    });
+});
+
+describe("what only a laptop in good standing may ask for", () => {
+    const versions = { latest: "2.0.0", minimum: "1.0.0" };
+    const codeFor = async (device: StoredDevice, given = headers()) => {
+        const result = await authoriseDevice(given, async () => device, versions);
+        return result.ok ? "ok" : result.answer.body.ok === false && result.answer.body.code;
+    };
+
+    test("active and recent enough", async () => {
+        expect(await codeFor(stored)).toBe("ok");
+    });
+
+    test("revoked, or too old", async () => {
+        expect(await codeFor({ ...stored, status: "revoked" })).toBe("device_revoked");
+        const old = headers({ "X-LoQuiz-Version": "0.9.0" });
+        expect(await codeFor(stored, old)).toBe("update_required");
     });
 });
 

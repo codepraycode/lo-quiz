@@ -66,6 +66,7 @@ describe("exercise files", () => {
 
         expect(list).toContainEqual({
             file: "good.json",
+            downloaded: false,
             title: "Sample exercise",
             date: "2026-12-06",
             questionCount: 4,

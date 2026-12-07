@@ -54,3 +54,5 @@ How to keep this file:
 - The downloaded console connects to the hosted Lo! Quiz dashboard without any set-up.
 - An activated laptop checks with the cloud at start. The dashboard says if it has been revoked,
   needs an update or hasn't been confirmed for 7 days. Exercise files still play.
+- Exercises marked ready can be downloaded on the host dashboard and played without the internet.
+  The dashboard says when one has changed since it was downloaded.

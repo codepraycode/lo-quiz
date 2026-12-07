@@ -15,6 +15,7 @@ import {
 } from "./channels";
 import { clientOf } from "./client-address";
 import type { Cloud } from "./cloud";
+import type { Downloads } from "./downloads";
 import type { Action } from "./engine/types";
 import { hostView } from "./engine/views";
 import { listExercises, loadExercise } from "./exercises";
@@ -26,6 +27,7 @@ export type HostContext = Context & {
     settings: Settings;
     exercisesDir: string;
     cloud: Cloud;
+    downloads: Downloads;
 };
 
 export function hostState({ game, images, join }: Context): HostState {
@@ -34,7 +36,7 @@ export function hostState({ game, images, join }: Context): HostState {
 }
 
 export function hostChannel(namespace: Namespace, context: HostContext) {
-    const { game, pin, settings, exercisesDir, cloud } = context;
+    const { game, pin, settings, exercisesDir, cloud, downloads } = context;
     // The internet is only used between games (spec §5).
     const betweenGames = () => ["idle", "loaded"].includes(game.state().phase);
     const signedIn = () => [...namespace.sockets.values()].filter((s) => s.data.signedIn);
@@ -92,12 +94,14 @@ export function hostChannel(namespace: Namespace, context: HostContext) {
 
         on("host:exercises", async () => ({
             ok: true,
-            exercises: await listExercises(exercisesDir),
+            exercises: [...(await downloads.list()), ...(await listExercises(exercisesDir))],
             wifiName: settings.get("wifiName") ?? "",
         }));
 
-        on("host:openLobby", async ({ file, settings: chosen }) => {
-            const loaded = await loadExercise(exercisesDir, file);
+        on("host:openLobby", async ({ file, downloaded, settings: chosen }) => {
+            const loaded = downloaded
+                ? await downloads.load(file)
+                : await loadExercise(exercisesDir, file);
             if (!loaded.ok) return fail("invalid_payload");
             const applied = game.apply(
                 { type: "load_exercise", package: loaded.exercise },
@@ -105,6 +109,16 @@ export function hostChannel(namespace: Namespace, context: HostContext) {
             );
             return applied.ok ? { ok: true } : applied;
         });
+
+        on("host:cloudExercises", async () =>
+            betweenGames() ? { ok: true, ...(await downloads.available()) } : fail("wrong_state"),
+        );
+
+        on("host:download", async ({ exerciseId }) =>
+            betweenGames()
+                ? { ok: true, ...(await downloads.download(exerciseId)) }
+                : fail("wrong_state"),
+        );
 
         on("host:cloud", async () => ({ ok: true, ...(await cloud.status()) }));
 

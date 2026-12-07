@@ -1,6 +1,6 @@
 "use client";
 
-import { button } from "@lo-quiz/ui";
+import { button, FIELD } from "@lo-quiz/ui";
 import { useActionState } from "react";
 import { saveChurchName } from "./actions";
 
@@ -23,7 +23,7 @@ export function ChurchForm({ name }: { name: string }) {
                 defaultValue={state.name}
                 required
                 aria-invalid={state.problem !== null}
-                className="w-full rounded-lg border border-ink/20 bg-ink/[0.06] px-3 py-3"
+                className={FIELD}
             />
             <div className="flex flex-wrap items-center gap-3">
                 <button type="submit" disabled={busy} className={button("primary")}>

@@ -145,6 +145,7 @@ The exercise is loaded from a file here, in the same format the cloud will send 
 | ⬜ | M4-08 | Heartbeat and the public join page (§6.4) | 🟡 Intermediate | M4-05 | console, web |
 | ⬜ | M4-09 | Retry delays for uploads: growing from 5 s to 5 min (§5.4) | 🟢 Starter | — | `apps/console` |
 | ⬜ | M4-10 | Results upload with cloud re-check and file fallback (§5.4) | 🔴 Advanced | M2-08, M4-07, M4-09 | console, web |
+| ⬜ | M4-11 | Delete a session's names and phone numbers from the laptop once the cloud has its results, and add Delete old games (§7.2) | 🟡 Intermediate | M4-10 | `apps/console` |
 
 ## M5 Results
 

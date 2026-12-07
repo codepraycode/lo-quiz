@@ -380,6 +380,10 @@ Storage buckets (private, signed URLs): `branding`, `question-images`.
 
 The file uses WAL with normal sync: nothing is lost if the program dies, though a power cut may lose the last writes. On starting, once the port is free, the console replays the saved game. A log that can't be read is moved to `archive` and a new game can start; a file that isn't a readable database is renamed and replaced.
 
+**Deleting names and phone numbers.** Once the cloud answers `received` for a session, the laptop deletes its copy: the pending record in `submission`, and the session's saved actions in `archive`. The game still on screen is kept until the host starts a new one, then deleted instead of archived. A session the cloud hasn't confirmed is kept, however old. Deleted data is overwritten in the file (SQLite `secure_delete`). A results file the host saved is theirs to delete.
+
+Some games can never be confirmed, such as practice games or a log that couldn't be read. **Delete old games**, on the dashboard opened on the laptop, removes the archived games that have no upload waiting, after a confirmation. Nothing is removed by age.
+
 Stored in the OS app-data folder: `%APPDATA%\LoQuiz` (Windows), `~/Library/Application Support/LoQuiz` (macOS), `~/.local/share/lo-quiz` (Linux).
 
 ---

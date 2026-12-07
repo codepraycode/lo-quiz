@@ -185,7 +185,7 @@ One quiz, prepared on the admin dashboard and played on a laptop.
   - Teachers can submit only while the status is *collecting* and before the cut-off.
   - Only *approved* questions, in their set order, go into the exercise package.
   - A *ready* exercise needs at least one approved question.
-  - Every change to approved questions after *ready* increases the package version, so laptops can tell their copy is stale.
+  - Every change to approved questions after *ready*, and every change to the exercise's details, increases the package version, so laptops can tell their copy is stale.
   - At most one live session per exercise at a time.
 
 ### Question

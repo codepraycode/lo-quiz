@@ -126,6 +126,18 @@ Changing settings during a session:
 | Paused | "Paused" over the last screen | "Paused" | Resume control |
 | Ended | Final standings and top-three podium | Group's final position | Results upload status |
 
+### 2.9 Exercise details
+
+| Detail | Rule |
+| --- | --- |
+| Title | required, ≤ 80 characters |
+| Date | required |
+| Lesson number | optional, 1–999 |
+| Lesson topic | optional, ≤ 120 characters |
+| Bible passage | optional, ≤ 80 characters |
+| Memory verse | optional, ≤ 500 characters |
+| Fewest and most groups | 1–100, the most not below the fewest (defaults 2 and 20) |
+
 ---
 
 ## 3. Game states
@@ -257,7 +269,7 @@ HTTPS JSON under `/api/console` on the cloud app. Responses: `{ ok: true, data }
 
 ### 5.3 Exercise package
 
-Downloaded any time before the session and kept locally with its `packageVersion`. At start, if online, the console compares versions and offers a refresh when a newer one exists.
+Downloaded any time before the session and kept locally with its `packageVersion`. Changing an exercise's details (§2.9) raises the version; the database does this. At start, if online, the console compares versions and offers a refresh when a newer one exists.
 
 | Part | Fields |
 | --- | --- |

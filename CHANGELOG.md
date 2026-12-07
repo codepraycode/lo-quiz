@@ -44,3 +44,4 @@ How to keep this file:
   start, pause, skip and end the game. It works on the laptop or a phone.
 - Admins can sign in to the cloud dashboard at `/admin` with an email and password. Its pages are
   closed to everyone else.
+- Admins can list, create and edit exercises on the dashboard: title, date, lesson details and group limits.

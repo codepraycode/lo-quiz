@@ -359,6 +359,7 @@ One Next.js app (App Router) on Vercel.
 | `/admin/exercises/[id]` | Admin | Details, submission link, question editor (with an optional picture, sent as in §6.3), review and ordering, mark ready (needs the church name) |
 | `/admin/branding` | Admin | Church name (required, up to 80 characters) |
 | `/admin/exercises/[id]/results` | Admin | Group results, reports, transcript downloads, results-file upload |
+| `/admin/exercises/[id]/results/[sessionId]/report` | Admin | The four reports for one game (§6.5), each with a CSV download at `…/report/[name]` |
 | `/admin/devices` | Admin | Activation codes, device profiles, rename, revoke |
 | `/admin/results` | Admin | Upload a results file |
 | `/admin/download` | Admin | Console downloads and pre-flight checklist |
@@ -394,7 +395,11 @@ One Next.js app (App Router) on Vercel.
 
 - **General transcript** (PDF and CSV): exercise header; best student(s); one row per participant (position, name, phone, group, correct/eligible, percentage); group results; class average.
 - **Individual transcript** (PDF): participant details, score, percentage, position; each question that counted for them (not polls, skipped questions or ones asked before they joined) with their answer, the correct answer, right or wrong. One file per student (`…/transcript/[participantId]`), from a list on the results page.
-- **Reports:** participation, group results, most-missed questions, performance by category.
+- **Reports:** participation, group results, most-missed questions, performance by category. One page per game (`…/results/[sessionId]/report`), with a CSV for each report (`…/report/participation|groups|most-missed|categories`). They count students and questions and never name a student. Like the transcripts, they leave out removed participants.
+  - **Participation:** students registered, and how many answered at least one scored question (polls and skipped questions don't count), as a whole and for each group. For each question that was asked: how many of those eligible answered.
+  - **Group results:** place, group, members and each scored question's score, then the total (§2.6).
+  - **Most-missed:** scored questions that at least one eligible student got wrong or left unanswered, worst first (share of eligible students who missed it). Ties keep the order asked.
+  - **By category:** for each category with a scored question, the questions asked and the share of right answers among all those eligible.
 - Transcripts are downloaded from the exercise's results page, one per game (`…/results/[sessionId]/transcript?format=pdf|csv`), and list those sharing a place by name. The CSV gives correct and eligible as two columns.
 - CSV: UTF-8 with BOM (opens correctly in Excel). Phone numbers keep their `+`, and typed text is never run as a formula. Generated on request.
 

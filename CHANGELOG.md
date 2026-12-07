@@ -83,6 +83,8 @@ How to keep this file:
 - The game dashboard warns before a game if the laptop is low on disk space or memory, or isn't on
   a network. If another program has the console's port, it now starts on the next free one and
   says so, instead of refusing to start. It still refuses if Lo! Quiz is already running.
+- Reports for each game on the cloud: participation, group results, most-missed questions and
+  performance by category, on one page with a CSV download for each.
 
 ### Fixed
 

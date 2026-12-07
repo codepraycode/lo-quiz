@@ -54,9 +54,10 @@ const SECTIONS: LegalSection[] = [
                     <strong>Students</strong> take part in quizzes run by their church or class.
                 </li>
                 <li>
-                    <strong>Under 18s</strong> may take part only with permission from a parent or
-                    guardian, which the church or class teacher arranges. Lo! Quiz cannot check
-                    ages.
+                    <strong>You must be 18 or older</strong> to take part, whether you are a student
+                    or a teacher. You tick a box to say so, as well as the agreement, before you
+                    join a quiz or send a question. Lo! Quiz cannot check ages, so it counts on you
+                    to be honest.
                 </li>
                 <li>
                     <strong>Teachers</strong> send in questions through a link that an admin shares
@@ -95,9 +96,7 @@ const SECTIONS: LegalSection[] = [
                     students' details. If that is you, you agree to:
                 </P>
                 <Ul>
-                    <li>
-                        get a parent or guardian's permission before a student under 18 takes part;
-                    </li>
+                    <li>not invite anyone under 18 to take part;</li>
                     <li>
                         use students' names, phone numbers and answers only for the class, and not
                         share them with people who do not need them;

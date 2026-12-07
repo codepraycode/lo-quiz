@@ -34,7 +34,7 @@ These are product decisions. Change them only with the project lead's agreement,
 - **Phone:** Nigerian mobile numbers only. Accepted input: `0803 123 4567`, `08031234567`, `2348031234567`, `+234 803 123 4567`, `8031234567`; spaces, dashes, dots and brackets ignored. The 10-digit national number must match `^[789][01]\d{8}$`. Stored as E.164: `+2348031234567`.
 - Phone is unique **within a session**. Entering a phone already registered in the session resumes that participant (name and group unchanged), even when late joining is off. A removed participant can't rejoin with that number (`not_eligible`).
 - Nothing about a participant carries over to another session.
-- **Agreement:** before **Join** works, the student ticks a box agreeing to take part on stated terms: their details are used only for the quiz, the TV and classmates see group scores only, the host and admins see what they may (§2.8), they are using their own name and number, and a student under 18 has a parent or guardian's OK. The points are written on the phone itself, since the room may have no internet. It is checked on the phone only: nothing about it is sent or saved, and the engine does not see it. A student who rejoins with the same number ticks it again.
+- **Agreement:** before **Join** works, the student ticks a box agreeing to take part on stated terms: their details are used only for the quiz, the TV and classmates see group scores only, the host and admins see what they may (§2.8), they are using their own name and number. A second tick-box, "I am 18 years old or older", must also be ticked; Lo! Quiz is for people aged 18 and over. Both are checked in the order name, number, age, agreement. The points are written on the phone itself, since the room may have no internet. It is checked on the phone only: nothing about it is sent or saved, and the engine does not see it. A student who rejoins with the same number ticks it again.
 
 ### 2.2 Questions
 
@@ -392,7 +392,7 @@ One Next.js app (App Router) on Vercel.
 - Link `/submit/[token]`; the token is random and an admin can replace it, which stops the old link.
 - Open once an admin opens the exercise for questions (`collecting`), until its optional cut-off or until it's marked ready. Reopening a ready exercise opens it again. Cut-offs are typed and shown in Nigerian time.
 - The page shows the exercise's details, memory verse included: a teacher may write on it.
-- The teacher enters name and phone once (remembered in that browser), then submits questions one at a time. Drafts auto-save in the browser (the text, not a chosen picture).
+- Before continuing, the teacher also ticks "I am 18 years old or older" and "I agree to the terms of use and accept the privacy policy" (checked in the browser only; nothing is sent or saved). The teacher enters name and phone once (remembered in that browser), then submits questions one at a time. Drafts auto-save in the browser (the text, not a chosen picture).
 - A submission returns an edit key stored in that browser; the teacher can view and edit their own **pending** questions from the same browser only.
 - Limits: 50 questions per teacher (phone number) per exercise. Because numbers aren't verified, each link also takes at most 10 questions a minute and 150 a day, and 10 picture uploads a minute and 100 a day. A new link starts a fresh count. Edits aren't counted.
 - Turnstile bot check on new questions is built but switched off unless spam appears: setting both `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` on the cloud app switches it on.

@@ -7,17 +7,22 @@ const NAME = "Ada Obi";
 const PHONE = "08030001001";
 
 describe("joinProblem", () => {
-    test("lets a student in who gave a name and number and agreed", () => {
-        expect(joinProblem(NAME, PHONE, true)).toBeNull();
+    test("lets a student in who gave a name and number, is 18 or older and agreed", () => {
+        expect(joinProblem(NAME, PHONE, true, true)).toBeNull();
+    });
+
+    test("does not let anyone in until they say they are 18 or older", () => {
+        expect(joinProblem(NAME, PHONE, false, true)).toBe(strings.adultNeeded);
     });
 
     test("does not let anyone in until they have agreed", () => {
-        expect(joinProblem(NAME, PHONE, false)).toBe(strings.agreeNeeded);
+        expect(joinProblem(NAME, PHONE, true, false)).toBe(strings.agreeNeeded);
     });
 
-    test("asks for the name and number first, then the agreement", () => {
-        expect(joinProblem("", PHONE, false)).toBe(strings.errors.invalid_name);
-        expect(joinProblem(NAME, "123", false)).toBe(strings.errors.invalid_phone);
+    test("asks for the name and number first, then age, then the agreement", () => {
+        expect(joinProblem("", PHONE, false, false)).toBe(strings.errors.invalid_name);
+        expect(joinProblem(NAME, "123", false, false)).toBe(strings.errors.invalid_phone);
+        expect(joinProblem(NAME, PHONE, false, false)).toBe(strings.adultNeeded);
     });
 });
 
@@ -39,8 +44,12 @@ describe("JoinForm", () => {
         }
     });
 
-    test("tells under 18s a parent or guardian must be happy for them to take part", () => {
-        expect(strings.agreePoints.join(" ")).toContain("under 18");
-        expect(strings.agreePoints.join(" ")).toContain("parent or guardian");
+    test("asks students to confirm they are 18 or older, with its own tick-box", () => {
+        expect(out).toContain('name="adult"');
+        expect(out).toContain(strings.adultLabel);
+    });
+
+    test("no longer says a parent's OK is enough: the points are for adults", () => {
+        expect(strings.agreePoints.join(" ")).not.toContain("parent or guardian");
     });
 });

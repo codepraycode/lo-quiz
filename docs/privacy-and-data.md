@@ -28,8 +28,10 @@ Footer links are on the home page, `/join`, and the admin sign-in.
   itself responsible for the website (admin accounts, teachers, visitors).
 - **Contact:** the project's GitHub issues page. It is public, so the pages tell people never to put
   personal details in it.
-- **Under 18s:** allowed with a parent or guardian's permission, arranged by the church or class
-  teacher. The app does not check age.
+- **Age (changed 7 December 2026):** Lo! Quiz is for people aged 18 and over. Students and teachers
+  must each tick "I am 18 years old or older" as well as the agreement, before they can join a quiz or
+  send a question. This replaced the first decision, which let under 18s take part with a parent or
+  guardian's permission. The app cannot check age, so it is a declaration, and is not recorded.
 - **Cloud retention:** results and teachers' details are kept until deleted, and are deleted on
   request.
 
@@ -81,9 +83,10 @@ Several commentaries agree: the Act treats a person under 18 as a child (through
 Rights Act; section 65), and says consent for a child comes from a parent or legal guardian
 (section 31(1)), with the controller expected to check age and that the consent is genuine
 (section 31(2)–(3)), not rely on an unchecked declaration. If that reading is right, a student ticking
-the agreement on their own phone does not by itself prove a parent's permission for an under-18, and
-"the app does not check age" is the weak spot. How to handle it
-is the maintainer's to decide, with a lawyer.
+the agreement on their own phone would not prove a parent's permission for an under-18. The
+maintainer chose to avoid that route: only people who declare they are 18 or older may take part.
+The declaration is still self-declared and not recorded, so a lawyer should say whether it is
+enough, and churches must be told not to invite under-18s.
 
 ## Before going live
 
@@ -92,7 +95,7 @@ is the maintainer's to decide, with a lawyer.
       General Application and Implementation Directive sets thresholds by organisation type; the
       secondary sources I found did not give the figures, so read the Directive itself).
 - [ ] Confirm the Supabase and Vercel regions, and that their data processing terms are accepted.
-- [ ] Agree with the churches how parent or guardian permission for under-18s is collected.
+- [ ] Tell the churches that Lo! Quiz is for 18 and over: they must not invite under-18s to take part.
 - [ ] Confirm the RCCG and YAYA logos may be used as they are on the screens and pages.
 - [x] The deletion action exists (gap 1).
 - [ ] Make sure someone watches the GitHub issues page for data requests.

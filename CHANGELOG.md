@@ -20,9 +20,10 @@ How to keep this file:
 
 ### Added
 
+- Lo! Quiz is for people aged 18 and over. Students, before they can join a game, and teachers, before they can send a question, must tick "I am 18 years old or older", as well as the agreement. The privacy, terms and student pages now say under 18s should not take part (replacing the earlier parent-or-guardian route).
 - Admins can delete a played game's results from the cloud (exercise → Results → "Delete this game's results"). Every name, phone number, answer and score of that game is erased, and its transcripts and reports go with it. This answers a student's or parent's request to delete.
 - Bible passages are recognised wherever they are typed or shown: `1 cor 13:4-7`, `Ps 23` or `Jn 3:16` appear as a gold book chip with the tidy name (1 Corinthians 13:4–7, Psalm 23, John 3:16) on the TV lobby, the teachers' page and the admin pages, memory verses are set as quotations, and the forms show what was recognised as you type. What was typed is saved as it is.
-- Students now tick an agreement on their phone before they can join a game. It says, in plain words, how their name and number are used, who sees what, and that under 18s need a parent or guardian's OK.
+- Students now tick an agreement on their phone before they can join a game. It says, in plain words, how their name and number are used and who sees what.
 - Legal pages: a privacy policy, a plain-words version for students and parents, terms of use, and a cookies and browser storage page, linked from the home page, the join page and the admin sign-in. The teachers' form carries a short notice.
 - Link previews: sharing the Lo! Quiz address in WhatsApp, Facebook, X, Slack or Telegram shows the title, a short description and a 1200 × 630 picture with the RCCG and YAYA logos. Set `NEXT_PUBLIC_SITE_URL` if the site gets a custom domain.
 - Game PIN: when a quiz is on in the cloud, the TV and the host dashboard show a six-digit PIN, and students can type it on the Lo! Quiz home page to find their room's quiz.

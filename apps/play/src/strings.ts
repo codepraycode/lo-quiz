@@ -11,6 +11,9 @@ export const strings = {
     phone: "Your phone number",
     join: "Join",
     joinIntro: "Your group sees its score. Only you see your own answers.",
+    adultLabel: "I am 18 years old or older",
+    adultNeeded:
+        "Lo! Quiz is for people aged 18 and over. Tick the box to say you are 18 or older.",
     agreeLabel: "I agree to take part on these terms",
     agreeMore: "What am I agreeing to?",
     agreePoints: [
@@ -18,7 +21,6 @@ export const strings = {
         "The TV and my classmates see group scores only, never my name or my answers.",
         "The host sees my name and the last four digits of my number. Church admins see my answers in the results afterwards.",
         "I am using my own name and number, and I will play fairly.",
-        "If I am under 18, a parent or guardian has said it is OK for me to take part.",
         "The full terms and privacy policy are on the Lo! Quiz website.",
     ],
     agreeNeeded: "Please tick the box to agree before you join.",

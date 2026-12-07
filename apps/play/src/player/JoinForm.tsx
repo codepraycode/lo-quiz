@@ -9,12 +9,18 @@ type Props = {
 };
 
 /**
- * What is wrong with the form, or null. The agreement comes last, so a student fixes their name
- * and number first. The console checks the name and number again; this only saves a round trip.
+ * What is wrong with the form, or null. The two ticks come last, so a student fixes their name
+ * and number first: being 18 or older, then the agreement. The console checks the name and number again; this only saves a round trip.
  */
-export function joinProblem(fullName: string, phone: string, agreed: boolean): string | null {
+export function joinProblem(
+    fullName: string,
+    phone: string,
+    adult: boolean,
+    agreed: boolean,
+): string | null {
     if (normaliseName(fullName) === null) return strings.errors.invalid_name;
     if (normalisePhone(phone) === null) return strings.errors.invalid_phone;
+    if (!adult) return strings.adultNeeded;
     if (!agreed) return strings.agreeNeeded;
     return null;
 }
@@ -22,13 +28,14 @@ export function joinProblem(fullName: string, phone: string, agreed: boolean): s
 export function JoinForm({ onJoin }: Props) {
     const [fullName, setFullName] = useState("");
     const [phone, setPhone] = useState("");
+    const [adult, setAdult] = useState(false);
     const [agreed, setAgreed] = useState(false);
     const [problem, setProblem] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
 
     async function submit(event: FormEvent) {
         event.preventDefault();
-        const found = joinProblem(fullName, phone, agreed);
+        const found = joinProblem(fullName, phone, adult, agreed);
         if (found) return setProblem(found);
         setBusy(true);
         setProblem(await onJoin(fullName, phone));
@@ -68,9 +75,19 @@ export function JoinForm({ onJoin }: Props) {
                     onChange={(e) => setPhone(e.target.value)}
                 />
             </label>
-            {/* Agreeing comes before taking part. The points are here, not behind a link, because the
+            {/* Confirming age and agreeing come before taking part. The points are here, not behind a link, because the
                 room's Wi-Fi may have no internet. */}
-            <div className={`${INSET} space-y-2 p-3`}>
+            <div className={`${INSET} space-y-3 p-3`}>
+                <label className="flex cursor-pointer items-start gap-3 font-semibold">
+                    <input
+                        type="checkbox"
+                        name="adult"
+                        className="mt-0.5 h-6 w-6 shrink-0 accent-royal"
+                        checked={adult}
+                        onChange={(e) => setAdult(e.target.checked)}
+                    />
+                    <span>{strings.adultLabel}</span>
+                </label>
                 <label className="flex cursor-pointer items-start gap-3 font-semibold">
                     <input
                         type="checkbox"

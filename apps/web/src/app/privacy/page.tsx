@@ -38,7 +38,8 @@ const SECTIONS: LegalSection[] = [
                 </li>
                 <li>Each game starts empty. We do not build a profile of you across games.</li>
                 <li>
-                    Under 18? You need a parent or guardian's OK. Read{" "}
+                    Lo! Quiz is for people aged <strong>18 and over</strong>. You tick a box to say
+                    so before you join a quiz or send a question. Read{" "}
                     <A href="/privacy/students">the plain-words page for students and parents</A>.
                 </li>
                 <li>
@@ -184,10 +185,10 @@ const SECTIONS: LegalSection[] = [
                     <li>keep the service secure, and find and fix faults.</li>
                 </Ul>
                 <P>
-                    Our reasons are that you choose to join, tick the agreement on your phone and
-                    give your details (your consent); for students under 18, a parent or guardian's
-                    permission; and the church's and our legitimate interest in running a Sunday
-                    School activity and keeping the service secure.
+                    Our reasons are that you choose to join, confirm you are 18 or older, tick the
+                    agreement and give your details (your consent); and the church's and our
+                    legitimate interest in running a Sunday School activity and keeping the service
+                    secure.
                 </P>
                 <P>
                     <strong>We never</strong> sell your details, show ads, build profiles, send
@@ -359,21 +360,22 @@ const SECTIONS: LegalSection[] = [
     },
     {
         id: "children",
-        title: "Under 18s",
+        title: "People under 18",
         body: (
             <>
                 <P>
-                    Many people in the YAYA Sunday School are young. Students under 18 may join a
-                    quiz only with permission from a parent or guardian, which the church or the
-                    class teacher arranges. Lo! Quiz cannot check anyone's age, so this depends on
-                    the church.
+                    Lo! Quiz is for people aged 18 and over. Before a student joins a quiz, and
+                    before a teacher sends a question, they must tick a box saying they are 18 or
+                    older, as well as the agreement. Lo! Quiz cannot check anyone's age, so this
+                    rests on what the person tells us, and on churches not inviting under-18s to
+                    take part.
                 </P>
                 <P>
-                    We ask a child for no more than anyone else, and we show no ads to anyone. We
-                    have also written{" "}
+                    If someone under 18 does get in, a parent or guardian can ask us to see, correct
+                    or delete their details (see <A href="#your-rights">Your rights</A>), and we
+                    will delete them. We have also written{" "}
                     <A href="/privacy/students">a plain-words version of this policy</A> for
-                    students and parents. A parent or guardian can ask to see, correct or delete a
-                    child's details (see <A href="#your-rights">Your rights</A>).
+                    students and parents.
                 </P>
             </>
         ),

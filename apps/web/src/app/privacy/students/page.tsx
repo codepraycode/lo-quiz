@@ -100,19 +100,20 @@ const SECTIONS: LegalSection[] = [
     },
     {
         id: "under-18",
-        title: "If you are under 18",
+        title: "You must be 18 or older",
         body: (
             <>
                 <Note>
                     <P>
-                        <strong>Ask a parent or guardian before you join.</strong> Your church or
-                        your class teacher arranges this. The quiz cannot check your age, so it
-                        counts on the church to make sure it is OK.
+                        <strong>Lo! Quiz is for people aged 18 and over.</strong> Before you join,
+                        you tick a box to say you are 18 or older. The quiz cannot check your age,
+                        so it counts on you to be honest. If you are under 18, please do not join.
+                        Tell your church or class teacher.
                     </P>
                 </Note>
                 <P>
-                    <strong>Parents and guardians:</strong> you can ask to see, correct or delete
-                    your child's details at any time. See how in the{" "}
+                    <strong>Parents and guardians:</strong> if your child's details ended up in a
+                    quiz, you can ask to see, correct or delete them at any time. See how in the{" "}
                     <A href="/privacy#your-rights">full privacy policy</A>.
                 </P>
             </>

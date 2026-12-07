@@ -40,8 +40,10 @@ export const hostMessages = {
     "host:exercises": nothing,
     /** `settings` is checked by the engine against the exercise. */
     "host:openLobby": z.object({ file: z.string().min(1).max(255), settings: z.unknown() }),
-    /** Whether this laptop is activated. Asks nothing of the cloud. */
-    "host:activation": nothing,
+    /** Whether this laptop is activated, and what the cloud last said about it. */
+    "host:cloud": nothing,
+    /** Asks the cloud again. Only between games. */
+    "host:checkCloud": nothing,
     /** Only between games, so a running one never waits on the internet. */
     "host:activate": z.object({ code: z.string().max(40) }),
     "host:setWifiName": z.object({ wifiName: z.string().trim().max(32) }),
@@ -86,13 +88,18 @@ export const exercisesReplySchema = z.discriminatedUnion("ok", [
 ]);
 export type ExercisesReply = z.infer<typeof exercisesReplySchema>;
 
-/** `ok` means the console dealt with it; `problems` says why activation didn't work. */
-export const activationReplySchema = z.discriminatedUnion("ok", [
+/** The reply to the cloud messages. `ok` means the console dealt with the message. */
+export const cloudReplySchema = z.discriminatedUnion("ok", [
     success.extend({
         activated: z.boolean(),
+        /** May use the cloud, and exercises downloaded from it (spec §5.2). */
+        usable: z.boolean(),
+        /** Why not, or why the last try failed. */
         problems: z.array(z.string()),
         warnings: z.array(z.string()),
+        /** Set when a newer console can be downloaded. */
+        updateUrl: z.string().nullable(),
     }),
     failure,
 ]);
-export type ActivationReply = z.infer<typeof activationReplySchema>;
+export type CloudReply = z.infer<typeof cloudReplySchema>;

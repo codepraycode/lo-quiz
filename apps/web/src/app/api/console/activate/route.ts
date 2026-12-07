@@ -1,4 +1,5 @@
-import { activate, refuse } from "@/lib/activation";
+import { activate } from "@/lib/activation";
+import { refuse, send } from "@/lib/api";
 import { createServiceClient } from "@/lib/supabase/service";
 
 // A real request is under 2 KB.
@@ -14,7 +15,7 @@ export async function POST(request: Request) {
             // Left as null: refused below like any other bad request.
         }
 
-        const { status, body } = await activate(input, async (device) => {
+        const answer = await activate(input, async (device) => {
             const { data, error } = await createServiceClient().rpc("activate_device", {
                 p_code_hash: device.codeHash,
                 p_name: device.name,
@@ -26,11 +27,10 @@ export async function POST(request: Request) {
             if (error) throw new Error(error.message);
             return data;
         });
-        return Response.json(body, { status });
+        return send(answer);
     } catch (error) {
         // The details stay in the server's log.
         console.error("Activation failed:", error);
-        const { status, body } = refuse(500, "server_error", "The cloud had a problem.");
-        return Response.json(body, { status });
+        return send(refuse(500, "server_error", "The cloud had a problem."));
     }
 }

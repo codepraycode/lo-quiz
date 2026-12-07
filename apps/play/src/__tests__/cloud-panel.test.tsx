@@ -2,26 +2,55 @@ import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { CloudView } from "../host/CloudPanel";
 
-const html = (status: { activated: boolean; problems: string[]; warnings: string[] }) =>
+const quiet = {
+    ok: true as const,
+    activated: false,
+    usable: false,
+    problems: [] as string[],
+    warnings: [] as string[],
+    updateUrl: null as string | null,
+};
+
+const html = (changes: Partial<typeof quiet>) =>
     renderToStaticMarkup(
         <CloudView
-            status={{ ok: true, ...status }}
+            status={{ ...quiet, ...changes }}
             code=""
             setCode={() => {}}
-            busy={false}
+            busy={null}
             failed={null}
-            submit={() => {}}
+            activate={() => {}}
+            check={() => {}}
         />,
     );
 
 describe("the dashboard's cloud panel", () => {
-    test("says files still play when not activated", () => {
-        const out = html({ activated: false, problems: [], warnings: [] });
+    test("says files still play when not activated, with nothing to check", () => {
+        const out = html({});
         expect(out).toContain("You can still play exercise files");
+        expect(out).not.toContain("Check now");
     });
 
     test("shows every reason and warning", () => {
-        const out = html({ activated: false, problems: ["One.", "Two."], warnings: ["Three."] });
+        const out = html({ problems: ["One.", "Two."], warnings: ["Three."] });
         for (const part of ["One.", "Two.", "Three."]) expect(out).toContain(part);
+    });
+
+    test("a blocked laptop says why without being opened", () => {
+        const out = html({ activated: true, problems: ["Revoked."] });
+        expect(out.split("</summary>")[0]).toContain("Revoked.");
+        expect(out).toContain("Check now");
+    });
+
+    test("the reason heads the panel once, even after a failed try", () => {
+        const out = html({ activated: true, problems: ["No internet.", "Revoked."] });
+        expect(out.split("</summary>")[0]).toContain("Revoked.");
+        expect(out.split("Revoked.")).toHaveLength(2);
+        expect(out.split("</summary>")[1]).toContain("No internet.");
+    });
+
+    test("an update is shown outside the folded part", () => {
+        const out = html({ activated: true, usable: true, updateUrl: "https://example.com/get" });
+        expect(out.split("<details")[0]).toContain("https://example.com/get");
     });
 });

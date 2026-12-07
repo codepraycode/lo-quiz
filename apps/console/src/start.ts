@@ -1,9 +1,9 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { createActivation } from "./activation";
+import { createCloud } from "./cloud";
 import { loadConfig } from "./config";
 import { openDatabase } from "./database";
-import { collectDeviceProfile } from "./device-profile";
+import { collectDeviceProfile, fingerprint } from "./device-profile";
 import { createGame } from "./game";
 import { lanAddress } from "./join-address";
 import { type Assets, createConsoleServer } from "./server";
@@ -38,11 +38,13 @@ export function start(options: Options = {}) {
         console.warn(`The saved data was damaged. It is kept at ${database.setAside}`);
     }
     const game = createGame({ log: database.log });
-    const activation = createActivation({
+    const version = options.version ?? "0.0.0-dev";
+    const cloud = createCloud({
         settings: database.settings,
         cloudUrl,
-        profile: () =>
-            collectDeviceProfile({ dataDir, consoleVersion: options.version ?? "0.0.0-dev" }),
+        version,
+        profile: () => collectDeviceProfile({ dataDir, consoleVersion: version }),
+        fingerprint,
     });
     const { http } = createConsoleServer({
         assets: options.assets,
@@ -50,7 +52,7 @@ export function start(options: Options = {}) {
         joinUrl,
         settings: database.settings,
         exercisesDir,
-        activation,
+        cloud,
     });
     const url = `http://localhost:${port}`;
 
@@ -71,6 +73,10 @@ export function start(options: Options = {}) {
         }
         const { phase } = game.state();
         if (phase === "paused") console.log("A game was recovered. Resume it from the dashboard.");
+        // At start, but never with a game under way. Nothing waits for it.
+        if (phase === "idle") {
+            cloud.check().catch((error) => console.error("The status check failed:", error));
+        }
 
         console.log(`Lo! Quiz ${options.version ?? "dev"} is running at ${url}`);
         console.log(`Put exercise files in ${exercisesDir}`);

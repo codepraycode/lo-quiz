@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { activateResponseSchema, apiResponseSchema } from "@lo-quiz/shared";
-import { activate, hashCredential, type NewDevice } from "../activation";
+import { activate, type NewDevice } from "../activation";
 import { hashActivationCode } from "../activation-code";
+import { hashCredential } from "../credential";
 
 const GB = 1024 ** 3;
 const profile = {

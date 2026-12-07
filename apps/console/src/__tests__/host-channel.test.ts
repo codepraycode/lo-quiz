@@ -167,7 +167,8 @@ describe("the /host channel", () => {
     test("activation: asked about any time, but only done between games", async () => {
         const host = await dashboard({ pin: "1357" });
         expect(host.refused).toBeNull();
-        expect(await host.send("host:activation")).toMatchObject({ ok: true, activated: false });
+        expect(await host.send("host:cloud")).toMatchObject({ ok: true, activated: false });
+        expect(await host.send("host:checkCloud")).toMatchObject({ ok: true });
 
         game.reset();
         expect(await host.send("host:activate", { code: "ABCD2345" })).toMatchObject({
@@ -176,9 +177,8 @@ describe("the /host channel", () => {
         });
         game.apply({ type: "load_exercise", package: await exercise() });
         game.apply({ type: "open_lobby", sessionId: crypto.randomUUID(), settings: {} });
-        expect(await host.send("host:activate", { code: "ABCD2345" })).toEqual({
-            ok: false,
-            code: "wrong_state",
-        });
+        const during = { ok: false, code: "wrong_state" };
+        expect(await host.send("host:activate", { code: "ABCD2345" })).toEqual(during);
+        expect(await host.send("host:checkCloud")).toEqual(during);
     });
 });

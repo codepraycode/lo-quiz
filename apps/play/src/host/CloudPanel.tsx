@@ -1,104 +1,158 @@
-import { type ActivationReply, activationReplySchema } from "@lo-quiz/shared";
-import { type FormEvent, useEffect, useState } from "react";
+import { type CloudReply, cloudReplySchema } from "@lo-quiz/shared";
+import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { strings } from "../strings";
 import { BUTTON, FIELD, PANEL } from "./ui";
 
 type Send = (event: string, payload?: object, waitMs?: number) => Promise<unknown>;
-type Status = Extract<ActivationReply, { ok: true }>;
+type Status = Extract<CloudReply, { ok: true }>;
+type Busy = "activating" | "checking" | null;
 
-// Longer than the console waits for the cloud.
-const WAIT_MS = 20_000;
+// Longer than the console waits for the cloud, even for activating and then checking.
+const WAIT_MS = 35_000;
 
-/** Whether this laptop is activated, and the form that activates it. */
+/** What the cloud thinks of this laptop, and the form that activates it. */
 export function CloudPanel({ send }: { send: Send }) {
     const [status, setStatus] = useState<Status | null>(null);
     const [code, setCode] = useState("");
-    const [busy, setBusy] = useState(false);
+    const [busy, setBusy] = useState<Busy>(null);
     const [failed, setFailed] = useState<string | null>(null);
     const text = strings.dashboard;
 
-    useEffect(() => {
-        send("host:activation").then((raw) => {
-            const reply = activationReplySchema.safeParse(raw);
-            if (reply.success && reply.data.ok) setStatus(reply.data);
-        });
-    }, [send]);
+    /** The new status, or null after saying why there is none. */
+    const ask = useCallback(
+        async (event: string, payload?: object) => {
+            setFailed(null);
+            const reply = cloudReplySchema.safeParse(await send(event, payload, WAIT_MS));
+            if (reply.success && reply.data.ok) {
+                setStatus(reply.data);
+                return reply.data;
+            }
+            const errorCode = reply.success && !reply.data.ok ? reply.data.code : "no_reply";
+            const errors = strings.dashboard.errors as Record<string, string>;
+            setFailed(errors[errorCode] ?? strings.errors.other);
+            return null;
+        },
+        [send],
+    );
 
-    async function submit(event: FormEvent) {
+    useEffect(() => {
+        ask("host:cloud");
+    }, [ask]);
+
+    async function activate(event: FormEvent) {
         event.preventDefault();
-        setBusy(true);
-        setFailed(null);
-        const reply = activationReplySchema.safeParse(
-            await send("host:activate", { code }, WAIT_MS),
-        );
-        setBusy(false);
-        if (reply.success && reply.data.ok) {
-            setStatus(reply.data);
-            if (reply.data.problems.length === 0) setCode("");
-            return;
-        }
-        const errorCode = reply.success && !reply.data.ok ? reply.data.code : "no_reply";
-        setFailed((text.errors as Record<string, string>)[errorCode] ?? strings.errors.other);
+        setBusy("activating");
+        const reply = await ask("host:activate", { code });
+        setBusy(null);
+        if (reply?.activated && reply.problems.length === 0) setCode("");
     }
 
-    if (!status) return null;
-    return <CloudView {...{ status, code, setCode, busy, failed, submit }} />;
+    async function check() {
+        setBusy("checking");
+        await ask("host:checkCloud");
+        setBusy(null);
+    }
+
+    if (!status) return failed ? <p className={PANEL}>{`${text.cloud}: ${failed}`}</p> : null;
+    return <CloudView {...{ status, code, setCode, busy, failed, activate, check }} />;
 }
 
 type ViewProps = {
     status: Status;
     code: string;
     setCode: (code: string) => void;
-    busy: boolean;
+    busy: Busy;
     failed: string | null;
-    submit: (event: FormEvent) => void;
+    activate: (event: FormEvent) => void;
+    check: () => void;
 };
 
-export function CloudView({ status, code, setCode, busy, failed, submit }: ViewProps) {
+export function CloudView({ status, code, setCode, busy, failed, activate, check }: ViewProps) {
     const text = strings.dashboard;
-    const problems = failed ? [failed] : status.problems;
+    const blocked = status.activated && !status.usable;
+    // Why it is blocked comes last, after why a try just now failed.
+    const reason = blocked ? status.problems[status.problems.length - 1] : undefined;
+    const summary = status.activated ? (reason ?? text.activated) : text.notActivated;
+    // The heading already says the reason, so don't repeat it below.
+    const problems = failed ? [failed] : status.problems.filter((problem) => problem !== reason);
 
     return (
-        <details className={PANEL}>
-            <summary className="cursor-pointer text-lg font-semibold">
-                {text.cloud}
-                <span className="block text-sm font-normal opacity-70">
-                    {status.activated ? text.activated : text.notActivated}
-                </span>
-            </summary>
-            <form className="space-y-3 pt-3" onSubmit={submit}>
-                <p className="text-sm opacity-70">
-                    {status.activated ? text.activateAgain : text.activateHelp}
+        <section className={PANEL}>
+            {/* An update must be seen without opening anything. */}
+            {status.updateUrl && (
+                <p className="mb-3 text-gold">
+                    {text.updateAvailable}{" "}
+                    <a
+                        className="underline"
+                        href={status.updateUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                    >
+                        {text.getUpdate}
+                    </a>
                 </p>
-                <div className="flex items-end gap-2">
-                    <label className="flex-1 space-y-1">
-                        <span className="text-sm opacity-70">{text.code}</span>
-                        <input
-                            className={`${FIELD} font-mono uppercase tracking-widest`}
-                            name="code"
-                            autoComplete="off"
-                            autoCapitalize="characters"
-                            spellCheck={false}
-                            maxLength={20}
-                            value={code}
-                            onChange={(e) => setCode(e.target.value)}
-                        />
-                    </label>
-                    <button type="submit" className={BUTTON} disabled={busy || !code.trim()}>
-                        {busy ? text.activating : text.activate}
-                    </button>
+            )}
+            <details>
+                <summary className="cursor-pointer text-lg font-semibold">
+                    {text.cloud}
+                    <span
+                        className={`block text-sm font-normal ${
+                            blocked ? "text-coral" : "opacity-70"
+                        }`}
+                    >
+                        {summary}
+                    </span>
+                </summary>
+                <div className="space-y-3 pt-3">
+                    {status.activated && (
+                        <button
+                            type="button"
+                            className={BUTTON}
+                            onClick={check}
+                            disabled={busy !== null}
+                        >
+                            {busy === "checking" ? text.checking : text.checkCloud}
+                        </button>
+                    )}
+                    <form className="space-y-3" onSubmit={activate}>
+                        <p className="text-sm opacity-70">
+                            {status.activated ? text.activateAgain : text.activateHelp}
+                        </p>
+                        <div className="flex items-end gap-2">
+                            <label className="flex-1 space-y-1">
+                                <span className="text-sm opacity-70">{text.code}</span>
+                                <input
+                                    className={`${FIELD} font-mono uppercase tracking-widest`}
+                                    name="code"
+                                    autoComplete="off"
+                                    autoCapitalize="characters"
+                                    spellCheck={false}
+                                    maxLength={20}
+                                    value={code}
+                                    onChange={(e) => setCode(e.target.value)}
+                                />
+                            </label>
+                            <button
+                                type="submit"
+                                className={BUTTON}
+                                disabled={busy !== null || !code.trim()}
+                            >
+                                {busy === "activating" ? text.activating : text.activate}
+                            </button>
+                        </div>
+                    </form>
+                    {problems.map((problem) => (
+                        <p key={problem} role="alert" className="text-coral">
+                            {problem}
+                        </p>
+                    ))}
+                    {status.warnings.map((warning) => (
+                        <p key={warning} className="text-gold">
+                            {warning}
+                        </p>
+                    ))}
                 </div>
-                {problems.map((problem) => (
-                    <p key={problem} role="alert" className="text-coral">
-                        {problem}
-                    </p>
-                ))}
-                {status.warnings.map((warning) => (
-                    <p key={warning} className="text-gold">
-                        {warning}
-                    </p>
-                ))}
-            </form>
-        </details>
+            </details>
+        </section>
     );
 }

@@ -4,7 +4,6 @@ import { randomUUID } from "node:crypto";
 import { type HostEvent, type HostState, hostMessages } from "@lo-quiz/shared";
 import type { Namespace, Socket } from "socket.io";
 import type { z } from "zod";
-import type { Activation } from "./activation";
 import {
     type Context,
     fail,
@@ -15,6 +14,7 @@ import {
     withImageUrls,
 } from "./channels";
 import { clientOf } from "./client-address";
+import type { Cloud } from "./cloud";
 import type { Action } from "./engine/types";
 import { hostView } from "./engine/views";
 import { listExercises, loadExercise } from "./exercises";
@@ -25,7 +25,7 @@ export type HostContext = Context & {
     pin: HostPin;
     settings: Settings;
     exercisesDir: string;
-    activation: Activation;
+    cloud: Cloud;
 };
 
 export function hostState({ game, images, join }: Context): HostState {
@@ -34,7 +34,9 @@ export function hostState({ game, images, join }: Context): HostState {
 }
 
 export function hostChannel(namespace: Namespace, context: HostContext) {
-    const { game, pin, settings, exercisesDir, activation } = context;
+    const { game, pin, settings, exercisesDir, cloud } = context;
+    // The internet is only used between games (spec §5).
+    const betweenGames = () => ["idle", "loaded"].includes(game.state().phase);
     const signedIn = () => [...namespace.sockets.values()].filter((s) => s.data.signedIn);
 
     onProtocol(namespace);
@@ -104,14 +106,15 @@ export function hostChannel(namespace: Namespace, context: HostContext) {
             return applied.ok ? { ok: true } : applied;
         });
 
-        on("host:activation", () => ({ ok: true, ...activation.status() }));
+        on("host:cloud", async () => ({ ok: true, ...(await cloud.status()) }));
 
-        on("host:activate", async ({ code }) => {
-            // No network during a game (spec §5): the host can do this before or after.
-            const { phase } = game.state();
-            if (phase !== "idle" && phase !== "loaded") return fail("wrong_state");
-            return { ok: true, ...(await activation.activate(code)) };
-        });
+        on("host:checkCloud", async () =>
+            betweenGames() ? { ok: true, ...(await cloud.check()) } : fail("wrong_state"),
+        );
+
+        on("host:activate", async ({ code }) =>
+            betweenGames() ? { ok: true, ...(await cloud.activate(code)) } : fail("wrong_state"),
+        );
 
         on("host:setWifiName", ({ wifiName }) => {
             settings.set("wifiName", wifiName);

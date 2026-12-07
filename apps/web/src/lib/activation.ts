@@ -1,13 +1,9 @@
 // `POST /api/console/activate` (spec §5.1), apart from the request and the database so it
 // can be tested. Server code only.
-import { createHash, randomBytes } from "node:crypto";
-import {
-    type ApiErrorCode,
-    activateRequestSchema,
-    checkEligibility,
-    type DeviceProfile,
-} from "@lo-quiz/shared";
+import { activateRequestSchema, checkEligibility, type DeviceProfile } from "@lo-quiz/shared";
 import { hashActivationCode } from "./activation-code";
+import { type Answer, refuse } from "./api";
+import { hashCredential, newCredential } from "./credential";
 
 export type NewDevice = {
     codeHash: string;
@@ -21,27 +17,12 @@ export type NewDevice = {
 /** The device's id, or null if the code is unknown, used or expired. */
 export type Register = (device: NewDevice) => Promise<string | null>;
 
-export type Answer = {
-    status: number;
-    body:
-        | { ok: true; data: { deviceId: string; credential: string } }
-        | { ok: false; code: ApiErrorCode; message: string; reasons?: string[] };
-};
-
-export const refuse = (
-    status: number,
-    code: ApiErrorCode,
-    message: string,
-    reasons?: string[],
-): Answer => ({ status, body: { ok: false, code, message, ...(reasons && { reasons }) } });
-
 const BAD_CODE = "That code is wrong, used or older than 15 minutes.";
 
-/** What is stored of a credential. It is long and random, so a plain hash is enough. */
-export const hashCredential = (credential: string) =>
-    createHash("sha256").update(credential).digest("hex");
-
-export async function activate(input: unknown, register: Register): Promise<Answer> {
+export async function activate(
+    input: unknown,
+    register: Register,
+): Promise<Answer<{ deviceId: string; credential: string }>> {
     const parsed = activateRequestSchema.safeParse(input);
     if (!parsed.success) {
         return parsed.error.issues.every((issue) => issue.path[0] === "code")
@@ -58,7 +39,7 @@ export async function activate(input: unknown, register: Register): Promise<Answ
     }
 
     const { fingerprint, ...profile } = deviceProfile;
-    const credential = `lqd_${randomBytes(32).toString("base64url")}`;
+    const credential = newCredential();
     const deviceId = await register({
         codeHash: hashActivationCode(code),
         name: profile.deviceName.trim() || "Unnamed laptop",

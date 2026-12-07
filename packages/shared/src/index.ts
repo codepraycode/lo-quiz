@@ -16,3 +16,4 @@ export * from "./scoring";
 export * from "./screen-states";
 export * from "./settings";
 export * from "./tokens";
+export * from "./version";

@@ -164,7 +164,7 @@ Registration is accepted in `lobby`, and in any later state before `ended` if la
 
 ## 4. Messages between the engine and the screens
 
-Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **3**); a mismatch is refused with `protocol_mismatch`.
+Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **4**); a mismatch is refused with `protocol_mismatch`.
 
 ### 4.1 Channels
 
@@ -204,8 +204,9 @@ A `state` message names its `screen`: `waiting`, `lobby`, `question_ready`, `que
 | `host:setPin` | dashboard on the laptop | `{ pin }` (4–6 digits) |
 | `host:exercises` | dashboard | `{}` → also `exercises` (files, with any problem), `wifiName` |
 | `host:openLobby` | dashboard | `{ file, settings }` |
-| `host:activation` | dashboard | `{}` → also `activated`, `problems`, `warnings` |
-| `host:activate` | dashboard, between games only (`wrong_state` otherwise) | `{ code }` → also `activated`, `problems`, `warnings` |
+| `host:cloud` | dashboard | `{}` → also the cloud status (below) |
+| `host:checkCloud` | dashboard, between games only (`wrong_state` otherwise) | `{}` → also the cloud status |
+| `host:activate` | dashboard, between games only | `{ code }` → also the cloud status |
 | `host:setWifiName` | dashboard | `{ wifiName }` (up to 32 characters, remembered) |
 | `host:configure` | dashboard | `{ settings }`: all session settings (§2.3) |
 | `host:start`, `host:next`, `host:skip`, `host:pause`, `host:resume`, `host:end`, `host:newGame` | dashboard | `{}` |
@@ -213,6 +214,8 @@ A `state` message names its `screen`: `waiting`, `lobby`, `question_ready`, `que
 | `host:removeParticipant` | dashboard | `{ participantId }` |
 
 Groups are identified by their index, counting from 0.
+
+**Cloud status** is `activated`, `usable` (may use the cloud and exercises downloaded from it), `problems`, `warnings` and `updateUrl`.
 
 **Error codes:** `protocol_mismatch`, `invalid_payload`, `invalid_phone`, `invalid_name`, `lobby_closed`, `session_ended`, `late`, `duplicate`, `not_eligible`, `bad_pin`, `locked_out`, `pin_not_set`, `laptop_only`, `wrong_state`.
 
@@ -276,6 +279,10 @@ The exact shapes are the Zod schemas in `packages/shared/src/console-api.ts`. Ti
 - On every start the console runs a pre-flight check (free memory and disk, network connected, port 4747 free) and shows warnings on the dashboard.
 - It calls `GET /status`. Revoked → stop with a message. Below `minimumVersion` → stop with an update link. Below `latestVersion` → show "Update available".
 - If the cloud can't be reached, an activated console may run an exercise it already downloaded for up to **7 days** since its last successful status check.
+- "Stop" means the cloud and exercises downloaded from it. Exercise files still play, as on a laptop that was never activated, and a game under way is never interrupted.
+- The check runs at start (not when a game was recovered), after activating, and when the host presses **Check now**. The last answer is remembered, so a revoked laptop stays revoked offline. `unauthorized` and `device_mismatch` count as not recognised; any other failure changes nothing.
+- The cloud's latest and minimum versions are in `apps/web/src/lib/console-versions.ts`. Development builds are never told to update.
+- The console sends its credential only to the cloud that issued it.
 
 ### 5.3 Exercise package
 

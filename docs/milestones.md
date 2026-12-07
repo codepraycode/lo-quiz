@@ -38,7 +38,7 @@ Everything these need is finished.
 | 🟡 Intermediate | M2-14 | TV animations for the reveal (Motion) and optional sounds: countdown ticks, reveal chime (§2.3) |
 | 🟡 Intermediate | M3-03 | Branding page: church name and logos |
 | 🔴 Advanced | M3-06 | Teacher submission page with drafts and own edits (§6.3) |
-| 🟡 Intermediate | M4-06 | Status check, version rules and 7-day offline grace (§5.2) |
+| 🟡 Intermediate | M4-12 | Start-up pre-flight check: memory, disk, network and port warnings on the dashboard (§5.2) |
 | 🟡 Intermediate | M4-07 | Exercise download (§5.3) |
 | 🟡 Intermediate | M4-08 | Heartbeat and the public join page (§6.4) |
 
@@ -139,12 +139,13 @@ The exercise is loaded from a file here, in the same format the cloud will send 
 | ✅ | M4-03 | Collect the device profile and machine fingerprint (§5.1) | 🟡 Intermediate | — | `apps/console` |
 | ✅ | M4-04 | Laptop API schemas (§5) | 🟡 Intermediate | M1-04 | `packages/shared` |
 | ✅ | M4-05 | Activation from start to finish, and the devices page | 🔴 Advanced | M3-01, M4-01, M4-02, M4-03, M4-04 | console, web |
-| ⬜ | M4-06 | Status check, version rules and 7-day offline grace (§5.2) | 🟡 Intermediate | M4-05 | console, web |
+| ✅ | M4-06 | Status check, version rules and 7-day offline grace (§5.2) | 🟡 Intermediate | M4-05 | console, web |
 | ⬜ | M4-07 | Exercise download (§5.3) | 🟡 Intermediate | M3-05, M4-05 | console, web |
 | ⬜ | M4-08 | Heartbeat and the public join page (§6.4) | 🟡 Intermediate | M4-05 | console, web |
 | ✅ | M4-09 | Retry delays for uploads: growing from 5 s to 5 min (§5.4) | 🟢 Starter | — | `apps/console` |
 | ⬜ | M4-10 | Results upload with cloud re-check and file fallback (§5.4) | 🔴 Advanced | M2-08, M4-07, M4-09 | console, web |
 | ⬜ | M4-11 | Delete a session's names and phone numbers from the laptop once the cloud has its results, and add Delete old games (§7.2) | 🟡 Intermediate | M4-10 | `apps/console` |
+| ⬜ | M4-12 | Start-up pre-flight check: memory, disk, network and port warnings on the dashboard (§5.2) | 🟡 Intermediate | M4-05 | `apps/console` |
 
 ## M5 Results
 

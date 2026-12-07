@@ -2,8 +2,8 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { extname } from "node:path";
 import { HEALTH_RESPONSE } from "@lo-quiz/shared";
 import { Server } from "socket.io";
-import type { Activation } from "./activation";
 import { addChannels } from "./channels";
+import type { Cloud, CloudState } from "./cloud";
 import { createGame, type Game } from "./game";
 import { hostChannel } from "./host-channel";
 import { createHostPin } from "./host-pin";
@@ -61,13 +61,21 @@ type Options = {
     joinUrl?: () => string | null;
     settings?: Settings;
     exercisesDir?: string;
-    activation?: Activation;
+    cloud?: Cloud;
 };
 
+const NO_CLOUD: CloudState = {
+    activated: false,
+    usable: false,
+    problems: [],
+    warnings: [],
+    updateUrl: null,
+};
 /** For tests and tools that run without a cloud. */
-const noActivation: Activation = {
-    status: () => ({ activated: false, problems: [], warnings: [] }),
-    activate: async () => ({ activated: false, problems: ["No cloud is set up."], warnings: [] }),
+const noCloud: Cloud = {
+    status: async () => NO_CLOUD,
+    check: async () => NO_CLOUD,
+    activate: async () => ({ ...NO_CLOUD, problems: ["No cloud is set up."] }),
 };
 
 export function createConsoleServer({
@@ -76,7 +84,7 @@ export function createConsoleServer({
     joinUrl = () => null,
     settings = memorySettings(),
     exercisesDir = "",
-    activation = noActivation,
+    cloud = noCloud,
 }: Options = {}) {
     const images = createImageLinks();
     const http = createServer((req, res) => {
@@ -96,7 +104,7 @@ export function createConsoleServer({
     const context = { game, images, join };
     addChannels(io, context);
     const pin = createHostPin(settings, createPinLockout(), () => game.now());
-    hostChannel(io.of("/host"), { ...context, pin, settings, exercisesDir, activation });
+    hostChannel(io.of("/host"), { ...context, pin, settings, exercisesDir, cloud });
 
     return { http, io, game };
 }

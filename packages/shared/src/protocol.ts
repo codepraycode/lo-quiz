@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /** Socket.IO protocol version (spec §4). Bump it when a message format changes. */
-export const PROTOCOL_VERSION = 3;
+export const PROTOCOL_VERSION = 4;
 
 export const handshakeSchema = z.object({
     v: z.literal(PROTOCOL_VERSION),

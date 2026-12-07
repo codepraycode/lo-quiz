@@ -52,3 +52,5 @@ How to keep this file:
 - Laptops can be activated: an admin makes a one-time code on the new Devices page, and the host
   types it on the game dashboard. Admins can see, rename and revoke laptops.
 - The downloaded console connects to the hosted Lo! Quiz dashboard without any set-up.
+- An activated laptop checks with the cloud at start. The dashboard says if it has been revoked,
+  needs an update or hasn't been confirmed for 7 days. Exercise files still play.

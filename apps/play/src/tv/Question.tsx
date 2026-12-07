@@ -1,14 +1,17 @@
 import { answerOptions, type TvState } from "@lo-quiz/shared";
 import { AnswerOption, QuestionView } from "@lo-quiz/ui";
+import { motion } from "motion/react";
 import { useSecondsLeft } from "../countdown";
 import { strings } from "../strings";
 import { Standings } from "./Standings";
+import { useChime, useTicks } from "./sound";
 
 type Open = Extract<TvState, { screen: "question_open" }>;
 type Closed = Extract<TvState, { screen: "question_closed" }>;
 
 export function OpenQuestion({ state, clockOffset }: { state: Open; clockOffset: number }) {
     const left = useSecondsLeft(state.endsAt, clockOffset);
+    useTicks(left, state.sound);
 
     return (
         <QuestionView
@@ -25,8 +28,12 @@ export function OpenQuestion({ state, clockOffset }: { state: Open; clockOffset:
 // Written out in full so Tailwind can find the class names.
 const BARS = { coral: "bg-coral", sky: "bg-sky", violet: "bg-violet", mint: "bg-mint" } as const;
 
+// The reveal: the bars grow, then the right answer steps forward and the standings follow.
+const GROW_S = 0.8;
+
 export function ClosedQuestion({ state }: { state: Closed }) {
     const most = Math.max(1, ...state.distribution);
+    useChime(state.sound && !state.skipped && !state.paused);
 
     return (
         <div className="flex h-full gap-12 p-14">
@@ -46,7 +53,13 @@ export function ClosedQuestion({ state }: { state: Closed }) {
                     return (
                         // biome-ignore lint/suspicious/noArrayIndexKey: an option is its position.
                         <div key={index} className="flex items-center gap-5">
-                            <div className="min-w-0 flex-1">
+                            <motion.div
+                                className="min-w-0 flex-1"
+                                animate={
+                                    state.correct === index ? { scale: [1, 1.04, 1] } : undefined
+                                }
+                                transition={{ delay: GROW_S, duration: 0.5 }}
+                            >
                                 <AnswerOption
                                     index={index}
                                     text={text}
@@ -59,13 +72,15 @@ export function ClosedQuestion({ state }: { state: Closed }) {
                                               : "dimmed"
                                     }
                                 />
-                            </div>
+                            </motion.div>
                             <div className="w-28 shrink-0 space-y-2">
                                 <p className="text-5xl font-bold tabular-nums">{count}</p>
                                 <div className="h-4 rounded-full bg-white/10">
-                                    <div
-                                        className={`h-full rounded-full transition-[width] duration-700 ${BARS[colour]}`}
-                                        style={{ width: `${(count / most) * 100}%` }}
+                                    <motion.div
+                                        className={`h-full rounded-full ${BARS[colour]}`}
+                                        initial={{ width: "0%" }}
+                                        animate={{ width: `${(count / most) * 100}%` }}
+                                        transition={{ duration: GROW_S, ease: "easeOut" }}
                                     />
                                 </div>
                             </div>
@@ -73,9 +88,14 @@ export function ClosedQuestion({ state }: { state: Closed }) {
                     );
                 })}
             </section>
-            <section className="flex min-w-0 flex-1 flex-col justify-center">
+            <motion.section
+                className="flex min-w-0 flex-1 flex-col justify-center"
+                initial={{ opacity: 0, x: 40 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: GROW_S, duration: 0.5 }}
+            >
                 <Standings standings={state.standings} scores={state.groupScores} />
-            </section>
+            </motion.section>
         </div>
     );
 }

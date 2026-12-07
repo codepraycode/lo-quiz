@@ -146,6 +146,16 @@ export function SettingsForm({ settings, groupLimits, started, disabled, run }: 
                     />
                     {text.lateJoining}
                 </label>
+                <label className="flex items-center gap-2 sm:col-span-2">
+                    <input
+                        type="checkbox"
+                        name="tvSound"
+                        className="h-5 w-5"
+                        checked={draft.tvSound}
+                        onChange={(e) => change({ tvSound: e.target.checked })}
+                    />
+                    {text.tvSound}
+                </label>
                 {numbers(0, draft.groupCount - 1).map((index) => (
                     <Field key={index} label={defaultGroupName(index)}>
                         <input

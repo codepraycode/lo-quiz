@@ -131,8 +131,8 @@ describe("dashboard view", () => {
         expect(show(open)).toContain('aria-label="Remove Ada Obi" disabled=""');
     });
 
-    test("there is no sound setting until there is sound", () => {
-        expect(show(lobby)).not.toContain("tvSound");
+    test("the TV's sounds can be switched on", () => {
+        expect(show(lobby)).toContain("Sounds on the TV");
     });
 
     test.each([ready, closed, ended])("renders $screen", (state) => {

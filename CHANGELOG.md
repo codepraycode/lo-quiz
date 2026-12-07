@@ -61,3 +61,5 @@ How to keep this file:
 - The laptop deletes its copy of a game's names and phone numbers once the cloud has the results.
   **Delete old games**, on the dashboard opened on the laptop, clears the games that will never be
   sent, such as practice games.
+- The TV animates the results after each question, and can tick through the last seconds of a
+  countdown and chime at the reveal. Sounds are off until the host turns them on.

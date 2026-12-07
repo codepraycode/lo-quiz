@@ -115,6 +115,7 @@ describe("recover", () => {
             index: 0,
             total: 2,
             paused: true,
+            sound: false,
         });
         expect(hostView(paused)).toMatchObject({ screen: "question_ready", paused: true });
         expect(playerView(paused, ADA)).toMatchObject({ screen: "paused" });

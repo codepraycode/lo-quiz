@@ -82,12 +82,15 @@ const endedFields = {
 const waiting = z.strictObject({ screen: z.literal("waiting") });
 const answerCount = { answered: count, eligible: count };
 
+/** Whether the TV may make a noise (spec §2.3). */
+const sound = z.boolean();
+
 export const tvStateSchema = z.discriminatedUnion("screen", [
     waiting,
-    lobby,
-    questionReady,
-    z.strictObject({ ...openFields, ...answerCount }),
-    z.strictObject(closedFields),
+    lobby.extend({ sound }),
+    questionReady.extend({ sound }),
+    z.strictObject({ ...openFields, ...answerCount, sound }),
+    z.strictObject({ ...closedFields, sound }),
     z.strictObject(endedFields),
 ]);
 export type TvState = z.infer<typeof tvStateSchema>;

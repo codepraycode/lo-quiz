@@ -43,6 +43,7 @@ export const strings = {
     thisQuestion: "Now",
     total: "Total",
     finalResults: "Final results",
+    clickForSound: "Click here once to turn the sound on",
     tied: (n: number) => `${n} groups tied`,
 
     dashboard: {
@@ -126,6 +127,7 @@ export const strings = {
         delay: "Seconds before moving on",
         getReady: "Get-ready countdown (seconds)",
         lateJoining: "People can join after the start",
+        tvSound: "Sounds on the TV",
         participants: "Participants",
         changeLater: "Moving and removing waits until this question is over.",
         noGroup: "No group yet",

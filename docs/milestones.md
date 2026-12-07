@@ -35,7 +35,6 @@ Everything these need is finished.
 | 🟡 Intermediate | M6-01 | Load test with 150 simulated phones (§8) |
 | 🟢 Starter | M6-02 | Check on older phones: Android 8 and iOS 15 |
 | 🟢 Starter | M2-13 | Test the hall's Wi-Fi with as many phones as possible. Do it early: new hardware takes time |
-| 🟡 Intermediate | M2-14 | TV animations for the reveal (Motion) and optional sounds: countdown ticks, reveal chime (§2.3) |
 | 🟡 Intermediate | M3-03 | Branding page: church name and logos |
 | 🔴 Advanced | M3-06 | Teacher submission page with drafts and own edits (§6.3) |
 | 🟡 Intermediate | M4-12 | Start-up pre-flight check: memory, disk, network and port warnings on the dashboard (§5.2) |
@@ -112,7 +111,7 @@ The exercise is loaded from a file here, in the same format the cloud will send 
 | ✅ | M2-11 | TV screens: lobby with QR code, question, statistics, standings, podium | 🟡 Intermediate | M2-02, M2-06 | `apps/play` |
 | ✅ | M2-12 | Game dashboard: settings, participants and controls | 🟡 Intermediate | M1-15, M2-07 | `apps/play` |
 | ⬜ | M2-13 | Test the hall's Wi-Fi with as many phones as possible. Do it early: new hardware takes time | 🟢 Starter | M2-09, M2-11 | the hall |
-| ⬜ | M2-14 | TV animations for the reveal (Motion) and optional sounds: countdown ticks, reveal chime (§2.3) | 🟡 Intermediate | M2-11 | `apps/play` |
+| ✅ | M2-14 | TV animations for the reveal (Motion) and optional sounds: countdown ticks, reveal chime (§2.3) | 🟡 Intermediate | M2-11 | `apps/play` |
 
 ## M3 Prepare questions
 

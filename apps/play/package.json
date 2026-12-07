@@ -11,6 +11,7 @@
     "dependencies": {
         "@lo-quiz/shared": "workspace:*",
         "@lo-quiz/ui": "workspace:*",
+        "motion": "^15.0.1",
         "react": "19",
         "react-dom": "19",
         "socket.io-client": "4.8.4",

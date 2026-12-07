@@ -65,6 +65,7 @@ These are product decisions. Change them only with the project lead's agreement,
 | Host PIN | 4–6 digits | required |
 
 - If 5 is outside the exercise's limits, the default group count is the nearest limit.
+- With TV sound on, the TV ticks once a second through the last 5 s of the get-ready and question countdowns, and chimes when a question's results appear (not for a skipped question). The browser stays silent until the TV page has been clicked once, and the TV says so.
 - A group left unnamed keeps its default name. No two groups in a session may share a name, ignoring case and extra spaces.
 - The host PIN is kept apart from the other settings. The engine never sees it: the console checks it, stores only a hash of it so it still works after a restart, and never uploads it.
 
@@ -164,7 +165,7 @@ Registration is accepted in `lobby`, and in any later state before `ended` if la
 
 ## 4. Messages between the engine and the screens
 
-Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **7**); a mismatch is refused with `protocol_mismatch`.
+Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **8**); a mismatch is refused with `protocol_mismatch`.
 
 ### 4.1 Channels
 
@@ -191,6 +192,7 @@ A `state` message names its `screen`: `waiting`, `lobby`, `question_ready`, `que
 
 - The TV never gets anything about a person. A phone gets its own details under `you`, and nothing about anyone else.
 - `correct` is present only when it may be shown: after the question closes in `answer_and_stats`, and always (for scored questions) on the dashboard.
+- The TV's lobby and question screens carry `sound`, the TV sound setting (§2.3).
 - Lobby screens carry `join: { url, wifiName }` for the TV and dashboard.
 
 **Screens → console.** Every message is acknowledged with `{ ok: true }` or `{ ok: false, code }`.

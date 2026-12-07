@@ -279,3 +279,16 @@ describe("ended", () => {
         expect(playerView(shown.ended, BOLA)).toMatchObject({ you: { position: 2 } });
     });
 });
+
+describe("TV sound", () => {
+    test("every game screen on the TV follows the setting, and no phone gets it", () => {
+        for (const state of everyStage) {
+            if (state.phase === "idle" || state.phase === "loaded") continue;
+            const loud = { ...state, settings: { ...state.settings, tvSound: true } };
+            const view = tvView(loud);
+
+            if (view.screen !== "ended") expect(view).toMatchObject({ sound: true });
+            expect(playerView(loud, ADA)).not.toHaveProperty("sound");
+        }
+    });
+});

@@ -5,6 +5,7 @@ import { strings } from "../strings";
 import { Ended } from "./Ended";
 import { Lobby } from "./Lobby";
 import { ClosedQuestion, OpenQuestion } from "./Question";
+import { useTicks } from "./sound";
 
 function Centre({ children }: { children: ReactNode }) {
     return (
@@ -14,12 +15,12 @@ function Centre({ children }: { children: ReactNode }) {
     );
 }
 
-function Countdown({ until, clockOffset }: { until: number; clockOffset: number }) {
-    return (
-        <p className="font-display text-[20rem] font-bold leading-none text-gold">
-            {useSecondsLeft(until, clockOffset)}
-        </p>
-    );
+type CountdownProps = { until: number; clockOffset: number; sound: boolean };
+
+function Countdown({ until, clockOffset, sound }: CountdownProps) {
+    const left = useSecondsLeft(until, clockOffset);
+    useTicks(left, sound);
+    return <p className="font-display text-[20rem] font-bold leading-none text-gold">{left}</p>;
 }
 
 function Body({ state, clockOffset }: { state: TvState; clockOffset: number }) {
@@ -42,14 +43,18 @@ function Body({ state, clockOffset }: { state: TvState; clockOffset: number }) {
                         {strings.questionOf(state.index + 1, state.total)}
                     </h1>
                     {state.startsAt !== undefined && (
-                        <Countdown until={state.startsAt} clockOffset={clockOffset} />
+                        <Countdown
+                            until={state.startsAt}
+                            clockOffset={clockOffset}
+                            sound={state.sound}
+                        />
                     )}
                 </Centre>
             );
         case "question_open":
             return <OpenQuestion key={state.index} state={state} clockOffset={clockOffset} />;
         case "question_closed":
-            return <ClosedQuestion state={state} />;
+            return <ClosedQuestion key={state.index} state={state} />;
         case "ended":
             return <Ended state={state} />;
     }

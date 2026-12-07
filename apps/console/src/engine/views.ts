@@ -143,17 +143,18 @@ function ended(state: InSession) {
 export function tvView(state: GameState): TvState {
     if (state.phase === "idle" || state.phase === "loaded") return { screen: "waiting" as const };
 
+    const sound = state.settings.tvSound;
     switch (state.phase) {
         case "lobby":
-            return lobby(state);
+            return { ...lobby(state), sound };
         case "question_ready":
-            return getReady(state);
+            return { ...getReady(state), sound };
         case "question_open":
-            return { ...openQuestion(state), ...answerCount(latestRun(state)) };
+            return { ...openQuestion(state), ...answerCount(latestRun(state)), sound };
         case "question_closed":
-            return closedQuestion(state, revealed(state));
+            return { ...closedQuestion(state, revealed(state)), sound };
         case "paused":
-            return { ...behindPause(state, revealed(state)), paused: true };
+            return { ...behindPause(state, revealed(state)), paused: true, sound };
         case "ended":
         case "submitted":
             return ended(state);

@@ -15,6 +15,7 @@ const standings = [standing(1, "Eagles", 2 / 3, 1), standing(0, "Lions", 0.5, 2)
 
 const lobby: Of<"lobby"> = {
     screen: "lobby",
+    sound: false,
     exercise: {
         title: "Walking by Faith",
         date: "2026-12-06",
@@ -30,6 +31,7 @@ const lobby: Of<"lobby"> = {
 
 const closed: Of<"question_closed"> = {
     screen: "question_closed",
+    sound: false,
     index: 0,
     total: 4,
     type: "multiple_choice",
@@ -75,6 +77,7 @@ describe("TV screens", () => {
     test("an open question shows how many have answered, not which is right", () => {
         const screen = show({
             screen: "question_open",
+            sound: false,
             index: 1,
             total: 4,
             type: "true_false",

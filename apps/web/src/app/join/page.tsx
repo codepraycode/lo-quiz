@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Logos } from "@/components/Logos";
+import { LegalLinks } from "@/components/legal/LegalLinks";
 import { joinStatus } from "@/lib/live-sessions";
 import { liveStore } from "@/lib/live-store";
 import { shareCard } from "@/lib/site";
@@ -46,6 +47,9 @@ export default async function JoinPage() {
             <main className="mx-auto max-w-md space-y-8 px-5 py-8">
                 <JoinStatus first={first} />
             </main>
+            <footer className="mx-auto max-w-md px-5 pb-8 text-mist">
+                <LegalLinks />
+            </footer>
         </div>
     );
 }

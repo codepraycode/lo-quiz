@@ -2,6 +2,7 @@
 
 import { normaliseName, normalisePhone } from "@lo-quiz/shared";
 import { button, FIELD } from "@lo-quiz/ui";
+import Link from "next/link";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { QuestionEditor } from "@/components/QuestionEditor";
 import { newQuestion, type QuestionValues } from "@/lib/questions";
@@ -189,6 +190,17 @@ function WhoAreYou({ done }: { done: (teacher: Teacher) => void }) {
     return (
         <form onSubmit={submit} noValidate className="space-y-3">
             <p>Tell us who you are. Only the admins see this.</p>
+            <p className="text-sm text-mist">
+                By continuing you agree to the{" "}
+                <Link href="/terms" className="underline">
+                    terms of use
+                </Link>{" "}
+                and accept the{" "}
+                <Link href="/privacy" className="underline">
+                    privacy policy
+                </Link>
+                .
+            </p>
             <label className="block space-y-1">
                 <span>Your full name</span>
                 <input name="name" autoComplete="name" className={INPUT} />

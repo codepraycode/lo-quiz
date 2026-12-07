@@ -364,6 +364,7 @@ One Next.js app (App Router) on Vercel.
 | `/` | Public | Landing page: what Lo! Quiz is, the game PIN box, quizzes that are live |
 | `/join` | Public | Live quiz status, Wi-Fi name, Join and Join online buttons |
 | `/submit/[token]` | Anyone with the link | Teachers' question submission |
+| `/privacy`, `/privacy/students`, `/terms`, `/cookies` | Public | Privacy policy, the same in plain words for students and parents, terms of use, and cookies and browser storage. See [Privacy and data](privacy-and-data.md) |
 | `/admin/login` | Public | Admin sign-in |
 | `/admin` | Admin | Exercises |
 | `/admin/exercises/[id]` | Admin | Details, submission link, question editor (with an optional picture, sent as in §6.3), review and ordering, mark ready (needs the church name) |

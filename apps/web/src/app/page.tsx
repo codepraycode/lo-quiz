@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Logos } from "@/components/Logos";
+import { LegalLinks } from "@/components/legal/LegalLinks";
 import { joinStatus } from "@/lib/live-sessions";
 import { liveStore } from "@/lib/live-store";
 import { shareCard } from "@/lib/site";
@@ -264,6 +265,9 @@ export default async function HomePage() {
                     <Link href="/admin" className="text-sm text-white/70 hover:text-white">
                         Host sign in
                     </Link>
+                </div>
+                <div className="mx-auto max-w-6xl border-t border-white/10 px-5 py-5 text-white/70">
+                    <LegalLinks />
                 </div>
             </footer>
         </div>

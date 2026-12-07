@@ -91,6 +91,7 @@ Before opening a pull request, run `bun run check`. Stuck? See
 - [Entity relationship diagram](docs/entity-relationship-diagram.md)
 - [Stack decisions](docs/stack-decisions.md)
 - [Testing a game by hand](docs/testing-a-game.md): phones, TV and dashboard
+- [Privacy and data](docs/privacy-and-data.md): what is collected, the legal pages, and what to check before going live
 - [Contributing](CONTRIBUTING.md)
 
 ## Licence

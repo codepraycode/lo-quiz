@@ -65,6 +65,7 @@ export function JoinForm({ onJoin }: Props) {
             <button type="submit" disabled={busy} className={`${button("primary", "lg")} w-full`}>
                 {strings.join}
             </button>
+            <p className="text-center text-xs leading-relaxed text-mist">{strings.joinNotice}</p>
         </form>
     );
 }

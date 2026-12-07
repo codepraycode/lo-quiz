@@ -11,6 +11,8 @@ export const strings = {
     phone: "Your phone number",
     join: "Join",
     joinIntro: "Your group sees its score. Only you see your own answers.",
+    joinNotice:
+        "We use your name and number only for this quiz. Under 18? Join only with a parent or guardian's OK.",
     removed: "You've been removed from this quiz",
     chooseGroup: "Choose your group",
     chooseLater: "You can choose when this question ends.",

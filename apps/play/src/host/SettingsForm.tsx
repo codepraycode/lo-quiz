@@ -1,12 +1,8 @@
-import {
-    defaultGroupName,
-    SESSION_LIMITS,
-    type SessionSettings,
-    sessionSettingsSchema,
-} from "@lo-quiz/shared";
+import { SESSION_LIMITS, type SessionSettings, sessionSettingsSchema } from "@lo-quiz/shared";
 import { Segmented, Stepper, Toggle } from "@lo-quiz/ui";
 import { type FormEvent, type ReactNode, useState } from "react";
 import { strings } from "../strings";
+import { GroupNameCarousel } from "./GroupNameCarousel";
 import { PRIMARY, type Run } from "./ui";
 
 // These grids count how many columns fit in the room they are given (not the screen), so the form
@@ -15,7 +11,6 @@ const STEPPERS =
     "grid items-start gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,12.5rem),1fr))]";
 const CHOICES =
     "grid items-start gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,16.5rem),1fr))]";
-const NAMES = "grid gap-2 grid-cols-[repeat(auto-fill,minmax(min(100%,13.5rem),1fr))]";
 
 type Props = {
     settings: SessionSettings;
@@ -106,55 +101,12 @@ export function SettingsForm({ settings, groupLimits, started, disabled, run }: 
                             />
                         </Block>
                     </div>
-                    <div className="space-y-2">
-                        <div>
-                            <p className="text-sm font-semibold text-ink/80">{text.groupNames}</p>
-                            <p className="text-xs text-mist">{text.groupNamesHint}</p>
-                        </div>
-                        <ul className={NAMES}>
-                            {names.map((index) => {
-                                const usual = defaultGroupName(index);
-                                const shown = (draft.groupNames[index] ?? "").trim();
-                                const renamed = shown !== "" && shown !== usual;
-                                return (
-                                    <li
-                                        key={usual}
-                                        className="flex items-center gap-2.5 rounded-xl border border-ink/15 bg-white p-1.5 pr-2 shadow-card transition focus-within:border-royal-bright focus-within:ring-4 focus-within:ring-royal-bright/15"
-                                    >
-                                        <span
-                                            aria-hidden="true"
-                                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-display text-lg font-bold transition-colors ${
-                                                renamed
-                                                    ? "bg-royal text-white"
-                                                    : "bg-royal/10 text-royal"
-                                            }`}
-                                        >
-                                            {String.fromCharCode(65 + index)}
-                                        </span>
-                                        <input
-                                            className="min-w-0 flex-1 bg-transparent py-1.5 font-semibold placeholder:font-normal placeholder:text-mist/70 focus:outline-none"
-                                            name={`groupName${index}`}
-                                            aria-label={usual}
-                                            maxLength={SESSION_LIMITS.groupNameLength}
-                                            placeholder={usual}
-                                            value={draft.groupNames[index] ?? ""}
-                                            onChange={(e) => setName(index, e.target.value)}
-                                        />
-                                        {renamed && (
-                                            <button
-                                                type="button"
-                                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-mist transition hover:bg-sand hover:text-ink"
-                                                aria-label={text.keepUsualName(usual)}
-                                                onClick={() => setName(index, "")}
-                                            >
-                                                <span aria-hidden="true">✕</span>
-                                            </button>
-                                        )}
-                                    </li>
-                                );
-                            })}
-                        </ul>
-                    </div>
+                    <GroupNameCarousel
+                        count={draft.groupCount}
+                        names={draft.groupNames}
+                        maxLength={SESSION_LIMITS.groupNameLength}
+                        onChange={setName}
+                    />
                 </Section>
 
                 <Section title={text.questionsSection}>

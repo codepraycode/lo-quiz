@@ -125,8 +125,8 @@ Changing settings during a session:
 | Lobby | Lo! Quiz, the built-in RCCG and YAYA logos, exercise details (not the memory verse), registered count, groups with member counts, join QR code, Wi-Fi name | Join form; then "You're in, Group C" | Everything on the TV + participant list (name, group, last 4 digits of the phone) + settings |
 | Get ready | "Question 4 of 12" countdown | Same | Same |
 | Question open | Question, options, countdown, answered count | Question, options, countdown; "Locked in" after tapping | Same as TV + answered count per group + correct answer |
-| Between questions, answer shown | Correct option, how many chose each option, each group's score for the question, standings | Right or wrong (own answer only); group's position | Same |
-| Between questions, stats only | How many chose each option (no correct marking), each group's score, standings | "Answer received"; group's position | Same + correct answer |
+| Between questions, answer shown | Correct option, how many chose each option, each group's score for the question, standings (each group's share of the top score, places gained or lost, who leads and by how much) | Right or wrong (own answer only); group's position | Same |
+| Between questions, stats only | How many chose each option (no correct marking), each group's score, standings (as above) | "Answer received"; group's position | Same + correct answer |
 | Paused | "Paused" over the last screen | "Paused" | Resume control |
 | Ended | Lo! Quiz and the logos, final standings and top-three podium | Group's final position | Results upload status |
 

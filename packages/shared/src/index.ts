@@ -19,5 +19,6 @@ export * from "./saved-actions";
 export * from "./scoring";
 export * from "./screen-states";
 export * from "./settings";
+export * from "./standings-view";
 export * from "./tokens";
 export * from "./version";

@@ -46,6 +46,15 @@ export const strings = {
     /** The results line on the TV: how the room did, as a share, never who. */
     gotRight: (right: number, total: number) => `${right} of ${total} who answered got it right`,
     group: "Group",
+    standingsTitle: "Group standings",
+    /** The facts under the standings: who leads and who climbed. Groups only. */
+    leadBy: (name: string, gap: string) => `${name} leads by ${gap}`,
+    levelAtTop: (names: string[]) =>
+        names.length === 2
+            ? `${names[0]} and ${names[1]} are level at the top`
+            : `${names.length} groups are level at the top`,
+    climbed: (name: string, places: number) =>
+        `${name} climbed ${places} ${places === 1 ? "place" : "places"}`,
     thisQuestion: "Now",
     total: "Total",
     finalResults: "Final results",
@@ -124,6 +133,14 @@ export const strings = {
         questionsSection: "Questions",
         roomSection: "The room",
         groupNames: "Group names",
+        groupPosition: (n: number, total: number) => `Group ${n} of ${total}`,
+        previousGroup: "Previous group",
+        nextGroup: "Next group",
+        editGroup: (usual: string) => `Edit ${usual}`,
+        usuallyNamed: (usual: string) => `Usually ${usual}`,
+        keepAsIs: "Type a new name, or leave it as it is.",
+        wifiShown: (name: string) =>
+            name ? `Wi-Fi on the TV: ${name}` : "Wi-Fi name on the TV: not set",
         groupNamesHint: "Rename a group if you like. Leave it empty to keep the usual name.",
         keepUsualName: (usual: string) => `Use the usual name, ${usual}`,
         groupCount: "Number of groups",

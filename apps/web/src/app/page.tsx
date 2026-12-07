@@ -212,7 +212,7 @@ export default async function HomePage() {
                             </h2>
                             <p className="text-mist">
                                 Built for the RCCG Young Adults &amp; Youths Sunday School, so every
-                                class can study the Word, grow together and compete as one.
+                                class can evaluate their understanding of the Word.
                             </p>
                         </div>
                         <div className="space-y-7">

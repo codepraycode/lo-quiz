@@ -167,7 +167,7 @@ Registration is accepted in `lobby`, and in any later state before `ended` if la
 
 ## 4. Messages between the engine and the screens
 
-Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **9**); a mismatch is refused with `protocol_mismatch`.
+Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **10**); a mismatch is refused with `protocol_mismatch`.
 
 ### 4.1 Channels
 
@@ -217,6 +217,7 @@ A `state` message names its `screen`: `waiting`, `lobby`, `question_ready`, `que
 | `host:download` | dashboard, between games only | `{ exerciseId }` → also `problems` |
 | `host:cloud` | dashboard | `{}` → also the cloud status (below) |
 | `host:checkCloud` | dashboard, between games only (`wrong_state` otherwise) | `{}` → also the cloud status |
+| `host:preflight` | dashboard | `{}` → also `warnings`, the pre-flight check's sentences (§5.2), empty when all is well |
 | `host:activate` | dashboard, between games only | `{ code }` → also the cloud status |
 | `host:setWifiName` | dashboard | `{ wifiName }` (up to 32 characters, remembered) |
 | `host:configure` | dashboard | `{ settings }`: all session settings (§2.3) |
@@ -289,7 +290,11 @@ The exact shapes are the Zod schemas in `packages/shared/src/console-api.ts`. Ti
 
 ### 5.2 Start-up and offline grace
 
-- On every start the console runs a pre-flight check (free memory and disk, network connected, port 4747 free) and shows warnings on the dashboard.
+- The console runs a pre-flight check and shows its warnings on the dashboard's setup screen. It only warns: it never stops the console or a game. It is measured each time the dashboard asks, so the answer is current.
+  - **Disk:** less than 1 GB free where the console keeps its data (the minimum in §5.1).
+  - **Memory:** less than 1 GB free right now.
+  - **Network:** the laptop has no address on a network phones could use.
+  - **Port:** if another program has port 4747, the console uses the next free port (up to 10 higher), and the dashboard says which. The TV's address and QR code use the port in use. If the port is held by another copy of Lo! Quiz, the console refuses to start a second one: both would write the same saved game. In development the screens' dev server expects the port asked for, so there is no fallback.
 - It calls `GET /status`. Revoked → stop with a message. Below `minimumVersion` → stop with an update link. Below `latestVersion` → show "Update available".
 - If the cloud can't be reached, an activated console may run an exercise it already downloaded for up to **7 days** since its last successful status check.
 - "Stop" means the cloud and exercises downloaded from it. Exercise files still play, as on a laptop that was never activated, and a game under way is never interrupted.

@@ -64,6 +64,8 @@ export const hostMessages = {
     "host:cloud": nothing,
     /** Asks the cloud again. Only between games. */
     "host:checkCloud": nothing,
+    /** What the start-up check found wrong with this laptop (spec §5.2). */
+    "host:preflight": nothing,
     /** Only between games, so a running one never waits on the internet. */
     "host:activate": z.object({ code: z.string().max(40) }),
     "host:setWifiName": z.object({ wifiName: z.string().trim().max(32) }),
@@ -189,3 +191,10 @@ export const cloudReplySchema = z.discriminatedUnion("ok", [
     failure,
 ]);
 export type CloudReply = z.infer<typeof cloudReplySchema>;
+
+/** What the pre-flight check found, in plain words. Empty when all is well. */
+export const preflightReplySchema = z.discriminatedUnion("ok", [
+    success.extend({ warnings: z.array(z.string()) }),
+    failure,
+]);
+export type PreflightReply = z.infer<typeof preflightReplySchema>;

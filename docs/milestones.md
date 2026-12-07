@@ -32,7 +32,6 @@ Everything these need is finished.
 | 🟡 Intermediate | M6-01 | Load test with 150 simulated phones (§8) |
 | 🟢 Starter | M6-02 | Check on older phones: Android 8 and iOS 15 |
 | 🟢 Starter | M2-13 | Test the hall's Wi-Fi with as many phones as possible. Do it early: new hardware takes time |
-| 🟡 Intermediate | M4-12 | Start-up pre-flight check: memory, disk, network and port warnings on the dashboard (§5.2) |
 | 🟡 Intermediate | M5-05 | Reports: participation, groups, most-missed, categories (§6.5) |
 | 🟡 Intermediate | M6-03 | First tagged release, tried on Windows and macOS (maintainer) |
 
@@ -139,7 +138,7 @@ The exercise is loaded from a file here, in the same format the cloud will send 
 | ✅ | M4-09 | Retry delays for uploads: growing from 5 s to 5 min (§5.4) | 🟢 Starter | — | `apps/console` |
 | ✅ | M4-10 | Results upload with cloud re-check and file fallback (§5.4) | 🔴 Advanced | M2-08, M4-07, M4-09 | console, web |
 | ✅ | M4-11 | Delete a session's names and phone numbers from the laptop once the cloud has its results, and add Delete old games (§7.2) | 🟡 Intermediate | M4-10 | `apps/console` |
-| ⬜ | M4-12 | Start-up pre-flight check: memory, disk, network and port warnings on the dashboard (§5.2) | 🟡 Intermediate | M4-05 | `apps/console` |
+| ✅ | M4-12 | Start-up pre-flight check: memory, disk, network and port warnings on the dashboard (§5.2) | 🟡 Intermediate | M4-05 | `apps/console` |
 
 ## M5 Results
 

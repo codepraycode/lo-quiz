@@ -4,6 +4,7 @@ import { strings } from "../strings";
 import { CloudExercises } from "./CloudExercises";
 import { CloudPanel } from "./CloudPanel";
 import { OldGamesPanel } from "./OldGamesPanel";
+import { PreflightPanel } from "./PreflightPanel";
 import { ResultsPanel } from "./ResultsPanel";
 import { BUTTON, PANEL, PRIMARY, type Run } from "./ui";
 import { WifiName } from "./WifiName";
@@ -46,6 +47,7 @@ export function Setup({ send, run, busy }: Props) {
 
     return (
         <div className="mx-auto w-full max-w-xl space-y-4">
+            <PreflightPanel send={send} />
             <section className={PANEL}>
                 {exercises !== null && <WifiName key={wifiName} saved={wifiName} run={run} />}
             </section>

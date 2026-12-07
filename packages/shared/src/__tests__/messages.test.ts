@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { hostMessages, playerMessages, replySchema } from "../messages";
+import { hostMessages, playerMessages, preflightReplySchema, replySchema } from "../messages";
 import { tvStateSchema } from "../screen-states";
 
 describe("messages from screens", () => {
@@ -28,6 +28,18 @@ describe("messages from screens", () => {
         expect(replySchema.safeParse({ ok: true }).success).toBe(true);
         expect(replySchema.safeParse({ ok: false, code: "late" }).success).toBe(true);
         expect(replySchema.safeParse({ ok: false, code: "oops" }).success).toBe(false);
+    });
+});
+
+describe("the pre-flight reply", () => {
+    test("carries a list of plain sentences, which may be empty", () => {
+        expect(hostMessages["host:preflight"].safeParse({}).success).toBe(true);
+        expect(preflightReplySchema.safeParse({ ok: true, warnings: [] }).success).toBe(true);
+        expect(preflightReplySchema.safeParse({ ok: true, warnings: ["Low disk."] }).success).toBe(
+            true,
+        );
+        expect(preflightReplySchema.safeParse({ ok: true }).success).toBe(false);
+        expect(preflightReplySchema.safeParse({ ok: true, warnings: [3] }).success).toBe(false);
     });
 });
 

@@ -6,11 +6,12 @@ import { addChannels } from "./channels";
 import type { Cloud, CloudState } from "./cloud";
 import { createDownloads } from "./downloads";
 import { createGame, type Game } from "./game";
-import { hostChannel } from "./host-channel";
 import { createHeartbeat } from "./heartbeat";
+import { hostChannel } from "./host-channel";
 import { createHostPin } from "./host-pin";
 import { createImageLinks, type ImageLinks } from "./image-links";
 import { createPinLockout } from "./pin-lockout";
+import type { Preflight } from "./preflight";
 import {
     memorySettings,
     memorySubmissions,
@@ -78,6 +79,8 @@ type Options = {
     oldGames?: OldGames;
     /** Where results files are saved. */
     resultsDir?: string;
+    /** The start-up check's warnings, measured when asked. */
+    preflight?: Preflight;
     version?: string;
 };
 
@@ -109,6 +112,7 @@ export function createConsoleServer({
     submissions = memorySubmissions(),
     oldGames = noOldGames,
     resultsDir = "",
+    preflight = () => [],
     version = "0.0.0-dev",
 }: Options = {}) {
     const images = createImageLinks();
@@ -149,6 +153,7 @@ export function createConsoleServer({
         downloads,
         uploads,
         oldGames,
+        preflight,
     });
 
     return { http, io, game };

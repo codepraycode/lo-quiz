@@ -80,6 +80,9 @@ How to keep this file:
   and each student's own transcript as a PDF.
 - A public join page (`/join`) shows a live quiz, its Wi-Fi name and a Join button. Activated
   laptops report to it between questions.
+- The game dashboard warns before a game if the laptop is low on disk space or memory, or isn't on
+  a network. If another program has the console's port, it now starts on the next free one and
+  says so, instead of refusing to start. It still refuses if Lo! Quiz is already running.
 
 ### Fixed
 

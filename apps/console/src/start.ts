@@ -20,8 +20,10 @@ function openBrowser(url: string) {
     }
 }
 
-export function start(options: { assets?: Assets; version?: string; open?: boolean } = {}) {
-    const { port, dataDir, cloudUrl } = loadConfig();
+type Options = { assets?: Assets; version?: string; cloudUrl?: string; open?: boolean };
+
+export function start(options: Options = {}) {
+    const { port, dataDir, cloudUrl } = loadConfig(process.env, options.cloudUrl);
     const exercisesDir = join(dataDir, "exercises");
     mkdirSync(exercisesDir, { recursive: true });
 

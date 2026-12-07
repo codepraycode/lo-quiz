@@ -5,6 +5,7 @@
 #   bun run build:console --all    every release target, zipped
 #
 # Set LOQUIZ_VERSION to stamp a version (the release workflow does).
+# Set LOQUIZ_CLOUD_URL to build for another cloud, such as your own deployment.
 set -euo pipefail
 # shellcheck source=scripts/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -12,6 +13,9 @@ cd "$ROOT"
 
 version="${LOQUIZ_VERSION:-0.0.0-dev}"
 [[ $version =~ ^[0-9A-Za-z.+-]+$ ]] || die "Bad version: $version"
+
+cloud="${LOQUIZ_CLOUD_URL:-https://loquiz-web.vercel.app}"
+[[ $cloud =~ ^https?://[0-9A-Za-z.:/-]+$ ]] || die "Bad cloud address: $cloud"
 
 all=false
 case "${1:-}" in
@@ -43,7 +47,7 @@ info "Embedding the screens"
     done < <(find apps/play/dist -type f | LC_ALL=C sort)
     printf 'import { start } from "../../apps/console/src/start";\n'
     printf 'const assets = new Map<string, string>([\n%s]);\n' "$map"
-    printf 'start({ assets, version: "%s", open: true });\n' "$version"
+    printf 'start({ assets, version: "%s", cloudUrl: "%s", open: true });\n' "$version" "$cloud"
 } >"$entry"
 
 # compile <outfile> [bun target]

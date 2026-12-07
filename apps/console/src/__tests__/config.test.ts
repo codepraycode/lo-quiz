@@ -6,6 +6,13 @@ describe("config", () => {
         expect(loadConfig({})).toMatchObject({ cloudUrl: "http://localhost:3000", port: 4747 });
     });
 
+    test("a release has its cloud built in, and the environment still wins", () => {
+        const built = "https://quiz.example.com";
+        expect(loadConfig({}, built).cloudUrl).toBe(built);
+        const own = { LOQUIZ_CLOUD_URL: "https://other.example.com" };
+        expect(loadConfig(own, built).cloudUrl).toBe("https://other.example.com");
+    });
+
     test("rejects a bad port", () => {
         expect(() => loadConfig({ LOQUIZ_PORT: "abc" })).toThrow();
     });

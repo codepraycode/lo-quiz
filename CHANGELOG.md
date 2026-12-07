@@ -51,3 +51,4 @@ How to keep this file:
   exercise ready.
 - Laptops can be activated: an admin makes a one-time code on the new Devices page, and the host
   types it on the game dashboard. Admins can see, rename and revoke laptops.
+- The downloaded console connects to the hosted Lo! Quiz dashboard without any set-up.

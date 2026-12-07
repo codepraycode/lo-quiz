@@ -84,7 +84,7 @@ Follow the **Quick start** in the [README](../README.md#quick-start). It is the 
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `LOQUIZ_CLOUD_URL` | `http://localhost:3000` | Where the console finds the laptop API |
+| `LOQUIZ_CLOUD_URL` | `http://localhost:3000`; in releases `https://loquiz-web.vercel.app` | Where the console finds the laptop API |
 | `LOQUIZ_PORT` | `4747` | Port the console listens on |
 | `LOQUIZ_DATA_DIR` | `./.data` | Keeps dev data in the repo folder (ignored by Git), not in your real app-data folder |
 

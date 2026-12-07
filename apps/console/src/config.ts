@@ -10,15 +10,19 @@ export function defaultDataDir(os = platform(), home = homedir(), env = process.
 }
 
 const envSchema = z.object({
-    LOQUIZ_CLOUD_URL: z.url().default("http://localhost:3000"),
+    LOQUIZ_CLOUD_URL: z.url().optional(),
     LOQUIZ_PORT: z.coerce.number().int().min(1).max(65535).default(4747),
     LOQUIZ_DATA_DIR: z.string().min(1).optional(),
 });
 
-export function loadConfig(env: Record<string, string | undefined> = process.env) {
+/** `releaseCloudUrl` is built into releases. The environment variable still wins. */
+export function loadConfig(
+    env: Record<string, string | undefined> = process.env,
+    releaseCloudUrl = "http://localhost:3000",
+) {
     const parsed = envSchema.parse(env);
     return {
-        cloudUrl: parsed.LOQUIZ_CLOUD_URL,
+        cloudUrl: parsed.LOQUIZ_CLOUD_URL ?? releaseCloudUrl,
         port: parsed.LOQUIZ_PORT,
         dataDir: parsed.LOQUIZ_DATA_DIR ?? defaultDataDir(),
     };

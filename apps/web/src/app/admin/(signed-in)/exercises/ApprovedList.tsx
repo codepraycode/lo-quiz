@@ -17,6 +17,7 @@ import {
     verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { Icon } from "@lo-quiz/ui";
 import { type ReactNode, useOptimistic, useState, useTransition } from "react";
 
 export type ApprovedItem = { id: string; prompt: string; content: ReactNode };
@@ -69,7 +70,7 @@ export function ApprovedList({ items, reorder }: Props) {
                 onDragEnd={drop}
             >
                 <SortableContext items={shown} strategy={verticalListSortingStrategy}>
-                    <ol className="mt-2 divide-y divide-ink/10">
+                    <ol className="mt-1 divide-y divide-ink/10">
                         {shown.map((item, index) => (
                             <Row key={item.id} item={item} number={index + 1} />
                         ))}
@@ -95,22 +96,29 @@ function Row({ item, number }: { item: ApprovedItem; number: number }) {
         <li
             ref={setNodeRef}
             style={{ transform: CSS.Translate.toString(transform), transition }}
-            className={`flex items-start gap-3 py-3 ${
-                isDragging ? "relative z-10 rounded-lg bg-ink/[0.08]" : ""
+            className={`flex items-start gap-2 py-3 ${
+                isDragging ? "relative z-10 rounded-lg bg-ink/[0.08] shadow-raised" : ""
             }`}
         >
-            <button
-                type="button"
-                ref={setActivatorNodeRef}
-                {...attributes}
-                {...listeners}
-                aria-label={`Move question ${number}: ${item.prompt}`}
-                // Without `touch-none` a phone scrolls the page instead of dragging.
-                className="shrink-0 cursor-grab touch-none rounded-lg bg-ink/[0.08] px-3 py-2"
-            >
-                ⠿
-            </button>
-            <span className="w-6 shrink-0 py-2 text-right font-bold">{number}</span>
+            {/* The place in the quiz, with the handle under it: a narrow strip, so the question
+                gets the width. */}
+            <div className="flex w-8 shrink-0 flex-col items-center gap-1.5">
+                <span className="font-display text-lg font-bold leading-none text-royal">
+                    {number}
+                </span>
+                <button
+                    type="button"
+                    ref={setActivatorNodeRef}
+                    {...attributes}
+                    {...listeners}
+                    aria-label={`Move question ${number}: ${item.prompt}`}
+                    title="Drag to change the order"
+                    // Without `touch-none` a phone scrolls the page instead of dragging.
+                    className="flex h-9 w-8 cursor-grab touch-none items-center justify-center rounded-lg bg-ink/[0.06] text-mist transition hover:bg-royal/10 hover:text-royal active:cursor-grabbing"
+                >
+                    <Icon name="grip" />
+                </button>
+            </div>
             <div className="min-w-0 flex-1">{item.content}</div>
         </li>
     );

@@ -1,11 +1,11 @@
-import { button, Collapsible } from "@lo-quiz/ui";
+import { button, Collapsible, Icon } from "@lo-quiz/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { QuestionEditor } from "@/components/QuestionEditor";
 import { requireAdmin } from "@/lib/admin";
 import { getChurchName } from "@/lib/church";
-import { statusName, toValues } from "@/lib/exercises";
+import { showDate, toValues } from "@/lib/exercises";
 import { IMAGE_BUCKET } from "@/lib/question-image";
 import { newQuestion, toQuestionValues } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
@@ -14,6 +14,7 @@ import { ExerciseForm } from "../ExerciseForm";
 import { QuestionList } from "../QuestionList";
 import { saveQuestion, startImageUpload } from "../question-actions";
 import { ReadyPanel } from "../ReadyPanel";
+import { StatusTag } from "../StatusTag";
 import { SubmissionPanel } from "../SubmissionPanel";
 
 /** One exercise. `?question=new` or `?question=<id>` shows the question editor instead. */
@@ -60,10 +61,11 @@ export default async function ExercisePage({
 
         return (
             <>
-                <Link href={page} className="text-sm text-mist transition hover:text-ink">
-                    ← {exercise.title}
+                <Link href={page} className={`${button("ghost", "sm")} -ml-2 max-w-full`}>
+                    <Icon name="arrowLeft" className="h-4 w-4" />
+                    <span className="truncate">{exercise.title}</span>
                 </Link>
-                <h1 className="mb-4 mt-3 font-display text-3xl font-bold tracking-tight">
+                <h1 className="mb-4 mt-2 font-display text-3xl font-bold tracking-tight">
                     {editing ? "Edit question" : "New question"}
                 </h1>
                 {/* A new key gives each question its own form. */}
@@ -83,13 +85,19 @@ export default async function ExercisePage({
 
     return (
         <>
-            <Link href="/admin" className="text-sm text-mist transition hover:text-ink">
-                ← All exercises
+            <Link href="/admin" className={`${button("ghost", "sm")} -ml-2`}>
+                <Icon name="arrowLeft" className="h-4 w-4" />
+                All exercises
             </Link>
-            <h1 className="mt-3 break-words font-display text-3xl font-bold tracking-tight">
-                {exercise.title}
-            </h1>
-            <p className="mb-4 text-mist">{statusName(exercise.status)}</p>
+            <div className="mb-4 mt-2 space-y-2">
+                <h1 className="break-words font-display text-3xl font-bold leading-tight tracking-tight">
+                    {exercise.title}
+                </h1>
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-mist">
+                    <StatusTag status={exercise.status} />
+                    <span>{showDate(exercise.exercise_date)}</span>
+                </p>
+            </div>
             <div className="grid items-start gap-4 lg:grid-cols-2">
                 {/* On a phone the state of the exercise comes first; on a laptop it sits on the right. */}
                 <div className="space-y-4 lg:order-2">

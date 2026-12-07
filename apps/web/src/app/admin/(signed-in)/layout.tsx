@@ -16,7 +16,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     return (
         <div className="min-h-screen bg-wash">
             <header className="bg-dawn text-white shadow-card">
-                <div className="mx-auto max-w-[110rem] px-4 sm:px-6 lg:px-8">
+                <div className="mx-auto max-w-[110rem] px-3 sm:px-6 lg:px-8">
                     <div className="flex flex-wrap items-center justify-between gap-3 py-3">
                         <Link href="/admin" className="flex items-center gap-3">
                             <Logos size="sm" />
@@ -35,7 +35,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
                     <AdminNav />
                 </div>
             </header>
-            <main className="mx-auto max-w-[110rem] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+            <main className="mx-auto max-w-[110rem] px-3 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
                 {children}
             </main>
         </div>

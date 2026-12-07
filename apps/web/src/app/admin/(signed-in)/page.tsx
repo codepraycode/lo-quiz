@@ -1,11 +1,12 @@
-import { Collapsible } from "@lo-quiz/ui";
+import { ACTION_CARD, ActionArrow, Collapsible } from "@lo-quiz/ui";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { getChurchName } from "@/lib/church";
-import { NEW_EXERCISE, showDate, statusName } from "@/lib/exercises";
+import { NEW_EXERCISE, showDate } from "@/lib/exercises";
 import { createClient } from "@/lib/supabase/server";
 import { createExercise } from "./exercises/actions";
 import { ExerciseForm } from "./exercises/ExerciseForm";
+import { StatusTag } from "./exercises/StatusTag";
 
 export default async function AdminPage() {
     await requireAdmin();
@@ -36,23 +37,28 @@ export default async function AdminPage() {
                     {exercises.length === 0 ? (
                         <p className="text-mist">No exercises yet. Create the first one.</p>
                     ) : (
-                        // A long list scrolls inside its own box.
-                        <ul className="max-h-[min(36rem,65vh)] divide-y divide-ink/10 overflow-y-auto pr-1">
+                        // A long list scrolls inside its own box. Each exercise is a card to open.
+                        <ul className="max-h-[min(36rem,65vh)] space-y-3 overflow-y-auto p-1 pr-2">
                             {exercises.map((exercise) => (
                                 <li key={exercise.id}>
                                     <Link
                                         href={`/admin/exercises/${exercise.id}`}
-                                        className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3"
+                                        className={ACTION_CARD}
                                     >
-                                        <span className="break-words font-bold">
-                                            {exercise.title}
+                                        <span className="min-w-0 flex-1 space-y-1.5">
+                                            <span className="block break-words font-display text-lg font-bold leading-snug">
+                                                {exercise.title}
+                                            </span>
+                                            <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-mist">
+                                                <StatusTag status={exercise.status} />
+                                                <span>
+                                                    {showDate(exercise.exercise_date)}
+                                                    {exercise.lesson_no !== null &&
+                                                        ` · Lesson ${exercise.lesson_no}`}
+                                                </span>
+                                            </span>
                                         </span>
-                                        <span className="text-sm text-mist">
-                                            {showDate(exercise.exercise_date)}
-                                            {exercise.lesson_no !== null &&
-                                                ` · Lesson ${exercise.lesson_no}`}
-                                            {` · ${statusName(exercise.status)}`}
-                                        </span>
+                                        <ActionArrow />
                                     </Link>
                                 </li>
                             ))}

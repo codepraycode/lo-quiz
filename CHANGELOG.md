@@ -96,6 +96,9 @@ How to keep this file:
 
 ### Changed
 
+- Admin exercise page, tidied for phones and made quicker: less empty space at the sides; the question list is compact, with a short strip for each question's place in the order, and Approve, Reject, Send back, Edit and Reconsider are now icon buttons (hover or long-press to see the name); each question shows its type, Bible reference and answers, with the right one marked.
+- Dates are easier to set. The exercise date shows a calendar, says the date in words (Sunday, 13 December 2026) and has one-tap Today and the next Sundays. The teachers' cut-off has quick picks (eve of the quiz at 6 pm, 24 hours, 3 days, a week), says in words when teachers can no longer send questions, and the link settings fold away until needed.
+- Admin exercises now look like things to open: each is a card with its title, date and a coloured status tag (draft, collecting, ready, played, archived), lifts under the pointer, and ends in an arrow that lights up.
 - Text boxes across the admin pages are softer and clearer: a raised white box, a blue glow when you click in, a red one when something is wrong, and a greyed look when switched off.
 - Home page: the "Why Lo! Quiz" section now reads "Made for students of scripture", and a line about evaluating understanding of the Word.
 - Host and admin dashboards use the whole screen. On a laptop the host sees the game on the left and the participants on the right (a long list scrolls inside its own box), with the settings across the full width underneath; the admin exercise, exercise detail and device pages follow the same layout. On a phone, each of these is a panel that opens and closes as needed. Scrollbars everywhere are now thin and violet.

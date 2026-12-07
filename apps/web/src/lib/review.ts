@@ -14,8 +14,8 @@ export const canMoveQuestion = (from: QuestionStatus, to: QuestionStatus) =>
 /** The statuses an exercise may be in to become the one asked for. */
 export const EXERCISE_FROM = {
     ready: ["draft", "collecting"],
-    // Reopened for changes.
-    collecting: ["ready"],
+    // Opened for teachers' questions, or reopened for changes.
+    collecting: ["draft", "ready"],
 } as const satisfies Record<string, readonly ExerciseStatus[]>;
 
 /** What Postgres reports when a rule in the database refuses a change. */

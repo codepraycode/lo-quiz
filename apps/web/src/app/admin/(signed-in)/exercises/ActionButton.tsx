@@ -11,13 +11,17 @@ type Props = {
     disabled?: boolean;
     /** Names the button for screen readers, where several share a word. */
     label?: string;
+    /** Asked first, for something that can't be taken back. */
+    confirm?: string;
 };
 
-export function ActionButton({ action, children, primary, disabled, label }: Props) {
+export function ActionButton(props: Props) {
+    const { action, children, primary, disabled, label, confirm } = props;
     const [busy, start] = useTransition();
     const [problem, setProblem] = useState<string | null>(null);
 
     function run() {
+        if (confirm && !window.confirm(confirm)) return;
         setProblem(null);
         start(async () => {
             try {

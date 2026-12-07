@@ -13,6 +13,7 @@ import { QuestionEditor } from "../QuestionEditor";
 import { QuestionList } from "../QuestionList";
 import { saveQuestion } from "../question-actions";
 import { ReadyPanel } from "../ReadyPanel";
+import { SubmissionPanel } from "../SubmissionPanel";
 
 /** One exercise. `?question=new` or `?question=<id>` shows the question editor instead. */
 export default async function ExercisePage({
@@ -94,6 +95,9 @@ export default async function ExercisePage({
                     pending={questions.filter((q) => q.status === "pending").length}
                     named={churchName !== null}
                 />
+            </div>
+            <div className="mb-6 empty:hidden">
+                <SubmissionPanel exercise={exercise} />
             </div>
             {/* A new key gives each exercise its own form. */}
             <ExerciseForm

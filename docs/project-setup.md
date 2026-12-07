@@ -65,7 +65,7 @@ In a real release, `apps/play` is built and **bundled inside the console executa
 | A supabase.com account | free plan | Hosts the database |
 | A code editor | VS Code recommended | Install the Tailwind CSS and Biome extensions |
 
-The Supabase CLI does not need a separate install. It runs through `bunx supabase`. Docker is **not** needed.
+The Supabase CLI does not need a separate install. It runs through `bunx supabase`. Docker is **not** needed, except to run the database tests (`bun run db:test`).
 
 On Windows, install Git for Windows and run the commands in **Git Bash**.
 
@@ -125,6 +125,7 @@ All run from the repository root.
 | `bun run db:reset` | **Deletes all data** and rebuilds your project (asks you to confirm) |
 | `bun run db:new <name>` | Create a new empty migration file |
 | `bun run db:types` | Regenerate database types after a migration |
+| `bun run db:test` | Run `supabase/tests` on a throwaway local database (needs Docker) |
 | `bun run admin:create` | Create a dashboard admin in your project |
 | `bun run build:console` | Build the console executable for your own OS into `dist/` |
 | `bun run clean` | Remove build output |

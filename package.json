@@ -27,6 +27,7 @@
         "db:reset": "bash scripts/db.sh reset",
         "db:new": "supabase migration new",
         "db:types": "bash scripts/db.sh types",
+        "db:test": "bash scripts/db-test.sh",
         "setup": "bash scripts/setup.sh",
         "clean": "bash scripts/clean.sh",
         "db:push": "bash scripts/db.sh push",

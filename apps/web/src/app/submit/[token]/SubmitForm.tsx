@@ -1,6 +1,7 @@
 "use client";
 
 import { normaliseName, normalisePhone } from "@lo-quiz/shared";
+import { button, FIELD } from "@lo-quiz/ui";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { QuestionEditor } from "@/components/QuestionEditor";
 import { newQuestion, type QuestionValues } from "@/lib/questions";
@@ -9,7 +10,7 @@ import { type Teacher, teacherStore } from "@/lib/teacher-store";
 import { changeQuestion, listOwnQuestions, startSubmissionUpload, submitQuestion } from "./actions";
 import { BotCheck } from "./BotCheck";
 
-const INPUT = "w-full rounded-lg border border-white/25 bg-white/10 px-3 py-3";
+const INPUT = FIELD;
 const store = teacherStore();
 
 type Props = {
@@ -108,20 +109,26 @@ export function SubmitForm({ token, exerciseId, botCheckKey }: Props) {
         <div className="space-y-4">
             <p>
                 Sending as <strong>{teacher.name}</strong>.{" "}
-                <button type="button" className="underline" onClick={() => setTeacher(null)}>
+                <button
+                    type="button"
+                    className="text-goldink underline underline-offset-4"
+                    onClick={() => setTeacher(null)}
+                >
                     Not you?
                 </button>
             </p>
             {sent > 0 && (
-                <p role="status" className="rounded-lg border border-mint p-3">
+                <p role="status" className="rounded-xl border border-leaf/40 bg-leaf/10 p-3">
                     {sent === 1 ? "1 question sent" : `${sent} questions sent`} from this browser.
                     Thank you. You can add another below.
                 </p>
             )}
             {own.length > 0 && (
                 <section className="space-y-2">
-                    <h2 className="font-bold">Waiting for review. You can still change these.</h2>
-                    <ul className="divide-y divide-white/15">
+                    <h2 className="font-display text-lg font-bold">
+                        Waiting for review. You can still change these.
+                    </h2>
+                    <ul className="divide-y divide-ink/10">
                         {own.map((question) => (
                             <li key={question.id} className="flex items-center gap-3 py-2">
                                 <span className="min-w-0 flex-1 break-words">
@@ -129,7 +136,7 @@ export function SubmitForm({ token, exerciseId, botCheckKey }: Props) {
                                 </span>
                                 <button
                                     type="button"
-                                    className="rounded-lg bg-white/15 px-3 py-2"
+                                    className={button("soft", "sm")}
                                     aria-label={`Edit: ${question.values.prompt}`}
                                     onClick={() => setEditing(question)}
                                 >
@@ -190,11 +197,11 @@ function WhoAreYou({ done }: { done: (teacher: Teacher) => void }) {
                 <span>Your phone number</span>
                 <input name="phone" type="tel" autoComplete="tel" className={INPUT} />
             </label>
-            <button type="submit" className="rounded-lg bg-gold px-5 py-3 font-bold text-night">
+            <button type="submit" className={button("primary")}>
                 Continue
             </button>
             {problem && (
-                <p role="alert" className="text-coral">
+                <p role="alert" className="text-emberink">
                     {problem}
                 </p>
             )}

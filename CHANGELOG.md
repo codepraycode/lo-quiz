@@ -20,6 +20,8 @@ How to keep this file:
 
 ### Added
 
+- Game PIN: when a quiz is on in the cloud, the TV and the host dashboard show a six-digit PIN, and students can type it on the Lo! Quiz home page to find their room's quiz.
+- A real home page, with a game PIN box, how it works, and the quizzes that are live.
 - Project foundations: console, game screens, cloud app and shared rules in one repository.
 - Shared rules for Nigerian phone numbers, full names, group scoring, rounding and dense ranking.
 - Console program that serves the game screens, answers `/health` and checks the protocol version.
@@ -85,6 +87,20 @@ How to keep this file:
   says so, instead of refusing to start. It still refuses if Lo! Quiz is already running.
 - Reports for each game on the cloud: participation, group results, most-missed questions and
   performance by category, on one page with a CSV download for each.
+
+### Changed
+
+- Host and admin dashboards use the whole screen. On a laptop the host sees the game on the left and the participants on the right (a long list scrolls inside its own box), with the settings across the full width underneath; the admin exercise, exercise detail and device pages follow the same layout. On a phone, each of these is a panel that opens and closes as needed. Scrollbars everywhere are now thin and violet.
+- A new "Sunday morning" look across every screen: warm paper pages, a bright royal-blue stage on the TV, and gold light. The RCCG and YAYA logos now appear on the home page, the player screens, the TV, the host dashboard and the admin pages.
+- Answer options are now ticket-stub slips: a solid colour strip down the edge, a pale tab with a big letter and a small shape, then the answer. They no longer look like coloured blocks, and press down when tapped.
+- Backgrounds have texture instead of flat colour: fine grain on the paper pages, grain, a dot grid and rays of light on the blue stage.
+- Settings use the right control for each choice: − and + steppers for numbers (groups, seconds to wait, get-ready countdown, and on the cloud the group limits and each question's time), switches for on/off choices, and side-by-side buttons for two or three options. The cloud question form's type and category use them too.
+- The TV now only shows information. The full-screen button and the "click for sound" bar are gone (press F or double-click the TV page for full screen; the host dashboard explains the sound click). Options on the TV are flat read-only lines, not button-like cards. While a question is open a progress bar shows how many have answered, and the results show each option's share and how many of those who answered got it right.
+- The host dashboard uses the whole width of a laptop screen: during a game the live view, settings and participants sit in three columns, and the set-up screen has two. Settings are grouped under Groups, Questions and The room, and renaming a group is a tidy lettered row that shows when a name has been changed and can be set back to the usual one.
+- Group standings are much clearer. On the TV and the dashboard each group has a bar showing its share of the top score, the leader is picked out in gold, and every row shows what the group scored on the last question and whether it moved up or down. Two facts sit underneath: who leads and by how much, and which group climbed most. These are about groups only.
+- The TV lobby is about the groups: big cards with each group's member count that pop as people join, and a bar for each group's share of the room. The game PIN and QR code are in a smaller panel, and the Wi-Fi name is a quiet line at its foot. The dashboard lobby follows the same order, with the Wi-Fi name tucked away until you need it.
+- Group names are renamed one card at a time with arrows and lettered chips, and a renamed group is marked.
+- The Lo! Quiz laptop and the website now speak protocol 11 (the lobby carries the game PIN). Reload any open screens after updating.
 
 ### Fixed
 

@@ -1,5 +1,5 @@
 // The TV's two sounds (spec §2.3), made by the browser so there are no files to ship.
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 type Note = { pitch: number; after: number; seconds: number; volume: number };
 
@@ -63,30 +63,23 @@ export function useChime(wanted: boolean) {
 }
 
 /**
- * Browsers keep a page silent until someone clicks it or presses a key. Returns true while
- * sound is wanted and still blocked.
+ * Browsers keep a page silent until someone clicks it or presses a key. This wakes the sound on
+ * the first click or key press while sound is wanted. The TV shows nothing about it: the host
+ * dashboard says to click the TV page once.
  */
-export function useSoundBlocked(wanted: boolean): boolean {
-    const [blocked, setBlocked] = useState(false);
-
+export function useSoundUnlock(wanted: boolean): void {
     useEffect(() => {
         const out = wanted ? audio() : undefined;
-        if (!out) return setBlocked(false);
+        if (!out) return;
 
-        const check = () => setBlocked(out.state !== "running");
         const unblock = () => {
-            out.resume().then(check, () => {});
+            out.resume().catch(() => {});
         };
-        check();
-        out.addEventListener("statechange", check);
         window.addEventListener("pointerdown", unblock);
         window.addEventListener("keydown", unblock);
         return () => {
-            out.removeEventListener("statechange", check);
             window.removeEventListener("pointerdown", unblock);
             window.removeEventListener("keydown", unblock);
         };
     }, [wanted]);
-
-    return blocked;
 }

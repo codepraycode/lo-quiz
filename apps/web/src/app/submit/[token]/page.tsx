@@ -1,4 +1,6 @@
+import { CARD, EYEBROW, Wordmark } from "@lo-quiz/ui";
 import type { Metadata } from "next";
+import { Logos } from "@/components/Logos";
 import { showDate } from "@/lib/exercises";
 import { findByToken } from "@/lib/submission-store";
 import { submissionsOpen } from "@/lib/submissions";
@@ -19,41 +21,49 @@ export default async function SubmitPage({ params }: PageProps<"/submit/[token]"
     const open = exercise !== null && submissionsOpen(exercise);
 
     return (
-        <main className="mx-auto max-w-2xl space-y-4 p-4">
-            <p className="font-display text-xl font-bold">
-                Lo<span className="text-gold">!</span> Quiz
-            </p>
-            {!open || !token.success ? (
-                <p role="alert">{CLOSED}</p>
-            ) : (
-                <>
-                    <header>
-                        <h1 className="break-words font-display text-2xl font-bold">
-                            {exercise.title}
-                        </h1>
-                        <p className="opacity-70">
-                            {[
-                                showDate(exercise.exercise_date),
-                                exercise.lesson_no !== null && `Lesson ${exercise.lesson_no}`,
-                                exercise.lesson_topic,
-                                exercise.bible_passage,
-                            ]
-                                .filter(Boolean)
-                                .join(" · ")}
-                        </p>
-                        {exercise.memory_verse && (
-                            <p className="mt-2 break-words">
-                                Memory verse: {exercise.memory_verse}
+        <div className="min-h-screen bg-wash bg-fixed">
+            <div className="bg-dawn text-white shadow-card">
+                <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-4">
+                    <Wordmark className="text-2xl" />
+                    <Logos size="sm" />
+                </div>
+            </div>
+            <main className="mx-auto max-w-2xl space-y-6 px-4 py-8">
+                {!open || !token.success ? (
+                    <p role="alert" className={`${CARD} p-5 text-mist`}>
+                        {CLOSED}
+                    </p>
+                ) : (
+                    <>
+                        <header className="space-y-1">
+                            <p className={EYEBROW}>Send a question</p>
+                            <h1 className="break-words font-display text-3xl font-bold tracking-tight">
+                                {exercise.title}
+                            </h1>
+                            <p className="text-mist">
+                                {[
+                                    showDate(exercise.exercise_date),
+                                    exercise.lesson_no !== null && `Lesson ${exercise.lesson_no}`,
+                                    exercise.lesson_topic,
+                                    exercise.bible_passage,
+                                ]
+                                    .filter(Boolean)
+                                    .join(" · ")}
                             </p>
-                        )}
-                    </header>
-                    <SubmitForm
-                        token={token.data}
-                        exerciseId={exercise.id}
-                        botCheckKey={turnstileKeys()?.site ?? null}
-                    />
-                </>
-            )}
-        </main>
+                            {exercise.memory_verse && (
+                                <p className="mt-2 break-words">
+                                    Memory verse: {exercise.memory_verse}
+                                </p>
+                            )}
+                        </header>
+                        <SubmitForm
+                            token={token.data}
+                            exerciseId={exercise.id}
+                            botCheckKey={turnstileKeys()?.site ?? null}
+                        />
+                    </>
+                )}
+            </main>
+        </div>
     );
 }

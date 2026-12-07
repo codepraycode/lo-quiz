@@ -1,5 +1,8 @@
+import { CARD, EYEBROW_ON_STAGE, Wordmark } from "@lo-quiz/ui";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Logos } from "@/components/Logos";
 import { getAdmin } from "@/lib/admin";
 import { LoginForm } from "./LoginForm";
 
@@ -9,11 +12,20 @@ export default async function LoginPage() {
     if (await getAdmin()) redirect("/admin");
 
     return (
-        <main className="flex min-h-screen flex-col items-center justify-center gap-6 p-4">
-            <h1 className="font-display text-3xl font-bold">
-                Lo<span className="text-gold">!</span> Quiz admin
-            </h1>
-            <LoginForm />
+        <main className="flex min-h-screen flex-col items-center justify-center gap-8 bg-dawn p-4 text-white">
+            <div className="flex flex-col items-center gap-4 text-center">
+                <Logos size="lg" />
+                <Link href="/" aria-label="Lo! Quiz home">
+                    <Wordmark className="text-4xl" />
+                </Link>
+                <p className={EYEBROW_ON_STAGE}>Admin</p>
+            </div>
+            <div className={`${CARD} w-full max-w-sm p-6 text-ink shadow-raised`}>
+                <LoginForm />
+            </div>
+            <Link href="/" className="text-sm text-white/80 hover:text-white">
+                ← Back to the home page
+            </Link>
         </main>
     );
 }

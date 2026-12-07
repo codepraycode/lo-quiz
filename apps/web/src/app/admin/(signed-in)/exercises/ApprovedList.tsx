@@ -57,7 +57,7 @@ export function ApprovedList({ items, reorder }: Props) {
     return (
         <>
             {problem && (
-                <p role="alert" className="mt-2 text-coral">
+                <p role="alert" className="mt-2 text-emberink">
                     {problem}
                 </p>
             )}
@@ -69,7 +69,7 @@ export function ApprovedList({ items, reorder }: Props) {
                 onDragEnd={drop}
             >
                 <SortableContext items={shown} strategy={verticalListSortingStrategy}>
-                    <ol className="mt-2 divide-y divide-white/15">
+                    <ol className="mt-2 divide-y divide-ink/10">
                         {shown.map((item, index) => (
                             <Row key={item.id} item={item} number={index + 1} />
                         ))}
@@ -96,7 +96,7 @@ function Row({ item, number }: { item: ApprovedItem; number: number }) {
             ref={setNodeRef}
             style={{ transform: CSS.Translate.toString(transform), transition }}
             className={`flex items-start gap-3 py-3 ${
-                isDragging ? "relative z-10 rounded-lg bg-white/15" : ""
+                isDragging ? "relative z-10 rounded-lg bg-ink/[0.08]" : ""
             }`}
         >
             <button
@@ -106,7 +106,7 @@ function Row({ item, number }: { item: ApprovedItem; number: number }) {
                 {...listeners}
                 aria-label={`Move question ${number}: ${item.prompt}`}
                 // Without `touch-none` a phone scrolls the page instead of dragging.
-                className="shrink-0 cursor-grab touch-none rounded-lg bg-white/15 px-3 py-2"
+                className="shrink-0 cursor-grab touch-none rounded-lg bg-ink/[0.08] px-3 py-2"
             >
                 ⠿
             </button>

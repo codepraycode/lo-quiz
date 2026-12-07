@@ -23,10 +23,10 @@ export function TvPreview(props: ComponentProps<typeof QuestionView>) {
         <figure>
             <div
                 ref={frame}
-                className="relative aspect-video overflow-hidden rounded-lg border border-white/25"
+                className="relative aspect-video overflow-hidden rounded-2xl border border-ink/10 shadow-card"
             >
                 <div
-                    className="absolute left-0 top-0 origin-top-left overflow-hidden bg-night font-body"
+                    className="absolute left-0 top-0 origin-top-left overflow-hidden bg-dusk font-body"
                     style={{
                         width: STAGE.width,
                         height: STAGE.height,
@@ -36,7 +36,7 @@ export function TvPreview(props: ComponentProps<typeof QuestionView>) {
                     <QuestionView {...props} />
                 </div>
             </div>
-            <figcaption className="mt-1 text-sm opacity-70">How the TV will show it</figcaption>
+            <figcaption className="mt-1 text-sm text-mist">How the TV will show it</figcaption>
         </figure>
     );
 }

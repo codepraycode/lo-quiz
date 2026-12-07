@@ -1,21 +1,13 @@
-// Lo! Quiz is the product; RCCG and YAYA are its hosts, so their logos sit smaller.
+// Lo! Quiz is the product; RCCG and YAYA are its hosts, so their logos frame it.
+import { HostLogos as Logos, Wordmark as Mark } from "@lo-quiz/ui";
 import rccg from "@lo-quiz/ui/brand/rccg.png";
 import yaya from "@lo-quiz/ui/brand/yaya.png";
 
 export function Wordmark({ className }: { className: string }) {
-    return (
-        <p className={`shrink-0 whitespace-nowrap font-display font-bold ${className}`}>
-            Lo<span className="text-gold">!</span> Quiz
-        </p>
-    );
+    return <Mark className={className} />;
 }
 
-export function HostLogos() {
-    return (
-        <div className="flex shrink-0 items-center gap-6">
-            <img src={rccg} alt="RCCG" className="h-28 w-28" />
-            {/* A tall crest: a little more height balances it with the round seal. */}
-            <img src={yaya} alt="YAYA" className="h-32 w-auto" />
-        </div>
-    );
+/** The big pictures: this is the TV. */
+export function HostLogos({ size = "tv" }: { size?: "md" | "lg" | "tv" }) {
+    return <Logos rccg={rccg} yaya={yaya} size={size} />;
 }

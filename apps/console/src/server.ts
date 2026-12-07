@@ -82,6 +82,8 @@ type Options = {
     /** The start-up check's warnings, measured when asked. */
     preflight?: Preflight;
     version?: string;
+    /** The cloud website's address, shown beside the game PIN: `loquiz.example.com`. */
+    siteHost?: string;
 };
 
 const NO_CLOUD: CloudState = {
@@ -114,6 +116,7 @@ export function createConsoleServer({
     resultsDir = "",
     preflight = () => [],
     version = "0.0.0-dev",
+    siteHost = "",
 }: Options = {}) {
     const images = createImageLinks();
     const http = createServer((req, res) => {
@@ -129,11 +132,13 @@ export function createConsoleServer({
         pingTimeout: 5_000,
     });
 
+    const downloads = createDownloads({ cloud, folder: downloadsDir });
     const join = () => ({ url: joinUrl(), wifiName: settings.get("wifiName") ?? "" });
-    const context = { game, images, join };
+    const site = (exerciseId: string) =>
+        siteHost && cloud.deviceId() !== null && downloads.has(exerciseId) ? siteHost : null;
+    const context = { game, images, join, site };
     addChannels(io, context);
     const pin = createHostPin(settings, createPinLockout(), () => game.now());
-    const downloads = createDownloads({ cloud, folder: downloadsDir });
     const uploads = createUploads({
         game,
         cloud,

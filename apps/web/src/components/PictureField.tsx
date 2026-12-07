@@ -1,5 +1,6 @@
 "use client";
 
+import { button } from "@lo-quiz/ui";
 import { useState } from "react";
 import { shrinkImage } from "@/lib/shrink-image";
 
@@ -38,12 +39,13 @@ export function PictureField({ hasPicture, onChange, onBusy }: Props) {
                     id="picture"
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
+                    className="text-sm text-mist file:mr-3 file:cursor-pointer file:rounded-xl file:border file:border-ink/10 file:bg-sand file:px-3 file:py-2 file:font-semibold file:text-ink hover:file:bg-sand"
                     onChange={(event) => choose(event.target)}
                 />
                 {hasPicture && (
                     <button
                         type="button"
-                        className="rounded-lg bg-white/15 px-3 py-2"
+                        className={button("soft", "sm")}
                         onClick={() => onChange(null)}
                     >
                         Remove picture
@@ -51,7 +53,7 @@ export function PictureField({ hasPicture, onChange, onBusy }: Props) {
                 )}
             </div>
             {problem && (
-                <p role="alert" className="text-coral">
+                <p role="alert" className="text-emberink">
                     {problem}
                 </p>
             )}

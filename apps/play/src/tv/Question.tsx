@@ -21,24 +21,34 @@ export function OpenQuestion({ state, clockOffset }: { state: Open; clockOffset:
             options={state.options}
             imageUrl={state.imageUrl}
             footer={strings.answered(state.answered, state.eligible)}
+            progress={state.eligible > 0 ? state.answered / state.eligible : 0}
         />
     );
 }
 
 // Written out in full so Tailwind can find the class names.
-const BARS = { coral: "bg-coral", sky: "bg-sky", violet: "bg-violet", mint: "bg-mint" } as const;
+const BARS = {
+    ruby: "bg-ruby",
+    iris: "bg-iris",
+    marigold: "bg-marigold",
+    emerald: "bg-emerald",
+} as const;
 
 // The reveal: the bars grow, then the right answer steps forward and the standings follow.
 const GROW_S = 0.8;
 
 export function ClosedQuestion({ state }: { state: Closed }) {
     const most = Math.max(1, ...state.distribution);
+    // How the room did, as shares: never who. Polls have no right answer, so no "got it right".
+    const total = state.distribution.reduce((sum, n) => sum + n, 0);
+    const right =
+        state.correct === undefined ? undefined : (state.distribution[state.correct] ?? 0);
     useChime(state.sound && !state.skipped && !state.paused);
 
     return (
         <div className="flex h-full gap-12 p-14">
             <section className="flex w-[1000px] shrink-0 flex-col justify-center gap-4">
-                <p className="text-[32px] opacity-80">
+                <p className="text-[32px] text-white/80">
                     {strings.questionOf(state.index + 1, state.total)}
                     {state.skipped && (
                         <span className="font-bold text-gold"> · {strings.skipped}</span>
@@ -47,9 +57,14 @@ export function ClosedQuestion({ state }: { state: Closed }) {
                 <h1 className="break-words font-display text-[44px] font-bold leading-tight">
                     {state.prompt}
                 </h1>
+                {right !== undefined && total > 0 && (
+                    <p className="text-[32px] font-bold text-gold">
+                        {strings.gotRight(right, total)}
+                    </p>
+                )}
                 {state.options.map((text, index) => {
                     const count = state.distribution[index] ?? 0;
-                    const colour = answerOptions[index]?.color ?? "coral";
+                    const colour = answerOptions[index]?.color ?? "ruby";
                     return (
                         // biome-ignore lint/suspicious/noArrayIndexKey: an option is its position.
                         <div key={index} className="flex items-center gap-5">
@@ -64,6 +79,7 @@ export function ClosedQuestion({ state }: { state: Closed }) {
                                     index={index}
                                     text={text}
                                     size="results"
+                                    variant="plain"
                                     mark={
                                         state.correct === undefined
                                             ? undefined
@@ -73,9 +89,14 @@ export function ClosedQuestion({ state }: { state: Closed }) {
                                     }
                                 />
                             </motion.div>
-                            <div className="w-28 shrink-0 space-y-2">
-                                <p className="text-5xl font-bold tabular-nums">{count}</p>
-                                <div className="h-4 rounded-full bg-white/10">
+                            <div className="w-44 shrink-0 space-y-2">
+                                <p className="flex items-baseline gap-3 font-bold tabular-nums">
+                                    <span className="text-5xl">{count}</span>
+                                    <span className="text-[28px] font-medium text-white/75">
+                                        {total > 0 ? Math.round((count / total) * 100) : 0}%
+                                    </span>
+                                </p>
+                                <div className="h-4 rounded-full bg-white/20">
                                     <motion.div
                                         className={`h-full rounded-full ${BARS[colour]}`}
                                         initial={{ width: "0%" }}

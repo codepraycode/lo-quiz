@@ -1,7 +1,10 @@
+import { button, EYEBROW_ON_STAGE, Wordmark } from "@lo-quiz/ui";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Logos } from "@/components/Logos";
 import { requireAdmin } from "@/lib/admin";
 import { signOut } from "../actions";
+import { AdminNav } from "./AdminNav";
 
 /**
  * The frame around every signed-in page. A layout is not run again when moving between its
@@ -11,33 +14,30 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     const admin = await requireAdmin();
 
     return (
-        <div className="mx-auto max-w-4xl p-4">
-            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-3">
-                <p className="font-display text-xl font-bold">
-                    Lo<span className="text-gold">!</span> Quiz admin
-                </p>
-                <form action={signOut} className="flex items-center gap-3">
-                    <span className="opacity-70">{admin.name}</span>
-                    <button type="submit" className="rounded-lg bg-white/15 px-3 py-2">
-                        Sign out
-                    </button>
-                </form>
+        <div className="min-h-screen bg-wash">
+            <header className="bg-dawn text-white shadow-card">
+                <div className="mx-auto max-w-[110rem] px-4 sm:px-6 lg:px-8">
+                    <div className="flex flex-wrap items-center justify-between gap-3 py-3">
+                        <Link href="/admin" className="flex items-center gap-3">
+                            <Logos size="sm" />
+                            <Wordmark className="text-xl" />
+                            <span className={EYEBROW_ON_STAGE}>Admin</span>
+                        </Link>
+                        <form action={signOut} className="flex items-center gap-3">
+                            <span className="hidden text-sm text-white/70 sm:inline">
+                                {admin.name}
+                            </span>
+                            <button type="submit" className={button("gold", "sm")}>
+                                Sign out
+                            </button>
+                        </form>
+                    </div>
+                    <AdminNav />
+                </div>
             </header>
-            <nav className="flex gap-4 pt-3">
-                <Link href="/admin" className="underline">
-                    Exercises
-                </Link>
-                <Link href="/admin/results" className="underline">
-                    Results
-                </Link>
-                <Link href="/admin/devices" className="underline">
-                    Devices
-                </Link>
-                <Link href="/admin/branding" className="underline">
-                    Church
-                </Link>
-            </nav>
-            <main className="py-6">{children}</main>
+            <main className="mx-auto max-w-[110rem] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+                {children}
+            </main>
         </div>
     );
 }

@@ -14,7 +14,7 @@ export function WifiName({ saved, run }: { saved: string; run: Run }) {
     return (
         <form className="flex items-end gap-2" onSubmit={submit}>
             <label className="flex-1 space-y-1">
-                <span className="text-sm opacity-70">{strings.dashboard.wifiName}</span>
+                <span className="text-sm font-medium text-mist">{strings.dashboard.wifiName}</span>
                 <input
                     className={FIELD}
                     name="wifiName"

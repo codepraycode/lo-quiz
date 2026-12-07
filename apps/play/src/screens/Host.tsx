@@ -1,10 +1,11 @@
+import { button, EYEBROW, Wordmark } from "@lo-quiz/ui";
 import { useCallback, useState } from "react";
 import "@lo-quiz/ui/fonts";
 import { Dashboard } from "../host/Dashboard";
 import { readPin, savePin } from "../host/pin-store";
 import { SetPin } from "../host/SetPin";
 import { PinForm } from "../host/SignIn";
-import { BUTTON } from "../host/ui";
+import { Logos } from "../Logos";
 import { strings } from "../strings";
 
 // The console decides for itself; this only chooses whether to offer the button.
@@ -32,10 +33,12 @@ export default function Host() {
     const problem = why === null ? null : ((text.errors as Record<string, string>)[why] ?? null);
 
     return (
-        <main className="flex min-h-screen flex-col items-center justify-center gap-6 p-4 text-center font-body">
-            <h1 className="font-display text-3xl font-bold">
-                Lo<span className="text-gold">!</span> Quiz · {text.title}
-            </h1>
+        <main className="flex min-h-screen flex-col items-center justify-center gap-8 bg-wash bg-fixed p-4 text-center font-body">
+            <div className="space-y-3">
+                <Logos size="md" className="justify-center" />
+                <Wordmark className="text-4xl" />
+                <p className={EYEBROW}>{text.title}</p>
+            </div>
             {settingPin ? (
                 <SetPin onSet={enter} />
             ) : (
@@ -47,7 +50,11 @@ export default function Host() {
                 />
             )}
             {onLaptop() && (
-                <button type="button" className={BUTTON} onClick={() => setSettingPin(!settingPin)}>
+                <button
+                    type="button"
+                    className={button("ghost", "sm")}
+                    onClick={() => setSettingPin(!settingPin)}
+                >
                     {settingPin ? text.havePin : text.setNewPin}
                 </button>
             )}

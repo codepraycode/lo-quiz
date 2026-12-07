@@ -2,7 +2,7 @@ import type { TvState } from "@lo-quiz/shared";
 import type { ReactNode } from "react";
 import { useSecondsLeft } from "../countdown";
 import { strings } from "../strings";
-import { HostLogos } from "./Brand";
+import { HostLogos, Wordmark } from "./Brand";
 import { Ended } from "./Ended";
 import { Lobby } from "./Lobby";
 import { ClosedQuestion, OpenQuestion } from "./Question";
@@ -29,11 +29,11 @@ function Body({ state, clockOffset }: { state: TvState; clockOffset: number }) {
         case "waiting":
             return (
                 <Centre>
-                    <h1 className="font-display text-9xl font-bold">
-                        Lo<span className="text-gold">!</span> Quiz
+                    <h1>
+                        <Wordmark className="text-9xl" />
                     </h1>
-                    <p className="text-[48px] opacity-80">{strings.notStarted}</p>
-                    <HostLogos />
+                    <p className="text-[48px] text-white/80">{strings.notStarted}</p>
+                    <HostLogos size="tv" />
                 </Centre>
             );
         case "lobby":
@@ -67,7 +67,7 @@ export function TvView({ state, clockOffset }: { state: TvState; clockOffset: nu
         <>
             <Body state={state} clockOffset={clockOffset} />
             {"paused" in state && state.paused && (
-                <p className="absolute inset-x-0 top-0 bg-gold text-center text-[32px] font-bold leading-[44px] text-night">
+                <p className="absolute inset-x-0 top-0 bg-gold text-center text-[32px] font-bold leading-[44px] text-ink shadow-raised">
                     {strings.paused}
                 </p>
             )}

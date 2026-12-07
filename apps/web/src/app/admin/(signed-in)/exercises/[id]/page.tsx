@@ -1,3 +1,4 @@
+import { button, Collapsible } from "@lo-quiz/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -59,10 +60,10 @@ export default async function ExercisePage({
 
         return (
             <>
-                <Link href={page} className="underline opacity-70">
+                <Link href={page} className="text-sm text-mist transition hover:text-ink">
                     ← {exercise.title}
                 </Link>
-                <h1 className="mb-4 mt-3 font-display text-2xl font-bold">
+                <h1 className="mb-4 mt-3 font-display text-3xl font-bold tracking-tight">
                     {editing ? "Edit question" : "New question"}
                 </h1>
                 {/* A new key gives each question its own form. */}
@@ -82,45 +83,58 @@ export default async function ExercisePage({
 
     return (
         <>
-            <Link href="/admin" className="underline opacity-70">
+            <Link href="/admin" className="text-sm text-mist transition hover:text-ink">
                 ← All exercises
             </Link>
-            <h1 className="mt-3 break-words font-display text-2xl font-bold">{exercise.title}</h1>
-            <p className="mb-4 opacity-70">{statusName(exercise.status)}</p>
-            <div className="mb-6">
-                <ReadyPanel
-                    exerciseId={exercise.id}
-                    status={exercise.status}
-                    approved={questions.filter((q) => q.status === "approved").length}
-                    pending={questions.filter((q) => q.status === "pending").length}
-                    named={churchName !== null}
-                />
+            <h1 className="mt-3 break-words font-display text-3xl font-bold tracking-tight">
+                {exercise.title}
+            </h1>
+            <p className="mb-4 text-mist">{statusName(exercise.status)}</p>
+            <div className="grid items-start gap-4 lg:grid-cols-2">
+                {/* On a phone the state of the exercise comes first; on a laptop it sits on the right. */}
+                <div className="space-y-4 lg:order-2">
+                    <ReadyPanel
+                        exerciseId={exercise.id}
+                        status={exercise.status}
+                        approved={questions.filter((q) => q.status === "approved").length}
+                        pending={questions.filter((q) => q.status === "pending").length}
+                        named={churchName !== null}
+                    />
+                    {["played", "archived"].includes(exercise.status) && (
+                        <p>
+                            <Link
+                                href={`/admin/exercises/${exercise.id}/results`}
+                                className={button("primary")}
+                            >
+                                Results and transcripts
+                            </Link>
+                        </p>
+                    )}
+                    <div className="empty:hidden">
+                        <SubmissionPanel exercise={exercise} />
+                    </div>
+                </div>
+                <div className="lg:order-1">
+                    <Collapsible title="Exercise details">
+                        {/* A new key gives each exercise its own form. */}
+                        <ExerciseForm
+                            key={exercise.id}
+                            action={updateExercise.bind(null, exercise.id)}
+                            values={toValues(exercise)}
+                            submitLabel="Save changes"
+                        />
+                    </Collapsible>
+                </div>
             </div>
-            {["played", "archived"].includes(exercise.status) && (
-                <p className="mb-6">
-                    <Link
-                        href={`/admin/exercises/${exercise.id}/results`}
-                        className="rounded-lg bg-gold px-4 py-2 font-bold text-night"
-                    >
-                        Results and transcripts
-                    </Link>
-                </p>
-            )}
-            <div className="mb-6 empty:hidden">
-                <SubmissionPanel exercise={exercise} />
+            <div className="mt-4">
+                <Collapsible title="Questions" hint={questions.length} defaultOpen>
+                    <QuestionList
+                        exerciseId={exercise.id}
+                        exerciseStatus={exercise.status}
+                        questions={questions}
+                    />
+                </Collapsible>
             </div>
-            {/* A new key gives each exercise its own form. */}
-            <ExerciseForm
-                key={exercise.id}
-                action={updateExercise.bind(null, exercise.id)}
-                values={toValues(exercise)}
-                submitLabel="Save changes"
-            />
-            <QuestionList
-                exerciseId={exercise.id}
-                exerciseStatus={exercise.status}
-                questions={questions}
-            />
         </>
     );
 }

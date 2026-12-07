@@ -72,9 +72,9 @@ export function CloudList({ list, busy, problems, download }: ViewProps) {
     const all = [...list.problems, ...problems];
     return (
         <section className={`${PANEL} space-y-3`}>
-            <h2 className="text-lg font-semibold">{text.fromCloud}</h2>
+            <h2 className="font-display text-lg font-bold">{text.fromCloud}</h2>
             {list.exercises.length === 0 && list.problems.length === 0 && (
-                <p className="opacity-70">{text.nothingReady}</p>
+                <p className="text-mist">{text.nothingReady}</p>
             )}
             <ul className="space-y-2">
                 {list.exercises.map((exercise) => {
@@ -84,19 +84,19 @@ export function CloudList({ list, busy, problems, download }: ViewProps) {
                     return (
                         <li
                             key={exercise.id}
-                            className="flex items-center justify-between gap-3 rounded-lg bg-white/5 p-3"
+                            className="flex items-center justify-between gap-3 rounded-xl border border-ink/[0.07] bg-sand p-3"
                         >
                             <div className="min-w-0 break-words">
                                 <p className="font-semibold">{exercise.title}</p>
-                                <p className="text-sm opacity-70">
+                                <p className="text-sm text-mist">
                                     {exercise.date} · {text.questions(exercise.questionCount)}
                                 </p>
                                 {saved !== null && !current && (
-                                    <p className="text-sm text-gold">{text.changed}</p>
+                                    <p className="text-sm text-goldink">{text.changed}</p>
                                 )}
                             </div>
                             {current ? (
-                                <span className="shrink-0 text-sm opacity-70">
+                                <span className="shrink-0 text-sm text-mist">
                                     {text.downloaded}
                                 </span>
                             ) : (
@@ -114,7 +114,7 @@ export function CloudList({ list, busy, problems, download }: ViewProps) {
                 })}
             </ul>
             {all.map((problem) => (
-                <p key={problem} role="alert" className="text-coral">
+                <p key={problem} role="alert" className="text-emberink">
                     {problem}
                 </p>
             ))}

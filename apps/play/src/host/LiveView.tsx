@@ -1,9 +1,9 @@
-import { formatScore } from "@lo-quiz/shared";
-import { AnswerOption } from "@lo-quiz/ui";
+import { formatGamePin, formatScore, standingsView } from "@lo-quiz/shared";
+import { AnswerOption, EYEBROW, INSET } from "@lo-quiz/ui";
 import { useSecondsLeft } from "../countdown";
 import { strings } from "../strings";
 import type { Session } from "./controls";
-import { PANEL, type Run } from "./ui";
+import type { Run } from "./ui";
 import { WifiName } from "./WifiName";
 
 type Of<S> = Extract<Session, { screen: S }>;
@@ -14,31 +14,77 @@ type TableProps = {
 };
 
 function Standings({ standings, scores }: TableProps) {
+    const { rows, lead, climber } = standingsView(standings, scores);
+    const first = lead?.names[0];
+    const leadLine =
+        lead && first
+            ? lead.gap !== null
+                ? strings.leadBy(first, formatScore(lead.gap))
+                : lead.names.length > 1
+                  ? strings.levelAtTop(lead.names)
+                  : null
+            : null;
+
     return (
-        <table className="w-full text-left tabular-nums">
-            <thead className="text-sm opacity-60">
-                <tr>
-                    <th className="w-10 font-normal">#</th>
-                    <th className="font-normal">{strings.group}</th>
-                    {scores && <th className="text-right font-normal">{strings.thisQuestion}</th>}
-                    <th className="text-right font-normal">{strings.total}</th>
-                </tr>
-            </thead>
-            <tbody>
-                {standings.map((row) => (
-                    <tr key={row.groupIndex} className="border-t border-white/10">
-                        <td className="font-bold text-gold">{row.position}</td>
-                        <td className="break-words">{row.name}</td>
-                        {scores && (
-                            <td className="text-right">
-                                {formatScore(scores[row.groupIndex] ?? null)}
-                            </td>
+        <div className="space-y-3">
+            <ul className="space-y-1.5">
+                {rows.map((row) => (
+                    <li
+                        key={row.groupIndex}
+                        className="relative flex items-center gap-3 overflow-hidden rounded-xl border border-ink/10 bg-white px-3 py-2 tabular-nums"
+                    >
+                        {/* The row fills to the group's share of the top score. */}
+                        <span
+                            aria-hidden="true"
+                            className={`absolute inset-y-0 left-0 transition-[width] duration-700 ${
+                                row.position === 1 ? "bg-gold/35" : "bg-royal/10"
+                            }`}
+                            style={{ width: `${row.share * 100}%` }}
+                        />
+                        <span
+                            className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display font-bold ${
+                                row.position === 1
+                                    ? "bg-goldleaf text-ink"
+                                    : "bg-royal/10 text-royal"
+                            }`}
+                        >
+                            {row.position}
+                        </span>
+                        <span className="relative min-w-0 flex-1 break-words font-semibold">
+                            {row.name}
+                        </span>
+                        {row.gained !== undefined && (
+                            <span
+                                className={`relative text-sm font-semibold ${
+                                    row.gained ? "text-leafink" : "text-mist"
+                                }`}
+                            >
+                                {row.gained === null ? "—" : `+${formatScore(row.gained)}`}
+                            </span>
                         )}
-                        <td className="text-right font-bold">{formatScore(row.total)}</td>
-                    </tr>
+                        {row.moved !== null && row.moved !== 0 && (
+                            <span
+                                className={`relative text-sm font-bold ${
+                                    row.moved > 0 ? "text-leafink" : "text-emberink"
+                                }`}
+                            >
+                                {row.moved > 0 ? "▲" : "▼"}
+                                {Math.abs(row.moved)}
+                            </span>
+                        )}
+                        <span className="relative w-14 text-right font-bold">
+                            {formatScore(row.total)}
+                        </span>
+                    </li>
                 ))}
-            </tbody>
-        </table>
+            </ul>
+            {(leadLine || climber) && (
+                <ul className="space-y-0.5 text-sm text-mist">
+                    {leadLine && <li>{leadLine}</li>}
+                    {climber && <li>▲ {strings.climbed(climber.name, climber.places)}</li>}
+                </ul>
+            )}
+        </div>
     );
 }
 
@@ -77,7 +123,7 @@ function Options({ options, correct, counts }: OptionsProps) {
 
 function Countdown({ until, clockOffset }: { until: number; clockOffset: number }) {
     return (
-        <span className="text-3xl font-bold tabular-nums text-gold">
+        <span className="font-display text-3xl font-bold tabular-nums text-goldink">
             {useSecondsLeft(until, clockOffset)}
         </span>
     );
@@ -88,51 +134,93 @@ type Props = { state: Session; clockOffset: number; run: Run };
 /** What the room is seeing, plus what only the host may. */
 export function LiveView({ state, clockOffset, run }: Props) {
     switch (state.screen) {
-        case "lobby":
+        case "lobby": {
+            const most = Math.max(1, ...state.groups.map((group) => group.members));
             return (
-                <section className={`${PANEL} space-y-4`}>
-                    <h2 className="text-xl font-semibold">{state.exercise.title}</h2>
-                    <p>
-                        {strings.joined(state.registered)}
-                        {state.join?.url && <span className="opacity-70"> · {state.join.url}</span>}
-                    </p>
-                    <WifiName
-                        key={state.join?.wifiName}
-                        saved={state.join?.wifiName ?? ""}
-                        run={run}
-                    />
-                    <ul className="grid grid-cols-2 gap-2">
-                        {state.groups.map((group) => (
-                            <li
-                                key={group.name}
-                                className="flex justify-between gap-2 rounded-lg bg-white/5 px-3 py-2"
-                            >
-                                <span className="min-w-0 break-words">{group.name}</span>
-                                <span className="font-bold">{group.members}</span>
+                <div className="space-y-5">
+                    <div className="flex flex-wrap items-end justify-between gap-4">
+                        <div>
+                            <h2 className="font-display text-2xl font-bold">
+                                {state.exercise.title}
+                            </h2>
+                            <p className="font-display text-5xl font-bold leading-tight text-royal">
+                                {strings.joined(state.registered)}
+                            </p>
+                        </div>
+                        {state.join?.pin && (
+                            <div className="rounded-2xl border border-gold/30 bg-gold/[0.07] px-4 py-3">
+                                <p className={EYEBROW}>{strings.gamePin}</p>
+                                <p className="font-display text-4xl font-bold tabular-nums tracking-[0.1em] text-goldink">
+                                    {formatGamePin(state.join.pin)}
+                                </p>
+                                {state.join.site && (
+                                    <p className="text-xs text-mist">
+                                        {strings.gamePinAt(state.join.site)}
+                                    </p>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                    {/* Who is joining, and where: the thing to watch while people arrive. */}
+                    <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-3">
+                        {state.groups.map((group, index) => (
+                            <li key={group.name} className={`${INSET} space-y-2 p-3`}>
+                                <p className="flex items-center gap-2 font-semibold">
+                                    <span
+                                        aria-hidden="true"
+                                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-royal/10 font-display text-sm font-bold text-royal"
+                                    >
+                                        {String.fromCharCode(65 + index)}
+                                    </span>
+                                    <span className="min-w-0 truncate">{group.name}</span>
+                                </p>
+                                <p className="font-display text-4xl font-bold leading-none tabular-nums">
+                                    {group.members}
+                                </p>
+                                <div className="h-2 overflow-hidden rounded-full bg-ink/10">
+                                    <div
+                                        className="h-full rounded-full bg-gold transition-[width] duration-700"
+                                        style={{ width: `${(group.members / most) * 100}%` }}
+                                    />
+                                </div>
                             </li>
                         ))}
                     </ul>
-                </section>
+                    {/* Needed once, not watched: tucked away. */}
+                    <details className="text-sm">
+                        <summary className="cursor-pointer text-mist">
+                            {strings.dashboard.wifiShown(state.join?.wifiName ?? "")}
+                        </summary>
+                        <div className="pt-2">
+                            <WifiName
+                                key={state.join?.wifiName}
+                                saved={state.join?.wifiName ?? ""}
+                                run={run}
+                            />
+                        </div>
+                    </details>
+                </div>
             );
+        }
         case "question_ready":
             return (
-                <section className={`${PANEL} flex items-center justify-between`}>
-                    <h2 className="text-xl font-semibold">
+                <div className="flex items-center justify-between">
+                    <h2 className="font-display text-xl font-bold">
                         {strings.questionOf(state.index + 1, state.total)}
                     </h2>
                     {state.startsAt !== undefined && (
                         <Countdown until={state.startsAt} clockOffset={clockOffset} />
                     )}
-                </section>
+                </div>
             );
         case "question_open":
             return (
-                <section className={`${PANEL} space-y-3`}>
+                <div className="space-y-3">
                     <p className="flex items-center justify-between">
                         <span>{strings.questionOf(state.index + 1, state.total)}</span>
                         <Countdown until={state.endsAt} clockOffset={clockOffset} />
                     </p>
-                    <h2 className="break-words text-xl font-semibold">{state.prompt}</h2>
+                    <h2 className="break-words font-display text-xl font-bold">{state.prompt}</h2>
                     <Options options={state.options} correct={state.correct} />
                     <p className="font-semibold">
                         {strings.answered(state.answered, state.eligible)}
@@ -152,30 +240,32 @@ export function LiveView({ state, clockOffset, run }: Props) {
                             </li>
                         ))}
                     </ul>
-                </section>
+                </div>
             );
         case "question_closed":
             return (
-                <section className={`${PANEL} space-y-3`}>
+                <div className="space-y-3">
                     <p>
                         {strings.questionOf(state.index + 1, state.total)}
-                        {state.skipped && <span className="text-gold"> · {strings.skipped}</span>}
+                        {state.skipped && (
+                            <span className="text-goldink"> · {strings.skipped}</span>
+                        )}
                     </p>
-                    <h2 className="break-words text-xl font-semibold">{state.prompt}</h2>
+                    <h2 className="break-words font-display text-xl font-bold">{state.prompt}</h2>
                     <Options
                         options={state.options}
                         correct={state.correct}
                         counts={state.distribution}
                     />
                     <Standings standings={state.standings} scores={state.groupScores} />
-                </section>
+                </div>
             );
         case "ended":
             return (
-                <section className={`${PANEL} space-y-3`}>
-                    <h2 className="text-xl font-semibold">{strings.finalResults}</h2>
+                <div className="space-y-3">
+                    <h2 className="font-display text-xl font-bold">{strings.finalResults}</h2>
                     <Standings standings={state.standings} />
-                </section>
+                </div>
             );
     }
 }

@@ -12,6 +12,7 @@ import {
     type ReplyBody,
     sendState,
     withImageUrls,
+    withJoin,
 } from "./channels";
 import { clientOf } from "./client-address";
 import type { Cloud } from "./cloud";
@@ -35,9 +36,9 @@ export type HostContext = Context & {
     preflight: Preflight;
 };
 
-export function hostState({ game, images, join }: Context): HostState {
-    const view = withImageUrls(hostView(game.state()), images);
-    return view.screen === "lobby" ? { ...view, join: join() } : view;
+export function hostState(context: Context): HostState {
+    const { game, images } = context;
+    return withJoin(withImageUrls(hostView(game.state()), images), context) as HostState;
 }
 
 export function hostChannel(namespace: Namespace, context: HostContext) {

@@ -1,12 +1,16 @@
-import {
-    defaultGroupName,
-    SESSION_LIMITS,
-    type SessionSettings,
-    sessionSettingsSchema,
-} from "@lo-quiz/shared";
+import { SESSION_LIMITS, type SessionSettings, sessionSettingsSchema } from "@lo-quiz/shared";
+import { Segmented, Stepper, Toggle } from "@lo-quiz/ui";
 import { type FormEvent, type ReactNode, useState } from "react";
 import { strings } from "../strings";
-import { FIELD, PRIMARY, type Run } from "./ui";
+import { GroupNameCarousel } from "./GroupNameCarousel";
+import { PRIMARY, type Run } from "./ui";
+
+// These grids count how many columns fit in the room they are given (not the screen), so the form
+// looks right in a narrow column on a laptop as well as full width on a phone.
+const STEPPERS =
+    "grid items-start gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,13.5rem),1fr))]";
+const CHOICES =
+    "grid items-start gap-4 grid-cols-[repeat(auto-fill,minmax(min(100%,16.5rem),1fr))]";
 
 type Props = {
     settings: SessionSettings;
@@ -17,13 +21,25 @@ type Props = {
     run: Run;
 };
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+/** A label above a control. Not a `<label>`: tapping one of those would press the first button inside. */
+function Block({ label, children }: { label: string; children: ReactNode }) {
     return (
-        // biome-ignore lint/a11y/noLabelWithoutControl: the control is passed in as a child.
-        <label className="block space-y-1">
-            <span className="text-sm opacity-70">{label}</span>
+        <div className="space-y-1.5">
+            <span className="block text-sm font-semibold text-ink/80">{label}</span>
             {children}
-        </label>
+        </div>
+    );
+}
+
+/** A titled group of settings. */
+function Section({ title, children }: { title: string; children: ReactNode }) {
+    return (
+        <section className="space-y-4">
+            <h3 className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-goldink after:h-px after:flex-1 after:bg-ink/10">
+                {title}
+            </h3>
+            {children}
+        </section>
     );
 }
 
@@ -47,141 +63,137 @@ export function SettingsForm({ settings, groupLimits, started, disabled, run }: 
         run("host:configure", { settings: chosen });
     }
 
+    const names = numbers(0, draft.groupCount - 1);
+    const setName = (index: number, name: string) =>
+        change({
+            groupNames: names.map((i) => (i === index ? name : (draft.groupNames[i] ?? ""))),
+        });
+
     return (
         <form onSubmit={submit} noValidate>
-            <fieldset className="grid gap-3 sm:grid-cols-2" disabled={disabled}>
-                <Field label={text.groupCount}>
-                    <select
-                        className={FIELD}
-                        name="groupCount"
-                        disabled={started}
-                        value={draft.groupCount}
-                        onChange={(e) => change({ groupCount: Number(e.target.value) })}
-                    >
-                        {numbers(groupLimits.min, groupLimits.max).map((n) => (
-                            <option key={n} value={n}>
-                                {n}
-                            </option>
-                        ))}
-                    </select>
-                </Field>
-                <Field label={text.assignment}>
-                    <select
-                        className={FIELD}
-                        name="assignmentMode"
-                        value={draft.assignmentMode}
-                        onChange={(e) =>
-                            change({
-                                assignmentMode: e.target.value as SessionSettings["assignmentMode"],
-                            })
-                        }
-                    >
-                        <option value="auto">{text.auto}</option>
-                        <option value="self_select">{text.selfSelect}</option>
-                    </select>
-                </Field>
-                <Field label={text.reveal}>
-                    <select
-                        className={FIELD}
-                        name="revealMode"
-                        value={draft.revealMode}
-                        onChange={(e) =>
-                            change({
-                                revealMode: e.target.value as SessionSettings["revealMode"],
-                            })
-                        }
-                    >
-                        <option value="answer_and_stats">{text.answerAndStats}</option>
-                        <option value="stats_only">{text.statsOnly}</option>
-                    </select>
-                </Field>
-                <Field label={text.advance}>
-                    <select
-                        className={FIELD}
-                        name="advanceMode"
-                        value={draft.advanceMode}
-                        onChange={(e) =>
-                            change({
-                                advanceMode: e.target.value as SessionSettings["advanceMode"],
-                            })
-                        }
-                    >
-                        <option value="autopilot">{text.autopilot}</option>
-                        <option value="manual">{text.manual}</option>
-                    </select>
-                </Field>
-                <Field label={text.delay}>
-                    <input
-                        className={FIELD}
-                        name="autopilotDelayS"
-                        type="number"
-                        min={SESSION_LIMITS.minAutopilotDelayS}
-                        max={SESSION_LIMITS.maxAutopilotDelayS}
-                        disabled={draft.advanceMode === "manual"}
-                        value={draft.autopilotDelayS}
-                        onChange={(e) => change({ autopilotDelayS: Number(e.target.value) })}
-                    />
-                </Field>
-                <Field label={text.getReady}>
-                    <select
-                        className={FIELD}
-                        name="getReadyS"
-                        value={draft.getReadyS}
-                        onChange={(e) => change({ getReadyS: Number(e.target.value) })}
-                    >
-                        {numbers(0, SESSION_LIMITS.maxGetReadyS).map((n) => (
-                            <option key={n} value={n}>
-                                {n}
-                            </option>
-                        ))}
-                    </select>
-                </Field>
-                <label className="flex items-center gap-2 sm:col-span-2">
-                    <input
-                        type="checkbox"
-                        name="lateJoining"
-                        className="h-5 w-5"
-                        checked={draft.lateJoining}
-                        onChange={(e) => change({ lateJoining: e.target.checked })}
-                    />
-                    {text.lateJoining}
-                </label>
-                <label className="flex items-center gap-2 sm:col-span-2">
-                    <input
-                        type="checkbox"
-                        name="tvSound"
-                        className="h-5 w-5"
-                        checked={draft.tvSound}
-                        onChange={(e) => change({ tvSound: e.target.checked })}
-                    />
-                    {text.tvSound}
-                </label>
-                {numbers(0, draft.groupCount - 1).map((index) => (
-                    <Field key={index} label={defaultGroupName(index)}>
-                        <input
-                            className={FIELD}
-                            name={`groupName${index}`}
+            <fieldset className="space-y-6" disabled={disabled}>
+                {/* Side by side on a laptop, one under another on a phone. */}
+                <div className="grid gap-x-8 gap-y-7 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3fr)]">
+                    <Section title={text.groupsSection}>
+                        <div className={STEPPERS}>
+                            <Block label={text.groupCount}>
+                                <Stepper
+                                    name="groupCount"
+                                    label={text.groupCount}
+                                    unit={text.groups}
+                                    min={groupLimits.min}
+                                    max={groupLimits.max}
+                                    disabled={started}
+                                    value={draft.groupCount}
+                                    onChange={(groupCount) => change({ groupCount })}
+                                />
+                            </Block>
+                        </div>
+                        <div className={CHOICES}>
+                            <Block label={text.assignment}>
+                                <Segmented
+                                    name="assignmentMode"
+                                    label={text.assignment}
+                                    value={draft.assignmentMode}
+                                    options={[
+                                        { value: "auto", label: text.auto },
+                                        { value: "self_select", label: text.selfSelect },
+                                    ]}
+                                    onChange={(assignmentMode) => change({ assignmentMode })}
+                                />
+                            </Block>
+                        </div>
+                        <GroupNameCarousel
+                            count={draft.groupCount}
+                            names={draft.groupNames}
                             maxLength={SESSION_LIMITS.groupNameLength}
-                            placeholder={defaultGroupName(index)}
-                            value={draft.groupNames[index] ?? ""}
-                            onChange={(e) => {
-                                const names = numbers(0, draft.groupCount - 1).map(
-                                    (i) => draft.groupNames[i] ?? "",
-                                );
-                                names[index] = e.target.value;
-                                change({ groupNames: names });
-                            }}
+                            onChange={setName}
                         />
-                    </Field>
-                ))}
-                {problem && (
-                    <p role="alert" className="text-coral sm:col-span-2">
-                        {problem}
-                    </p>
-                )}
-                <button type="submit" className={`${PRIMARY} sm:col-span-2`}>
-                    {text.saveSettings}
-                </button>
+                    </Section>
+
+                    <Section title={text.questionsSection}>
+                        <div className={CHOICES}>
+                            <Block label={text.reveal}>
+                                <Segmented
+                                    name="revealMode"
+                                    label={text.reveal}
+                                    value={draft.revealMode}
+                                    options={[
+                                        { value: "answer_and_stats", label: text.answerAndStats },
+                                        { value: "stats_only", label: text.statsOnly },
+                                    ]}
+                                    onChange={(revealMode) => change({ revealMode })}
+                                />
+                            </Block>
+                            <Block label={text.advance}>
+                                <Segmented
+                                    name="advanceMode"
+                                    label={text.advance}
+                                    value={draft.advanceMode}
+                                    options={[
+                                        { value: "autopilot", label: text.autopilot },
+                                        { value: "manual", label: text.manual },
+                                    ]}
+                                    onChange={(advanceMode) => change({ advanceMode })}
+                                />
+                            </Block>
+                        </div>
+                        <div className={STEPPERS}>
+                            <Block label={text.delay}>
+                                <Stepper
+                                    name="autopilotDelayS"
+                                    label={text.delay}
+                                    unit={text.seconds}
+                                    min={SESSION_LIMITS.minAutopilotDelayS}
+                                    max={SESSION_LIMITS.maxAutopilotDelayS}
+                                    disabled={draft.advanceMode === "manual"}
+                                    value={draft.autopilotDelayS}
+                                    onChange={(autopilotDelayS) => change({ autopilotDelayS })}
+                                />
+                            </Block>
+                            <Block label={text.getReady}>
+                                <Stepper
+                                    name="getReadyS"
+                                    label={text.getReady}
+                                    unit={text.seconds}
+                                    min={0}
+                                    max={SESSION_LIMITS.maxGetReadyS}
+                                    value={draft.getReadyS}
+                                    onChange={(getReadyS) => change({ getReadyS })}
+                                />
+                            </Block>
+                        </div>
+                    </Section>
+
+                    <Section title={text.roomSection}>
+                        <div className={CHOICES}>
+                            <Toggle
+                                name="lateJoining"
+                                label={text.lateJoining}
+                                checked={draft.lateJoining}
+                                onChange={(lateJoining) => change({ lateJoining })}
+                            />
+                            <Toggle
+                                name="tvSound"
+                                label={text.tvSound}
+                                hint={text.tvSoundHint}
+                                checked={draft.tvSound}
+                                onChange={(tvSound) => change({ tvSound })}
+                            />
+                        </div>
+                    </Section>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-end gap-3 border-t border-ink/10 pt-4">
+                    {problem && (
+                        <p role="alert" className="mr-auto text-emberink">
+                            {problem}
+                        </p>
+                    )}
+                    <button type="submit" className={`${PRIMARY} w-full sm:w-auto sm:min-w-48`}>
+                        {text.saveSettings}
+                    </button>
+                </div>
             </fieldset>
         </form>
     );

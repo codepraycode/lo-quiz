@@ -1,6 +1,7 @@
 // The `state` message: everything one screen may show right now (spec §2.8, §4.2).
 // Strict objects: a field that isn't listed here fails the check instead of slipping through.
 import { z } from "zod";
+import { gamePinSchema } from "./game-pin";
 import { QUESTION_TYPE_RULES, type QuestionType } from "./question";
 import { ADVANCE_MODES, ASSIGNMENT_MODES, REVEAL_MODES } from "./settings";
 
@@ -30,8 +31,19 @@ const lobby = z.strictObject({
     branding: z.strictObject({ churchName: text }),
     registered: count,
     groups: z.array(group),
-    /** Added by the console, for the QR code. */
-    join: z.strictObject({ url: text, wifiName: z.string() }).optional(),
+    /**
+     * Added by the console: the QR code's address and the Wi-Fi name. The game PIN and the
+     * website to type it on are there only when the cloud knows about this quiz, so that a PIN
+     * is never shown that wouldn't work.
+     */
+    join: z
+        .strictObject({
+            url: text,
+            wifiName: z.string(),
+            pin: gamePinSchema.nullable(),
+            site: text,
+        })
+        .optional(),
     paused: z.boolean().optional(),
 });
 

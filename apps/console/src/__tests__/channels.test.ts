@@ -9,6 +9,7 @@ import { createGame } from "../game";
 import { createConsoleServer } from "../server";
 import { fakeClock } from "./fake-clock";
 
+const SESSION = "4f1c2a9e-7b3d-4c58-9a10-5e6f7a8b9c0d";
 const sample = await Bun.file(join(import.meta.dir, "../../sample/sample-exercise.json")).json();
 // A real file to serve as the first question's image.
 const IMAGE = join(import.meta.dir, "../../sample/sample-exercise.json");
@@ -76,12 +77,15 @@ describe("a game over sockets", () => {
 
         game.apply(
             { type: "load_exercise", package: sample },
-            { type: "open_lobby", sessionId: crypto.randomUUID(), settings: { groupCount: 2 } },
+            { type: "open_lobby", sessionId: SESSION, settings: { groupCount: 2 } },
         );
         expect(await ada.last()).toEqual({ screen: "join" } as Screen);
-        expect(await tv.last()).toMatchObject({
+        const lobby = await tv.last();
+        tvStateSchema.parse(lobby);
+        // This server has no cloud, so there is no game PIN to show (see join-pin.test.ts).
+        expect(lobby).toMatchObject({
             screen: "lobby",
-            join: { url: "http://192.168.1.20:4747", wifiName: "" },
+            join: { url: "http://192.168.1.20:4747", wifiName: "", pin: null, site: null },
         });
 
         const joined = await ada.send("player:register", {

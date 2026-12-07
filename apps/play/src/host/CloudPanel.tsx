@@ -91,7 +91,7 @@ export function CloudView({ status, code, setCode, busy, failed, activate, check
         <section className={PANEL}>
             {/* An update must be seen without opening anything. */}
             {status.updateUrl && (
-                <p className="mb-3 text-gold">
+                <p className="mb-3 text-goldink">
                     {text.updateAvailable}{" "}
                     <a
                         className="underline"
@@ -104,11 +104,11 @@ export function CloudView({ status, code, setCode, busy, failed, activate, check
                 </p>
             )}
             <details>
-                <summary className="cursor-pointer text-lg font-semibold">
+                <summary className="cursor-pointer font-display text-lg font-bold">
                     {text.cloud}
                     <span
                         className={`block text-sm font-normal ${
-                            blocked ? "text-coral" : "opacity-70"
+                            blocked ? "text-emberink" : "text-mist"
                         }`}
                     >
                         {summary}
@@ -128,13 +128,13 @@ export function CloudView({ status, code, setCode, busy, failed, activate, check
                     <form className="space-y-3" onSubmit={activate}>
                         {/* A blocked laptop's heading already says what to do. */}
                         {!blocked && (
-                            <p className="text-sm opacity-70">
+                            <p className="text-sm text-mist">
                                 {status.activated ? text.activateAgain : text.activateHelp}
                             </p>
                         )}
                         <div className="flex items-end gap-2">
                             <label className="flex-1 space-y-1">
-                                <span className="text-sm opacity-70">{text.code}</span>
+                                <span className="text-sm text-mist">{text.code}</span>
                                 <input
                                     className={`${FIELD} font-mono uppercase tracking-widest`}
                                     name="code"
@@ -156,12 +156,12 @@ export function CloudView({ status, code, setCode, busy, failed, activate, check
                         </div>
                     </form>
                     {problems.map((problem) => (
-                        <p key={problem} role="alert" className="text-coral">
+                        <p key={problem} role="alert" className="text-emberink">
                             {problem}
                         </p>
                     ))}
                     {status.warnings.map((warning) => (
-                        <p key={warning} className="text-gold">
+                        <p key={warning} className="text-goldink">
                             {warning}
                         </p>
                     ))}

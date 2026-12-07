@@ -4,6 +4,7 @@ import {
     HEARTBEAT,
     heartbeatRequestSchema,
     type JoinStatus,
+    normaliseGamePin,
     openSessionRequestSchema,
     type SessionSettings,
 } from "@lo-quiz/shared";
@@ -100,11 +101,29 @@ export async function receiveHeartbeat(
 
 /** What the public join page is told: a title, a Wi-Fi name and links. Nothing else. */
 export async function joinStatus(store: LiveStore, now = Date.now()): Promise<JoinStatus> {
+    return joinList(store, now);
+}
+
+/**
+ * The live quizzes with this game PIN, for a student who typed it on the home page. Usually one.
+ * It is told no more than the join page is. null if what was typed can't be a PIN.
+ */
+export async function joinByPin(
+    store: LiveStore,
+    typed: string,
+    now = Date.now(),
+): Promise<JoinStatus | null> {
+    const pin = normaliseGamePin(typed);
+    if (!pin) return null;
+    return joinList(store, now, pin);
+}
+
+async function joinList(store: LiveStore, now: number, pin?: string): Promise<JoinStatus> {
     const sessions = await store.liveSince(new Date(now - HEARTBEAT.liveForMs));
     return {
         quizzes: sessions.flatMap(({ title, live_state }) => {
             const state = heartbeatRequestSchema.safeParse(live_state);
-            if (!state.success) return [];
+            if (!state.success || (pin && state.data.pin !== pin)) return [];
             const { wifiName, localUrl, onlineUrl } = state.data;
             return [{ title, wifiName, localUrl, ...(onlineUrl && { onlineUrl }) }];
         }),

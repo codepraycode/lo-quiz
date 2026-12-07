@@ -1,5 +1,7 @@
 import { hostStateSchema, replySchema } from "@lo-quiz/shared";
+import { EYEBROW_ON_STAGE, NOTICE_WARN, Wordmark } from "@lo-quiz/ui";
 import { useEffect, useState } from "react";
+import { Logos } from "../Logos";
 import { strings } from "../strings";
 import { useChannel } from "../useChannel";
 import { DashboardView } from "./DashboardView";
@@ -50,35 +52,42 @@ export function Dashboard({ pin, onSignOut }: Props) {
                 : problem;
 
     return (
-        <main className="mx-auto min-h-screen max-w-6xl space-y-4 p-4 font-body">
-            <header className="flex flex-wrap items-center justify-between gap-2">
-                <h1 className="font-display text-2xl font-bold">
-                    Lo<span className="text-gold">!</span> Quiz · {text.title}
-                </h1>
-                <div className="flex gap-2">
-                    <a className={BUTTON} href="/tv" target="_blank" rel="noreferrer">
-                        {text.openTv}
-                    </a>
-                    <button type="button" className={BUTTON} onClick={() => onSignOut(null)}>
-                        {text.signOut}
-                    </button>
-                </div>
-            </header>
-            {notice && (
-                <p role="alert" className="rounded-lg bg-gold px-4 py-2 font-semibold text-night">
-                    {notice}
-                </p>
-            )}
-            {state?.screen === "waiting" && <Setup send={send} run={run} busy={busy} />}
-            {state?.screen === "ended" && <ResultsPanel send={send} stamp={state} />}
-            {state && state.screen !== "waiting" && (
-                <DashboardView
-                    state={state}
-                    clockOffset={clockOffset}
-                    busy={busy || !connected}
-                    run={run}
-                />
-            )}
+        <main className="min-h-screen bg-wash bg-fixed font-body">
+            <div className="mx-auto w-full max-w-[110rem] space-y-5 p-4 sm:px-6 lg:px-8">
+                <header className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-dawn px-5 py-4 text-white shadow-card">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                        <Logos size="sm" />
+                        <h1 className="flex items-baseline gap-3">
+                            <Wordmark className="text-2xl" />
+                            <span className={EYEBROW_ON_STAGE}>{text.title}</span>
+                        </h1>
+                    </div>
+                    <div className="flex gap-2">
+                        <a className={BUTTON} href="/tv" target="_blank" rel="noreferrer">
+                            {text.openTv}
+                        </a>
+                        <button type="button" className={BUTTON} onClick={() => onSignOut(null)}>
+                            {text.signOut}
+                        </button>
+                    </div>
+                    <p className="w-full text-sm text-white/75">{text.tvFullscreenHint}</p>
+                </header>
+                {notice && (
+                    <p role="alert" className={`${NOTICE_WARN} font-semibold`}>
+                        {notice}
+                    </p>
+                )}
+                {state?.screen === "waiting" && <Setup send={send} run={run} busy={busy} />}
+                {state?.screen === "ended" && <ResultsPanel send={send} stamp={state} />}
+                {state && state.screen !== "waiting" && (
+                    <DashboardView
+                        state={state}
+                        clockOffset={clockOffset}
+                        busy={busy || !connected}
+                        run={run}
+                    />
+                )}
+            </div>
         </main>
     );
 }

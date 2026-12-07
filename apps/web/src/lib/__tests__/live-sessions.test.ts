@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { HEARTBEAT } from "@lo-quiz/shared";
 import {
+    joinByPin,
     joinStatus,
     type LiveStore,
     openSession,
@@ -154,5 +155,48 @@ describe("the join page's status", () => {
 
     test("outlasts the longest question", () => {
         expect(HEARTBEAT.liveForMs).toBeGreaterThan(120_000 + 5_000 + HEARTBEAT.everyMs);
+    });
+});
+
+describe("finding a quiz by its game PIN", () => {
+    const live = [
+        { title: "Faith", live_state: { ...beat, pin: "482913" } },
+        { title: "Hope", live_state: { ...beat, pin: "207745", wifiName: "Youth Hall" } },
+        // A laptop from before game PINs: on the join page, but not findable by PIN.
+        { title: "Old", live_state: beat },
+        { title: "Broken", live_state: null },
+    ];
+
+    test("gives the quiz with that PIN, and only what the join page gives", async () => {
+        const { store, calls } = setup({ live });
+        expect(await joinByPin(store, "482913", NOW)).toEqual({
+            quizzes: [{ title: "Faith", wifiName: "Church Hall", localUrl: beat.localUrl }],
+        });
+        expect(calls[0]).toEqual(["liveSince", new Date(NOW - HEARTBEAT.liveForMs)]);
+    });
+
+    test("reads a PIN as it is typed on a phone", async () => {
+        const { store } = setup({ live });
+        expect(await joinByPin(store, " 207 745 ", NOW)).toMatchObject({
+            quizzes: [{ title: "Hope", wifiName: "Youth Hall" }],
+        });
+    });
+
+    test("gives an empty list when nothing live has that PIN", async () => {
+        const { store } = setup({ live });
+        expect(await joinByPin(store, "111111", NOW)).toEqual({ quizzes: [] });
+    });
+
+    test("gives every quiz when two share a PIN, so the student can choose", async () => {
+        const twin = { title: "Joy", live_state: { ...beat, pin: "482913" } };
+        const { store } = setup({ live: [...live, twin] });
+        const found = await joinByPin(store, "482913", NOW);
+        expect(found?.quizzes.map((q) => q.title)).toEqual(["Faith", "Joy"]);
+    });
+
+    test("is null, without asking the database, for what can't be a PIN", async () => {
+        const { store, calls } = setup({ live });
+        expect(await joinByPin(store, "12ab", NOW)).toBeNull();
+        expect(calls).toEqual([]);
     });
 });

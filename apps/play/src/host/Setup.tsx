@@ -46,74 +46,82 @@ export function Setup({ send, run, busy }: Props) {
     }, [load]);
 
     return (
-        <div className="mx-auto w-full max-w-xl space-y-4">
-            <PreflightPanel send={send} />
-            <section className={PANEL}>
-                {exercises !== null && <WifiName key={wifiName} saved={wifiName} run={run} />}
-            </section>
-            <section className={`${PANEL} space-y-3`}>
-                <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-semibold">{text.chooseExercise}</h2>
-                    <button type="button" className={BUTTON} onClick={refresh}>
-                        {text.refresh}
-                    </button>
-                </div>
-                {exercises?.length === 0 && (
-                    <p className="opacity-70">
-                        {text.noExercises} {text.noExercisesHelp}
-                    </p>
-                )}
-                <ul className="space-y-2">
-                    {exercises?.map((exercise) => (
-                        <li
-                            key={`${exercise.downloaded}:${exercise.file}`}
-                            className="flex items-center justify-between gap-3 rounded-lg bg-white/5 p-3"
-                        >
-                            <div className="min-w-0 break-words">
-                                {"problem" in exercise ? (
-                                    <>
-                                        <p className="font-semibold">{exercise.file}</p>
-                                        <p className="text-sm text-coral">{exercise.problem}</p>
-                                    </>
-                                ) : (
-                                    <>
-                                        <p className="font-semibold">{exercise.title}</p>
-                                        <p className="text-sm opacity-70">
-                                            {exercise.date} ·{" "}
-                                            {text.questions(exercise.questionCount)}
-                                        </p>
-                                        {exercise.blocked && (
-                                            <p className="text-sm text-coral">{exercise.blocked}</p>
-                                        )}
-                                    </>
+        <div className="mx-auto grid w-full items-start gap-4 lg:grid-cols-2 xl:gap-6">
+            <div className="space-y-4">
+                <PreflightPanel send={send} />
+                <section className={PANEL}>
+                    {exercises !== null && <WifiName key={wifiName} saved={wifiName} run={run} />}
+                </section>
+                <section className={`${PANEL} space-y-3`}>
+                    <div className="flex items-center justify-between">
+                        <h2 className="font-display text-lg font-bold">{text.chooseExercise}</h2>
+                        <button type="button" className={BUTTON} onClick={refresh}>
+                            {text.refresh}
+                        </button>
+                    </div>
+                    {exercises?.length === 0 && (
+                        <p className="text-mist">
+                            {text.noExercises} {text.noExercisesHelp}
+                        </p>
+                    )}
+                    <ul className="space-y-2">
+                        {exercises?.map((exercise) => (
+                            <li
+                                key={`${exercise.downloaded}:${exercise.file}`}
+                                className="flex items-center justify-between gap-3 rounded-xl border border-ink/[0.07] bg-sand p-3"
+                            >
+                                <div className="min-w-0 break-words">
+                                    {"problem" in exercise ? (
+                                        <>
+                                            <p className="font-semibold">{exercise.file}</p>
+                                            <p className="text-sm text-emberink">
+                                                {exercise.problem}
+                                            </p>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <p className="font-semibold">{exercise.title}</p>
+                                            <p className="text-sm text-mist">
+                                                {exercise.date} ·{" "}
+                                                {text.questions(exercise.questionCount)}
+                                            </p>
+                                            {exercise.blocked && (
+                                                <p className="text-sm text-emberink">
+                                                    {exercise.blocked}
+                                                </p>
+                                            )}
+                                        </>
+                                    )}
+                                </div>
+                                {!("problem" in exercise) && !exercise.blocked && (
+                                    <button
+                                        type="button"
+                                        className={`${PRIMARY} shrink-0`}
+                                        disabled={busy}
+                                        // Default settings: they are changed in the lobby, where the
+                                        // exercise's group limits are known.
+                                        onClick={() =>
+                                            run("host:openLobby", {
+                                                file: exercise.file,
+                                                downloaded: exercise.downloaded,
+                                                settings: {},
+                                            })
+                                        }
+                                    >
+                                        {text.openLobby}
+                                    </button>
                                 )}
-                            </div>
-                            {!("problem" in exercise) && !exercise.blocked && (
-                                <button
-                                    type="button"
-                                    className={`${PRIMARY} shrink-0`}
-                                    disabled={busy}
-                                    // Default settings: they are changed in the lobby, where the
-                                    // exercise's group limits are known.
-                                    onClick={() =>
-                                        run("host:openLobby", {
-                                            file: exercise.file,
-                                            downloaded: exercise.downloaded,
-                                            settings: {},
-                                        })
-                                    }
-                                >
-                                    {text.openLobby}
-                                </button>
-                            )}
-                        </li>
-                    ))}
-                </ul>
-            </section>
-            <ResultsPanel send={send} />
-            <CloudExercises send={send} stamp={stamp} onListed={listed} />
-            <CloudPanel send={send} seen={seen} onChange={refresh} />
-            <OldGamesPanel send={send} />
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+                <ResultsPanel send={send} />
+            </div>
+            <div className="space-y-4">
+                <CloudExercises send={send} stamp={stamp} onListed={listed} />
+                <CloudPanel send={send} seen={seen} onChange={refresh} />
+                <OldGamesPanel send={send} />
+            </div>
         </div>
     );
 }

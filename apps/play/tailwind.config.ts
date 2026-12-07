@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
-import { colors, fonts } from "../../packages/shared/src/tokens";
+import { preset } from "../../packages/ui/src/preset";
 
 export default {
-    content: ["./index.html", "./src/**/*.{ts,tsx}", "../../packages/ui/src/**/*.tsx"],
-    theme: { extend: { colors, fontFamily: fonts } },
+    presets: [preset],
+    content: ["./index.html", "./src/**/*.{ts,tsx}", "../../packages/ui/src/**/*.{ts,tsx}"],
 } satisfies Config;

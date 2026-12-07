@@ -88,6 +88,7 @@ Before opening a pull request, run `bun run check`. Stuck? See
 - [Domain model](docs/domain-model.md)
 - [Entity relationship diagram](docs/entity-relationship-diagram.md)
 - [Stack decisions](docs/stack-decisions.md)
+- [Testing a game by hand](docs/testing-a-game.md): phones, TV and dashboard
 - [Contributing](CONTRIBUTING.md)
 
 ## Licence

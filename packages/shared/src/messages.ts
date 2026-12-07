@@ -57,6 +57,9 @@ export const hostMessages = {
     "host:sendResults": nothing,
     /** Writes one as a file on the laptop, for an admin to upload. */
     "host:saveResults": z.object({ sessionId: z.guid() }),
+    /** Both are for the dashboard on the laptop only. */
+    "host:oldGames": nothing,
+    "host:deleteOldGames": nothing,
     /** Whether this laptop is activated, and what the cloud last said about it. */
     "host:cloud": nothing,
     /** Asks the cloud again. Only between games. */
@@ -162,6 +165,12 @@ export type ResultsReply = z.infer<typeof resultsReplySchema>;
 
 export const saveResultsReplySchema = z.discriminatedUnion("ok", [
     success.extend({ path: z.string().nullable() }),
+    failure,
+]);
+
+/** How many old games could be deleted. */
+export const oldGamesReplySchema = z.discriminatedUnion("ok", [
+    success.extend({ count: z.number().int().min(0) }),
     failure,
 ]);
 

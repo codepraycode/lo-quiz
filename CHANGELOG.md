@@ -58,3 +58,6 @@ How to keep this file:
   The dashboard says when one has changed since it was downloaded.
 - Results of a game from a downloaded exercise are sent to the cloud when it ends, and kept and
   retried while there is no internet. The host can save them as a file for an admin to upload.
+- The laptop deletes its copy of a game's names and phone numbers once the cloud has the results.
+  **Delete old games**, on the dashboard opened on the laptop, clears the games that will never be
+  sent, such as practice games.

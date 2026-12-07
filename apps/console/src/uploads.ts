@@ -1,5 +1,6 @@
 // Gets finished games to the cloud (spec §5.4). Records wait on this laptop until the cloud
-// says it has them. Nothing is sent while a game is under way.
+// says it has them, then the laptop's copy is deleted (spec §7.2). Nothing is sent while a game
+// is under way.
 
 import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
@@ -9,7 +10,7 @@ import type { Cloud } from "./cloud";
 import type { Game } from "./game";
 import { resultsRecord } from "./results-record";
 import { retryDelayMs } from "./retry-delay";
-import type { Submissions } from "./store";
+import type { OldGames, Submissions } from "./store";
 
 /** Answers that sending the same record again won't change. */
 const REFUSALS = new Set([
@@ -25,6 +26,7 @@ type Options = {
     game: Game;
     cloud: Cloud;
     store: Submissions;
+    oldGames: OldGames;
     /** Only games from downloaded exercises exist in the cloud. */
     isDownloaded: (exerciseId: string) => boolean;
     resultsDir: string;
@@ -44,6 +46,7 @@ export function createUploads({
     game,
     cloud,
     store,
+    oldGames,
     isDownloaded,
     resultsDir,
     consoleVersion,
@@ -60,6 +63,7 @@ export function createUploads({
         if (state.phase === "ended" && state.sessionId === sessionId) {
             game.apply({ type: "results_received" });
         }
+        oldGames.forget(sessionId);
         // Last, so a stop in between only means sending it once more.
         store.remove(sessionId);
     }

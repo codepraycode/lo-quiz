@@ -98,6 +98,16 @@ describe("the /host channel", () => {
         });
     });
 
+    test("old games are for the laptop only", async () => {
+        const phone = await dashboard({ from: PHONE, pin: "2468" });
+        const laptop = await dashboard({ pin: "2468" });
+
+        for (const event of ["host:oldGames", "host:deleteOldGames"]) {
+            expect(await phone.send(event)).toEqual({ ok: false, code: "laptop_only" });
+            expect(await laptop.send(event)).toEqual({ ok: true, count: 0 });
+        }
+    });
+
     test("five wrong PINs lock that address out, even sent all at once", async () => {
         const from = "192.168.1.66";
         const tries = await Promise.all(

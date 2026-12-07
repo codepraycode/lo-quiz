@@ -20,7 +20,7 @@ import type { Action } from "./engine/types";
 import { hostView } from "./engine/views";
 import { listExercises, loadExercise } from "./exercises";
 import type { HostPin } from "./host-pin";
-import type { Settings } from "./store";
+import type { OldGames, Settings } from "./store";
 import type { Uploads } from "./uploads";
 
 export type HostContext = Context & {
@@ -30,6 +30,7 @@ export type HostContext = Context & {
     cloud: Cloud;
     downloads: Downloads;
     uploads: Uploads;
+    oldGames: OldGames;
 };
 
 export function hostState({ game, images, join }: Context): HostState {
@@ -38,7 +39,7 @@ export function hostState({ game, images, join }: Context): HostState {
 }
 
 export function hostChannel(namespace: Namespace, context: HostContext) {
-    const { game, pin, settings, exercisesDir, cloud, downloads, uploads } = context;
+    const { game, pin, settings, exercisesDir, cloud, downloads, uploads, oldGames } = context;
     // The internet is only used between games (spec §5).
     const betweenGames = () => ["idle", "loaded"].includes(game.state().phase);
     const signedIn = () => [...namespace.sockets.values()].filter((s) => s.data.signedIn);
@@ -137,6 +138,16 @@ export function hostChannel(namespace: Namespace, context: HostContext) {
             ok: true,
             path: await uploads.save(sessionId),
         }));
+
+        on("host:oldGames", () =>
+            socket.data.onLaptop ? { ok: true, count: oldGames.count() } : fail("laptop_only"),
+        );
+
+        on("host:deleteOldGames", () => {
+            if (!socket.data.onLaptop) return fail("laptop_only");
+            oldGames.deleteAll();
+            return { ok: true, count: oldGames.count() };
+        });
 
         on("host:cloud", async () => ({ ok: true, ...(await cloud.status()) }));
 

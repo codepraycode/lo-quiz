@@ -10,7 +10,14 @@ import { hostChannel } from "./host-channel";
 import { createHostPin } from "./host-pin";
 import { createImageLinks, type ImageLinks } from "./image-links";
 import { createPinLockout } from "./pin-lockout";
-import { memorySettings, memorySubmissions, type Settings, type Submissions } from "./store";
+import {
+    memorySettings,
+    memorySubmissions,
+    noOldGames,
+    type OldGames,
+    type Settings,
+    type Submissions,
+} from "./store";
 import { createUploads } from "./uploads";
 
 /** URL path → file on disk (inside the executable in a release). */
@@ -67,6 +74,7 @@ type Options = {
     /** Where downloaded exercises are kept. */
     downloadsDir?: string;
     submissions?: Submissions;
+    oldGames?: OldGames;
     /** Where results files are saved. */
     resultsDir?: string;
     version?: string;
@@ -98,6 +106,7 @@ export function createConsoleServer({
     cloud = noCloud,
     downloadsDir = "",
     submissions = memorySubmissions(),
+    oldGames = noOldGames,
     resultsDir = "",
     version = "0.0.0-dev",
 }: Options = {}) {
@@ -124,6 +133,7 @@ export function createConsoleServer({
         game,
         cloud,
         store: submissions,
+        oldGames,
         isDownloaded: downloads.has,
         resultsDir,
         consoleVersion: version,
@@ -136,6 +146,7 @@ export function createConsoleServer({
         cloud,
         downloads,
         uploads,
+        oldGames,
     });
 
     return { http, io, game };

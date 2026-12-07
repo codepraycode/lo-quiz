@@ -85,6 +85,7 @@ describe("saving and recovering", () => {
                 },
                 read: () => [],
                 archive: () => {},
+                discard: () => {},
             },
         });
 
@@ -158,5 +159,78 @@ describe("saving and recovering", () => {
         const known = actionSchema.options.map((option) => option.shape.type.value);
 
         expect(known.sort() as string[]).toEqual(Object.keys(types).sort());
+    });
+});
+
+const SESSION = open.type === "open_lobby" ? open.sessionId : "";
+
+/** Everything on disk, the write-ahead log included. */
+const onDisk = async () => {
+    let all = "";
+    for (const file of [path, `${path}-wal`]) {
+        if (existsSync(file)) all += await Bun.file(file).text();
+    }
+    return all;
+};
+
+const waiting = { sessionId: SESSION, title: "T", date: "2026-12-13", record: "Ada Obi" };
+
+describe("deleting names and phone numbers", () => {
+    const ended = () => {
+        const first = midQuestion();
+        first.game.apply({ type: "end" });
+        return first;
+    };
+
+    test("a game the cloud has is deleted by the next game, not archived", async () => {
+        const { game } = ended();
+        game.apply({ type: "results_received" });
+        // Still on screen until then.
+        expect(boot().game.state().phase).toBe("submitted");
+        expect(await onDisk()).toContain("Ada Obi");
+
+        game.reset();
+        expect(archived()).toEqual([]);
+        expect(boot().game.state().phase).toBe("idle");
+        expect(await onDisk()).not.toContain("Ada Obi");
+    });
+
+    test("confirmed after it was archived, nothing of it is left in the file", async () => {
+        const { game, database } = ended();
+        database.submissions.add(waiting);
+        game.reset();
+
+        database.oldGames.forget(SESSION);
+        database.submissions.remove(SESSION);
+        expect(archived()).toEqual([]);
+        expect(await onDisk()).not.toContain("Ada Obi");
+        expect(await onDisk()).not.toContain("08030000001");
+    });
+
+    test("forgetting one session leaves the others", () => {
+        const { game, database } = ended();
+        game.reset();
+
+        database.oldGames.forget("00000000-0000-0000-0000-00000000ffff");
+        expect(archived()).toHaveLength(1);
+    });
+
+    test("delete old games keeps those waiting to be sent", async () => {
+        const { game, database } = ended();
+        database.submissions.add(waiting);
+        game.reset();
+        // A log that couldn't be read, with no upload to wait for.
+        const db = new Database(path);
+        db.run("INSERT INTO archive (archived_at, reason, events) VALUES (0, 'unreadable', ?)", [
+            "Bola Ade",
+        ]);
+        db.close();
+
+        expect(database.oldGames.count()).toBe(1);
+        database.oldGames.deleteAll();
+        expect(database.oldGames.count()).toBe(0);
+        expect(archived()).toHaveLength(1);
+        expect(archived()[0]?.events).toContain("Ada Obi");
+        expect(await onDisk()).not.toContain("Bola Ade");
     });
 });

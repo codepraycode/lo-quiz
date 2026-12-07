@@ -7,7 +7,7 @@ import type { Cloud } from "../cloud";
 import { openDatabase } from "../database";
 import type { Action } from "../engine/types";
 import { createGame } from "../game";
-import { memorySubmissions } from "../store";
+import { memorySubmissions, noOldGames, type Submissions } from "../store";
 import { createUploads } from "../uploads";
 import { fakeClock } from "./fake-clock";
 
@@ -22,9 +22,18 @@ type PostReply = Awaited<ReturnType<Cloud["post"]>>;
 const accepted: PostReply = { ok: true, data: { received: true } };
 const offline: PostReply = { ok: false, code: null, problem: "No internet." };
 
-function setup({ downloaded = true, store = memorySubmissions(), resultsDir = "" } = {}) {
+type Setup = {
+    downloaded?: boolean;
+    store?: Submissions;
+    resultsDir?: string;
+    /** The real file, in place of memory. */
+    database?: ReturnType<typeof openDatabase>;
+};
+
+function setup({ downloaded = true, store, resultsDir = "", database }: Setup = {}) {
     const time = fakeClock();
-    const game = createGame({ clock: time.clock });
+    const game = createGame({ clock: time.clock, log: database?.log });
+    const queue = store ?? database?.submissions ?? memorySubmissions();
     const cloudSide = { reply: offline as PostReply };
     const posts: { path: string; record: ResultsRecord }[] = [];
     const delays: number[] = [];
@@ -38,7 +47,8 @@ function setup({ downloaded = true, store = memorySubmissions(), resultsDir = ""
     const uploads = createUploads({
         game,
         cloud,
-        store,
+        store: queue,
+        oldGames: database?.oldGames ?? noOldGames,
         isDownloaded: () => downloaded,
         resultsDir,
         consoleVersion: "1.0.0",
@@ -47,7 +57,7 @@ function setup({ downloaded = true, store = memorySubmissions(), resultsDir = ""
             return () => {};
         },
     });
-    return { game, time, uploads, cloudSide, posts, delays, store };
+    return { game, time, uploads, cloudSide, posts, delays, store: queue };
 }
 
 const must = (game: ReturnType<typeof createGame>, ...actions: Action[]) => {
@@ -225,6 +235,32 @@ describe("sending results", () => {
         await after.uploads.send();
         expect(second.submissions.list()).toEqual([]);
         second.close();
+    });
+
+    test.each([
+        ["the finished game is still on screen", false],
+        ["a new game was started first", true],
+    ])("once the cloud has it, no copy stays on the laptop: %s", async (_, newGameFirst) => {
+        const folder = await mkdtemp(join(tmpdir(), "loquiz-forget-"));
+        folders.push(folder);
+        const path = join(folder, "q.sqlite");
+        const database = openDatabase(path);
+        const all = setup({ database });
+        playAndEnd(all);
+        await all.uploads.send();
+        if (newGameFirst) all.game.reset();
+
+        all.cloudSide.reply = accepted;
+        await all.uploads.send();
+        if (!newGameFirst) all.game.reset();
+
+        expect(database.submissions.list()).toEqual([]);
+        expect(database.log.read()).toEqual([]);
+        expect(database.oldGames.count()).toBe(0);
+        for (const file of [path, `${path}-wal`]) {
+            expect(await Bun.file(file).text()).not.toContain("Test Player");
+        }
+        database.close();
     });
 
     test("saves a file named for the exercise, never over another game's", async () => {

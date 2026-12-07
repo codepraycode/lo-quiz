@@ -63,3 +63,20 @@ export function memorySubmissions(): Submissions {
         },
     };
 }
+
+/** Earlier games on this laptop (spec §7.2, the `archive` table). */
+export type OldGames = {
+    /** Deletes this session's game, if it is there. */
+    forget(sessionId: string): void;
+    /** How many have no results waiting to be sent. */
+    count(): number;
+    /** Deletes those. */
+    deleteAll(): void;
+};
+
+/** Nothing is kept without a database. */
+export const noOldGames: OldGames = {
+    forget: () => {},
+    count: () => 0,
+    deleteAll: () => {},
+};

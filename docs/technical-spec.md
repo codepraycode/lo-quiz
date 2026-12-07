@@ -164,7 +164,7 @@ Registration is accepted in `lobby`, and in any later state before `ended` if la
 
 ## 4. Messages between the engine and the screens
 
-Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **6**); a mismatch is refused with `protocol_mismatch`.
+Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **7**); a mismatch is refused with `protocol_mismatch`.
 
 ### 4.1 Channels
 
@@ -207,6 +207,8 @@ A `state` message names its `screen`: `waiting`, `lobby`, `question_ready`, `que
 | `host:results` | dashboard | `{}` → also `sent` (the game on screen is in the cloud) and `waiting` (`sessionId`, `title`, `date`, `refused`, `problem`) |
 | `host:sendResults` | dashboard, not during a game | `{}` → tries all again, then as `host:results` |
 | `host:saveResults` | dashboard | `{ sessionId }` → also `path` of the file written, or null |
+| `host:oldGames` | dashboard on the laptop | `{}` → also `count` of old games that can be deleted (§7.2) |
+| `host:deleteOldGames` | dashboard on the laptop | `{}` → deletes them, then as `host:oldGames` |
 | `host:cloudExercises` | dashboard, between games only | `{}` → also `usable`, `exercises` (the cloud's list, each with `downloadedVersion`) and `problems` |
 | `host:download` | dashboard, between games only | `{ exerciseId }` → also `problems` |
 | `host:cloud` | dashboard | `{}` → also the cloud status (below) |
@@ -423,7 +425,7 @@ Storage buckets (private, signed URLs): `branding`, `question-images`.
 
 The file uses WAL with normal sync: nothing is lost if the program dies, though a power cut may lose the last writes. On starting, once the port is free, the console replays the saved game. A log that can't be read is moved to `archive` and a new game can start; a file that isn't a readable database is renamed and replaced.
 
-**Deleting names and phone numbers.** Once the cloud answers `received` for a session, the laptop deletes its copy: the pending record in `submission`, and the session's saved actions in `archive`. The game still on screen is kept until the host starts a new one, then deleted instead of archived. A session the cloud hasn't confirmed is kept, however old. Deleted data is overwritten in the file (SQLite `secure_delete`). A results file the host saved is theirs to delete.
+**Deleting names and phone numbers.** Once the cloud answers `received` for a session, the laptop deletes its copy: the pending record in `submission`, and the session's saved actions in `archive`. The game still on screen is kept until the host starts a new one, then deleted instead of archived. A session the cloud hasn't confirmed is kept, however old. Deleted data is overwritten in the file (SQLite `secure_delete`), and the write-ahead log is emptied. A results file the host saved is theirs to delete.
 
 Some games can never be confirmed, such as practice games or a log that couldn't be read. **Delete old games**, on the dashboard opened on the laptop, removes the archived games that have no upload waiting, after a confirmation. Nothing is removed by age.
 

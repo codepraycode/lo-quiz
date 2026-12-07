@@ -84,6 +84,12 @@ export const strings = {
         notSaved: "Couldn't save the file.",
         resultsKept: "They are kept on the laptop and sent when it has internet.",
         refusedKept: "They are kept on the laptop. Press Send now once the problem is put right.",
+        oldGames: (n: number) =>
+            n === 1 ? "1 old game is on this laptop." : `${n} old games are on this laptop.`,
+        deleteOldGames: "Delete old games",
+        confirmDeleteOldGames:
+            "Delete the old games? Their names and phone numbers are removed from this laptop for good.",
+        oldGamesNotDeleted: "Couldn't delete the old games.",
         fromCloud: "Ready in the cloud",
         nothingReady: "Nothing is marked ready yet.",
         download: "Download",

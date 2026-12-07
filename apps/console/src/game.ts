@@ -82,7 +82,9 @@ export function createGame({ clock = systemClock, log }: { clock?: Clock; log?: 
         refresh: publish,
         /** Forgets this session, ready for the next. */
         reset() {
-            log?.archive("new_game", clock.now());
+            // A game the cloud has isn't kept on the laptop (spec §7.2).
+            if (state.phase === "submitted") log?.discard();
+            else log?.archive("new_game", clock.now());
             state = initialState;
             publish();
         },

@@ -55,6 +55,7 @@ export function start(options: Options = {}) {
         cloud,
         downloadsDir: join(dataDir, "downloads"),
         submissions: database.submissions,
+        oldGames: database.oldGames,
         resultsDir: join(dataDir, "results"),
         version,
     });

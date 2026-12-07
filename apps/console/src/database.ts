@@ -1,11 +1,11 @@
-// The laptop's SQLite file (spec §7.2): remembered settings, the current game's actions and
-// results waiting for the cloud.
+// The laptop's SQLite file (spec §7.2): remembered settings, the current and earlier games'
+// actions, and results waiting for the cloud.
 
 import { Database } from "bun:sqlite";
 import { renameSync } from "node:fs";
 import { actionSchema } from "@lo-quiz/shared";
 import type { SavedAction } from "./engine/recovery";
-import type { Settings, Submission, Submissions } from "./store";
+import type { OldGames, Settings, Submission, Submissions } from "./store";
 
 export type GameLog = {
     /** Adds accepted actions, all or none. */
@@ -14,6 +14,8 @@ export type GameLog = {
     read(): SavedAction[];
     /** Moves the current game aside, as it is, and starts an empty log. */
     archive(reason: "new_game" | "unreadable", at: number): void;
+    /** Deletes the current game, once the cloud has it. */
+    discard(): void;
 };
 
 function connect(path: string) {
@@ -21,6 +23,8 @@ function connect(path: string) {
     // Safe if the program dies. A power cut may lose the last writes, which keeps saving fast.
     db.run("PRAGMA journal_mode = WAL");
     db.run("PRAGMA synchronous = NORMAL");
+    // Deleted names and phone numbers are overwritten, not just unlinked.
+    db.run("PRAGMA secure_delete = ON");
     db.run("CREATE TABLE IF NOT EXISTS setting (key TEXT PRIMARY KEY, value TEXT NOT NULL)");
     db.run(`CREATE TABLE IF NOT EXISTS event (
         seq INTEGER PRIMARY KEY, at INTEGER NOT NULL, action TEXT NOT NULL)`);
@@ -59,6 +63,11 @@ export function openDatabase(path: string) {
         },
     };
 
+    // The write-ahead log still holds what was there before a delete, so empty it too.
+    const scrub = () => {
+        db.run("PRAGMA wal_checkpoint(TRUNCATE)");
+    };
+
     const rows = () =>
         db
             .query<{ at: number; action: string }, []>("SELECT at, action FROM event ORDER BY seq")
@@ -88,6 +97,27 @@ export function openDatabase(path: string) {
             ]);
             db.run("DELETE FROM event");
         }),
+        discard: () => {
+            db.run("DELETE FROM event");
+            scrub();
+        },
+    };
+
+    // A session's id is random and part of its saved actions, so searching the text finds its
+    // game, even in a log that can't be read.
+    const NONE_WAITING = `FROM archive WHERE NOT EXISTS (
+        SELECT 1 FROM submission WHERE instr(archive.events, submission.session_id) > 0)`;
+    const oldGames: OldGames = {
+        forget: (sessionId) => {
+            db.run("DELETE FROM archive WHERE instr(events, ?) > 0", [sessionId]);
+            scrub();
+        },
+        count: () =>
+            db.query<{ n: number }, []>(`SELECT count(*) AS n ${NONE_WAITING}`).get()?.n ?? 0,
+        deleteAll: () => {
+            db.run(`DELETE ${NONE_WAITING}`);
+            scrub();
+        },
     };
 
     type Row = Omit<Submission, "refused"> & { refused: number };
@@ -117,8 +147,9 @@ export function openDatabase(path: string) {
         },
         remove: (sessionId) => {
             db.run("DELETE FROM submission WHERE session_id = ?", [sessionId]);
+            scrub();
         },
     };
 
-    return { settings, log, submissions, setAside, close: () => db.close() };
+    return { settings, log, submissions, oldGames, setAside, close: () => db.close() };
 }

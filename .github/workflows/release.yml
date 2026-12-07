@@ -1,25 +1,135 @@
 name: Release
 
+# A real release starts when the maintainer pushes a version tag (`bun run release tag 0.3.0`).
+# A rehearsal starts from the Actions tab ("Run workflow"): it builds and tests the same
+# way from any branch, and leaves a draft release to download, with no tag and nothing public.
 on:
     push:
         tags: ["v*.*.*"]
+    workflow_dispatch:
+        inputs:
+            version:
+                description: "Rehearsal version, with a suffix, such as 0.3.0-rc.1"
+                required: true
+            cloud_url:
+                description: "Cloud the build talks to. Blank means the production cloud."
+                required: false
 
 permissions:
     contents: write
 
+concurrency:
+    group: release-${{ github.ref }}
+    cancel-in-progress: false
+
 jobs:
-    release:
+    build:
         runs-on: ubuntu-latest
+        timeout-minutes: 30
+        outputs:
+            version: ${{ steps.version.outputs.version }}
+            rehearsal: ${{ steps.version.outputs.rehearsal }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  # A tag's history, to see that it is on main.
+                  fetch-depth: 0
+            - uses: oven-sh/setup-bun@v2
+              with:
+                  bun-version-file: package.json
+            - run: bun install --frozen-lockfile
+            - id: version
+              env:
+                  EVENT: ${{ github.event_name }}
+                  INPUT_VERSION: ${{ inputs.version }}
+              run: |
+                  if [[ $EVENT == workflow_dispatch ]]; then
+                      version="$INPUT_VERSION"
+                      if [[ ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+-[0-9A-Za-z.]+$ ]]; then
+                          echo "::error::A rehearsal needs a suffix, such as 0.3.0-rc.1, so it can't be taken for a release."
+                          exit 1
+                      fi
+                      echo "rehearsal=true" >> "$GITHUB_OUTPUT"
+                  else
+                      version="${GITHUB_REF_NAME#v}"
+                      # Fails early: no changelog section, the latest version not set, or a tag off main.
+                      bash scripts/release-check.sh "$version" --tagged
+                      echo "rehearsal=false" >> "$GITHUB_OUTPUT"
+                  fi
+                  echo "version=$version" >> "$GITHUB_OUTPUT"
+            - run: bun run check
+            - run: bun run build:console --all
+              env:
+                  LOQUIZ_VERSION: ${{ steps.version.outputs.version }}
+                  LOQUIZ_CLOUD_URL: ${{ inputs.cloud_url }}
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: release-zips
+                  path: dist/*.zip
+                  if-no-files-found: error
+                  retention-days: 14
+
+    # Each download is tried on the system it is for, as a host would: unpacked, started, its
+    # screens opened, and a whole game played with simulated phones. Nothing is published unless
+    # all four pass.
+    smoke:
+        needs: build
+        timeout-minutes: 20
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - { os: ubuntu-latest, platform: linux-x64 }
+                    - { os: windows-latest, platform: windows-x64 }
+                    - { os: macos-latest, platform: macos-arm64 }
+                    - { os: macos-15-intel, platform: macos-x64 }
+        runs-on: ${{ matrix.os }}
+        defaults:
+            run:
+                shell: bash
         steps:
             - uses: actions/checkout@v7
             - uses: oven-sh/setup-bun@v2
               with:
                   bun-version-file: package.json
             - run: bun install --frozen-lockfile
-            - run: bun run check
-            # Fails early if the changelog has no section for this version.
-            - run: bash scripts/release-notes.sh "${GITHUB_REF_NAME#v}" > "$RUNNER_TEMP/notes.md"
-            - run: LOQUIZ_VERSION="${GITHUB_REF_NAME#v}" bun run build:console --all
-            - run: gh release create "$GITHUB_REF_NAME" dist/*.zip --verify-tag --notes-file "$RUNNER_TEMP/notes.md"
+            - uses: actions/download-artifact@v8
+              with:
+                  name: release-zips
+                  path: dist
+            - run: bash scripts/smoke-release.sh "dist/lo-quiz-$LOQUIZ_VERSION-${{ matrix.platform }}.zip" 50
+              env:
+                  LOQUIZ_VERSION: ${{ needs.build.outputs.version }}
+
+    publish:
+        needs: [build, smoke]
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/download-artifact@v8
+              with:
+                  name: release-zips
+                  path: dist
+            - name: Publish a release
+              if: needs.build.outputs.rehearsal != 'true'
               env:
                   GH_TOKEN: ${{ github.token }}
+                  VERSION: ${{ needs.build.outputs.version }}
+              run: |
+                  bash scripts/release-notes.sh "$VERSION" > "$RUNNER_TEMP/notes.md"
+                  # A version with a suffix, such as 1.0.0-beta, is marked as a pre-release.
+                  flags=()
+                  if [[ $VERSION == *-* ]]; then flags+=(--prerelease); fi
+                  gh release create "$GITHUB_REF_NAME" dist/*.zip --verify-tag \
+                      --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"
+            - name: Leave a draft to download
+              if: needs.build.outputs.rehearsal == 'true'
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  VERSION: ${{ needs.build.outputs.version }}
+                  CLOUD_URL: ${{ inputs.cloud_url }}
+              run: |
+                  gh release create "v$VERSION" dist/*.zip --draft --prerelease \
+                      --target "$GITHUB_SHA" --title "Rehearsal $VERSION" \
+                      --notes "A rehearsal build of ${GITHUB_SHA:0:7} from ${GITHUB_REF_NAME}, tested on Windows, macOS and Linux. Cloud: ${CLOUD_URL:-production}. Delete this draft when you are done."

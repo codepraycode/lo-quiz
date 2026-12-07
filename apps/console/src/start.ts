@@ -107,6 +107,7 @@ export async function start(options: Options = {}) {
         console.log(`Lo! Quiz ${options.version ?? "dev"} is running at ${url}`);
         console.log(`Put exercise files in ${exercisesDir}`);
         console.log("Keep this window open.");
-        if (options.open) openBrowser(`${url}/host`);
+        // Set by tests, which have no use for a browser window.
+        if (options.open && !process.env.LOQUIZ_NO_BROWSER) openBrowser(`${url}/host`);
     });
 }

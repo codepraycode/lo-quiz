@@ -36,7 +36,7 @@ lo-quiz/
 ├── .claude/
 │   └── settings.json Team Claude Code settings (turns off AI attribution)
 ├── .github/
-│   └── workflows/    ci.yml (every PR) · release.yml (on version tag)
+│   └── workflows/    ci.yml (every PR) · release.yml (on version tag, or a rehearsal run by hand)
 ├── README.md         Short intro + link to these docs
 ├── CONTRIBUTING.md   The "how we work" part of this doc, for newcomers
 ├── CLAUDE.md         Instructions for AI assistants
@@ -86,6 +86,7 @@ Follow the **Quick start** in the [README](../README.md#quick-start). It is the 
 |---|---|---|
 | `LOQUIZ_CLOUD_URL` | `http://localhost:3000`; in releases `https://loquiz-web.vercel.app` | Where the console finds the laptop API |
 | `LOQUIZ_PORT` | `4747` | Port the console listens on. In a release, if it is taken by another program, the next free port is used and the dashboard warns |
+| `LOQUIZ_NO_BROWSER` | unset | Set to anything to stop a release console opening the dashboard in a browser. For tests |
 | `LOQUIZ_DATA_DIR` | `./.data` | Keeps dev data in the repo folder (ignored by Git), not in your real app-data folder |
 
 The seed adds a branding row and one sample exercise. It creates **no account**: the repository is public, so a shared password would be public too.
@@ -118,6 +119,8 @@ All run from the repository root.
 | `bun run dev:web` · `dev:console` · `dev:play` | Starts one part |
 | `bun run test` | Runs all tests (`bun test`) |
 | `bun run test:watch` | Re-runs tests as you save |
+| `bun run release prepare\|tag <version>` | The maintainer's release steps (§7) |
+| `bun run smoke-release <zip or program> [phones]` | Starts a built console, checks its screens and plays a game against it (§7) |
 | `bun run load-test [phones]` | Plays a whole game with simulated phones (150 by default) against a console of its own, and fails if a question takes over 500 ms to reach a phone (§8). It uses its own data folder and port 4799 |
 | `bun run typecheck` | TypeScript check across all workspaces |
 | `bun run lint` | Biome lint and format check |
@@ -243,20 +246,60 @@ A red check blocks merging. Click into the failed step to see why. It is usually
 Vercel deploys `apps/web` automatically: previews for PRs, production when `main` changes. No manual step.
 
 ### Console releases (`release.yml`)
-Before tagging, the maintainer sets `latest` in `apps/web/src/lib/console-versions.ts` to the new version, and renames "Unreleased" in `CHANGELOG.md` to the version and date. The release notes come from that section, and the workflow fails without it.
 
-Releases happen when the maintainer pushes a version tag:
+A release is two commands from the maintainer. Everything else is automatic.
 
 ```bash
-git tag v0.3.0
-git push origin v0.3.0
+bun run release prepare 0.3.0   # on main: makes the branch release/v0.3.0
+git push -u origin release/v0.3.0   # open a pull request, wait for green, merge it
+git switch main && git pull
+bun run release tag 0.3.0       # tags main and pushes the tag
 ```
 
-The workflow then:
-1. Builds `apps/play` and embeds it.
-2. Compiles the console for **Windows x64, macOS arm64, macOS x64 and Linux x64**.
-3. Zips each one with its "How to start" guide.
-4. Publishes them to **GitHub Releases**, where the admin dashboard links to them.
+`prepare` moves the "Unreleased" notes in `CHANGELOG.md` under the new version and date, sets
+`latest` in `apps/web/src/lib/console-versions.ts`, runs `bun run check` and commits. It refuses
+if the tree is dirty, you aren't on an up-to-date `main`, the version isn't newer, or nothing is
+waiting to be released. It pushes nothing. `tag` asks you to type the tag before it pushes, and
+pushes only the tag, never `main`.
+
+Pushing the tag starts the workflow, which:
+1. Checks again that the changelog section exists, `latest` matches and the tag is on `main`.
+2. Runs `bun run check`, then builds `apps/play` and compiles the console for **Windows x64,
+   macOS arm64, macOS x64 and Linux x64**, each zipped with its "How to start" guide.
+3. **Tries each zip on its own system** (Windows, macOS arm64, macOS Intel, Linux). It unpacks the
+   zip, starts the program, opens `/`, `/tv` and `/host`, and plays a whole game with 50
+   simulated phones. It also checks the program says the version it was built as.
+4. Only if all four pass, publishes to **GitHub Releases**, where the admin dashboard links to
+   them. A version with a suffix, such as `1.0.0-beta`, is marked as a pre-release.
+
+#### Rehearsing a release, and testing from another computer
+
+To try the whole thing without releasing anything: on GitHub, **Actions → Release → Run workflow**,
+choose the branch, and give a version with a suffix, such as `0.3.0-rc.1`. Leave the cloud address
+blank for the production cloud, or give a preview deployment's address to try a change to the
+cloud app too.
+
+It does the same build and the same four-system test, then leaves a **draft** release named
+"Rehearsal 0.3.0-rc.1". No tag is made, nothing is public, and `main` is untouched. A rehearsal
+can't be taken for a release: the version needs a suffix, and `latest` never points at one.
+
+Then, on the other computer:
+1. Open the draft under **Releases** (you must be signed in) and download the zip for that system.
+2. Unzip it and follow "How to start.txt": allow it through the firewall on private networks, and
+   say yes to the unsigned-program warning.
+3. Activate it with a code from the admin dashboard, download an exercise, play with phones on
+   the same Wi-Fi, and check that the results reach the cloud.
+4. Delete the draft when you are done.
+
+To try a build by hand on a computer where you have the code, without GitHub:
+
+```bash
+LOQUIZ_VERSION=0.3.0-rc.1 bun run build:console --all
+bun run smoke-release dist/lo-quiz-0.3.0-rc.1-linux-x64.zip 50
+```
+
+`smoke-release` also takes a program built with `bun run build:console` (no zip). It uses its own
+data folder and port 4798, so it never touches a real game.
 
 **Versions** follow `MAJOR.MINOR.PATCH`. The console checks for a newer version when it starts. If a change breaks old consoles (for example a new laptop API rule), the maintainer raises the **minimum supported version** in the cloud settings, and older consoles will ask to be updated.
 

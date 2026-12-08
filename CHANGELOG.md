@@ -18,6 +18,8 @@ How to keep this file:
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-08
+
 ### Added
 
 - A wrong web address now shows a "Page not found" page with ways back, instead of a blank error.

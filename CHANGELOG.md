@@ -18,6 +18,25 @@ How to keep this file:
 
 ## [Unreleased]
 
+### Added
+
+- A wrong web address now shows a "Page not found" page with ways back, instead of a blank error.
+
+### Changed
+
+- The Download page shows the download for the computer you are on, with its logo. The others are
+  under "Other computers".
+- The host no longer has to type the Wi-Fi name: the laptop fills it in when it can read it. It can
+  still be changed.
+- If the host types the Wi-Fi password, the TV shows a second code that joins the Wi-Fi.
+- Connection bars: students see how well their phone reaches the laptop, and the host dashboard shows
+  how well the laptop reaches the internet.
+
+### Removed
+
+- The "Complete the verse" question type. It played exactly like multiple choice, so write such
+  questions as multiple choice. Existing ones are changed over for you.
+
 ## [0.1.0] - 2026-12-08
 
 The first release of Lo! Quiz, a live group quiz for Sunday School. A laptop runs the game on the

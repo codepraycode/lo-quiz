@@ -10,6 +10,7 @@ export * from "./groups";
 export * from "./individual-results";
 export * from "./messages";
 export * from "./name";
+export * from "./network";
 export * from "./phone";
 export * from "./protocol";
 export * from "./question";

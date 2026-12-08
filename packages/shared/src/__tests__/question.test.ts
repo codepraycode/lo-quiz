@@ -16,14 +16,13 @@ describe("question types", () => {
         expect(QUESTION_TYPE_RULES).toEqual({
             multiple_choice: { scored: true, defaultTimeS: 20 },
             true_false: { scored: true, defaultTimeS: 15 },
-            complete_verse: { scored: true, defaultTimeS: 25 },
             poll: { scored: false, defaultTimeS: 20 },
         });
     });
 
     test("a question's own time wins over the default", () => {
-        expect(questionTimeLimitS("complete_verse", null)).toBe(25);
-        expect(questionTimeLimitS("complete_verse", 40)).toBe(40);
+        expect(questionTimeLimitS("true_false", null)).toBe(15);
+        expect(questionTimeLimitS("true_false", 40)).toBe(40);
     });
 });
 
@@ -39,7 +38,7 @@ describe("questionSchema", () => {
         expect(parsed.options).toEqual(["A", "B"]);
     });
 
-    test.each(["multiple_choice", "complete_verse", "poll"])("%s takes 2–4 options", (type) => {
+    test.each(["multiple_choice", "poll"])("%s takes 2–4 options", (type) => {
         const correct = type === "poll" ? null : 0;
         const count = (n: number) =>
             accepts({ type, correctIndex: correct, options: Array(n).fill("x") });
@@ -55,7 +54,7 @@ describe("questionSchema", () => {
         expect(accepts({ type, options: ["True", "False", "Maybe"] })).toBe(false);
     });
 
-    test.each(["multiple_choice", "complete_verse", "true_false"])(
+    test.each(["multiple_choice", "true_false"])(
         "%s needs one correct option that exists",
         (type) => {
             const options = ["True", "False"];

@@ -14,6 +14,8 @@ cd "$repo"
 changelog="CHANGELOG.md"
 versions="apps/web/src/lib/console-versions.ts"
 
+answer="" message="" # filled in by ask, which ShellCheck can't see
+
 # ask <question> <variable>: an empty answer if there is no one to ask.
 ask() {
     printf '%s ' "$1"

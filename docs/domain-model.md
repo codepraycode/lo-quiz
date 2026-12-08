@@ -192,7 +192,7 @@ One question in an exercise.
 
 - **Key attributes:** type, category, prompt, 2–4 options, correct option, time limit, Bible reference, image, status, position.
 - **Rules:**
-  - Scored types (multiple choice, true/false, complete the verse) have exactly one correct option; polls have none.
+  - Scored types (multiple choice, true/false) have exactly one correct option; polls have none.
   - True/false options are fixed: True, False.
   - Prompt ≤ 160 characters; options ≤ 75; time limit 5–120 s or the type's default.
   - Teachers may edit only their own *pending* questions, from the browser that submitted them. Admins may edit any question.

@@ -20,6 +20,7 @@ type Props = {
 export function Setup({ send, run, busy }: Props) {
     const [exercises, setExercises] = useState<ExerciseFile[] | null>(null);
     const [wifiName, setWifiName] = useState("");
+    const [wifiQr, setWifiQr] = useState(false);
     const [stamp, setStamp] = useState(0);
     const [seen, setSeen] = useState(0);
     const [agreed, setAgreed] = useState(false);
@@ -30,6 +31,7 @@ export function Setup({ send, run, busy }: Props) {
         if (!reply.success || !reply.data.ok) return;
         setExercises(reply.data.exercises);
         setWifiName(reply.data.wifiName);
+        setWifiQr(reply.data.wifiQr);
     }, [send]);
 
     useEffect(() => {
@@ -52,7 +54,19 @@ export function Setup({ send, run, busy }: Props) {
             <div className="space-y-4">
                 <PreflightPanel send={send} />
                 <section className={PANEL}>
-                    {exercises !== null && <WifiName key={wifiName} saved={wifiName} run={run} />}
+                    {exercises !== null && (
+                        <WifiName
+                            key={wifiName}
+                            saved={wifiName}
+                            hasQr={wifiQr}
+                            // Reads back what the console kept.
+                            run={async (event, payload) => {
+                                const done = await run(event, payload);
+                                if (done) await load();
+                                return done;
+                            }}
+                        />
+                    )}
                 </section>
                 <section className={`${PANEL} space-y-3`}>
                     <div className="flex items-center justify-between">

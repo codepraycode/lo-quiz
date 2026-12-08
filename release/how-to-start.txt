@@ -19,7 +19,8 @@ SET UP ONCE (needs internet)
 
 BEFORE EACH QUIZ
 7. With internet, press "Download" (or "Update") beside the exercise.
-8. Connect to the room's Wi-Fi, type its name and press "Save".
+8. Connect to the room's Wi-Fi. Check its name on the dashboard; if it is empty or
+   wrong, type it and press "Save".
 
 RUN THE GAME (no internet needed)
 9.  Tick the host's agreement, then press "Open lobby".

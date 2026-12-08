@@ -88,7 +88,10 @@ const SECTIONS: LegalSection[] = [
                     If it says "Changed since you downloaded it", press "Update" to get the new
                     questions.
                 </li>
-                <li>Connect to the room's Wi-Fi. Type its name and press "Save".</li>
+                <li>
+                    Connect to the room's Wi-Fi. Check the Wi-Fi name shown on the dashboard. If it
+                    is empty or wrong, type it and press "Save".
+                </li>
                 <li>Read anything listed under "Before you start".</li>
                 <li>
                     Once a week or more, open Lo! Quiz with internet. After 7 days without it,

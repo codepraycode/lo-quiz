@@ -125,7 +125,47 @@ export function Lobby({ state }: { state: State }) {
                 <section className="flex w-[560px] shrink-0 flex-col justify-center gap-6 rounded-[40px] bg-white p-8 text-ink shadow-raised">
                     {join?.url ? (
                         <>
-                            {join.pin && join.site ? (
+                            {join.wifiQr ? (
+                                <>
+                                    {join.pin && join.site && (
+                                        <div className="overflow-hidden rounded-3xl bg-royal px-5 py-5 text-center text-white">
+                                            <p className="text-[26px] font-bold uppercase tracking-[0.2em] text-gold">
+                                                {strings.gamePin}
+                                            </p>
+                                            <p className="whitespace-nowrap font-display text-[92px] font-bold leading-[1.15] tracking-[0.04em] tabular-nums text-white">
+                                                {formatGamePin(join.pin)}
+                                            </p>
+                                            <p className="text-[26px] text-white/80">
+                                                {strings.gamePinAt(join.site)}
+                                            </p>
+                                        </div>
+                                    )}
+                                    {/* Two codes, in order: a phone must be on the Wi-Fi first. */}
+                                    <ol className="grid grid-cols-2 gap-4 text-center">
+                                        {[
+                                            { title: strings.wifiStep, value: join.wifiQr },
+                                            { title: strings.openStep, value: join.url },
+                                        ].map((step, index) => (
+                                            <li
+                                                key={step.title}
+                                                className="flex flex-col items-center gap-2"
+                                            >
+                                                <p className="text-[26px] font-bold">
+                                                    {index + 1}. {step.title}
+                                                </p>
+                                                <QrCode
+                                                    value={step.value}
+                                                    size={230}
+                                                    label={step.title}
+                                                />
+                                            </li>
+                                        ))}
+                                    </ol>
+                                    <p className="break-all text-center text-[24px] font-bold text-royal">
+                                        {join.url}
+                                    </p>
+                                </>
+                            ) : join.pin && join.site ? (
                                 <>
                                     <div className="overflow-hidden rounded-3xl bg-royal px-5 py-5 text-center text-white">
                                         <p className="text-[26px] font-bold uppercase tracking-[0.2em] text-gold">

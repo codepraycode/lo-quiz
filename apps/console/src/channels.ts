@@ -19,7 +19,7 @@ export type Context = {
     game: Game;
     images: ImageLinks;
     /** What the QR code and the lobby show. */
-    join: () => { url: string | null; wifiName: string };
+    join: () => { url: string | null; wifiName: string; wifiQr?: string };
     /** The website where students type the game PIN, if the cloud knows about this exercise. */
     site: (exerciseId: string) => string | null;
 };
@@ -154,6 +154,8 @@ function playerChannel(namespace: Namespace, context: Context) {
                 return { ok: true, participantId: id, sessionToken };
             },
         );
+
+        handle(socket, "net:ping", playerMessages["net:ping"], () => ({ ok: true }));
 
         handle(socket, "player:resume", playerMessages["player:resume"], ({ sessionToken }) => {
             const participant = participantByToken(context, sessionToken);

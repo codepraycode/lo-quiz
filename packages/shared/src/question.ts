@@ -5,7 +5,6 @@ import { cleanText, fits } from "./text";
 export const QUESTION_TYPE_RULES = {
     multiple_choice: { scored: true, defaultTimeS: 20 },
     true_false: { scored: true, defaultTimeS: 15 },
-    complete_verse: { scored: true, defaultTimeS: 25 },
     poll: { scored: false, defaultTimeS: 20 },
 } as const;
 export type QuestionType = keyof typeof QUESTION_TYPE_RULES;
@@ -68,8 +67,7 @@ const choices = z
 // Position of the correct option, counting from 0.
 const correctIndex = z.int().min(0);
 
-/** The content of one question, valid for its type (spec §2.2). Images are handled apart. */
-export const questionSchema = z
+const currentQuestionSchema = z
     .discriminatedUnion("type", [
         z.object({
             type: z.literal("multiple_choice"),
@@ -84,12 +82,6 @@ export const questionSchema = z
             correctIndex,
         }),
         z.object({
-            type: z.literal("complete_verse"),
-            ...shared,
-            options: choices,
-            correctIndex,
-        }),
-        z.object({
             type: z.literal("poll"),
             ...shared,
             options: choices,
@@ -101,4 +93,19 @@ export const questionSchema = z
             question.correctIndex === null || question.correctIndex < question.options.length,
         { path: ["correctIndex"], message: "The correct answer must be one of the options" },
     );
+
+/**
+ * "complete_verse" is no longer a type (it played like multiple choice). Saved games, downloads
+ * and stored results may still hold it, so it is read as multiple choice with its old 25 s.
+ */
+function fromRetiredType(value: unknown): unknown {
+    const old = z
+        .looseObject({ type: z.literal("complete_verse"), timeLimitS: z.number().nullish() })
+        .safeParse(value);
+    if (!old.success) return value;
+    return { ...old.data, type: "multiple_choice", timeLimitS: old.data.timeLimitS ?? 25 };
+}
+
+/** The content of one question, valid for its type (spec §2.2). Images are handled apart. */
+export const questionSchema = z.preprocess(fromRetiredType, currentQuestionSchema);
 export type Question = z.infer<typeof questionSchema>;

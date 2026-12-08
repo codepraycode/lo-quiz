@@ -42,10 +42,10 @@ These are product decisions. Change them only with the project lead's agreement,
 | --- | --- | --- | --- | --- |
 | `multiple_choice` | 2–4 | exactly one | yes | 20 s |
 | `true_false` | fixed: True, False | exactly one | yes | 15 s |
-| `complete_verse` | 2–4 (normally 4) | exactly one | yes | 25 s |
 | `poll` | 2–4 | none | no | 20 s |
 
 - Time limit 5–120 s; empty means the type's default.
+- A verse to finish is written as a multiple choice question. The former `complete_verse` type, in saved games, downloads or stored results, is read as `multiple_choice` with 25 s.
 - Prompt ≤ 160 characters; each option ≤ 75 characters; Bible reference ≤ 40 characters.
 - Bible passages, references and memory verses stay free text; nothing is refused or rewritten when saved. For display only, `packages/shared/src/scripture.ts` finds references such as `1 cor 13:4-7` in them, and the TV, the teachers' page and the admin pages show each as a gold chip (`1 Corinthians 13:4–7`). The forms show what was recognised as you type.
 - Category: `memory_verse`, `bible_passage`, `teaching`, `application`, `general`.
@@ -179,7 +179,7 @@ Registration is accepted in `lobby`, and in any later state before `ended` if la
 
 ## 4. Messages between the engine and the screens
 
-Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **11**); a mismatch is refused with `protocol_mismatch`.
+Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **12**); a mismatch is refused with `protocol_mismatch`.
 
 ### 4.1 Channels
 
@@ -207,7 +207,7 @@ A `state` message names its `screen`: `waiting`, `lobby`, `question_ready`, `que
 - The TV never gets anything about a person. A phone gets its own details under `you`, and nothing about anyone else.
 - `correct` is present only when it may be shown: after the question closes in `answer_and_stats`, and always (for scored questions) on the dashboard.
 - The TV's lobby and question screens carry `sound`, the TV sound setting (§2.3).
-- Lobby screens carry `join: { url, wifiName, pin, site }` for the TV and dashboard. `pin` (the game PIN, §2.10) and `site` (the website to type it on) are both `null` when the cloud can't find the quiz.
+- Lobby screens carry `join: { url, wifiName, wifiQr?, pin, site }` for the TV and dashboard. `wifiQr` is present only when the host gave the Wi-Fi password (or said there is none); the TV then shows two codes: join the Wi-Fi, then open the quiz. The password stays on the laptop: it is never sent to the cloud or to phones, and is forgotten when the network name changes. `pin` (the game PIN, §2.10) and `site` (the website to type it on) are both `null` when the cloud can't find the quiz.
 
 **Screens → console.** Every message is acknowledged with `{ ok: true }` or `{ ok: false, code }`.
 
@@ -218,7 +218,7 @@ A `state` message names its `screen`: `waiting`, `lobby`, `question_ready`, `que
 | `group:choose` | phone | `{ groupIndex }` |
 | `answer:submit` | phone | `{ questionIndex, option }` |
 | `host:setPin` | dashboard on the laptop | `{ pin }` (4–6 digits) |
-| `host:exercises` | dashboard | `{}` → also `exercises` (downloads and files, each with `downloaded` and any `problem` or `blocked` reason), `wifiName` |
+| `host:exercises` | dashboard | `{}` → also `exercises` (downloads and files, each with `downloaded` and any `problem` or `blocked` reason), `wifiName`, `wifiQr` (a joining code is set) |
 | `host:openLobby` | dashboard | `{ file, downloaded?, settings }`; for a download `file` is the exercise id |
 | `host:results` | dashboard | `{}` → also `sent` (the game on screen is in the cloud) and `waiting` (`sessionId`, `title`, `date`, `refused`, `problem`) |
 | `host:sendResults` | dashboard, not during a game | `{}` → tries all again, then as `host:results` |
@@ -231,7 +231,9 @@ A `state` message names its `screen`: `waiting`, `lobby`, `question_ready`, `que
 | `host:checkCloud` | dashboard, between games only (`wrong_state` otherwise) | `{}` → also the cloud status |
 | `host:preflight` | dashboard | `{}` → also `warnings`, the pre-flight check's sentences (§5.2), empty when all is well |
 | `host:activate` | dashboard, between games only | `{ code }` → also the cloud status |
-| `host:setWifiName` | dashboard | `{ wifiName }` (up to 32 characters, remembered) |
+| `host:internet` | dashboard | `{}` → also `level`, the bars for the laptop's reach to the cloud (0–4, or null if not measured). Not measured from the get-ready countdown until the question closes |
+| `net:ping` | phone | `{}`, every 5 s; the time to the reply gives the phone's bars (0–4). Browsers can't read radio strength |
+| `host:setWifiName` | dashboard | `{ wifiName, password?, open? }` (name up to 32 characters, remembered). The console also reads the laptop's Wi-Fi name when `host:exercises` is asked between games: a newly found network replaces the saved name; on the same network, or if none can be read, the saved name stays |
 | `host:configure` | dashboard | `{ settings }`: all session settings (§2.3) |
 | `host:start`, `host:next`, `host:skip`, `host:pause`, `host:resume`, `host:end`, `host:newGame` | dashboard | `{}` |
 | `host:moveParticipant` | dashboard | `{ participantId, groupIndex }` |
@@ -376,7 +378,7 @@ One Next.js app (App Router) on Vercel.
 | `/admin/exercises/[id]/results/[sessionId]/report` | Admin | The four reports for one game (§6.5), each with a CSV download at `…/report/[name]` |
 | `/admin/devices` | Admin | Activation codes, device profiles, rename, revoke |
 | `/admin/results` | Admin | Upload a results file |
-| `/admin/download` | Admin | Console downloads (the latest version in `console-versions.ts`; none before the first release) and pre-flight checklist |
+| `/admin/download` | Admin | Console downloads for the computer being used, the others folded away (the latest version in `console-versions.ts`; none before the first release) and pre-flight checklist |
 | `/api/console/*` | Device credential | §5 |
 | `/api/submit/[token]` | Submission token | Create and edit own submissions |
 | `/api/join/status` | Public | Live quiz info for `/join` |

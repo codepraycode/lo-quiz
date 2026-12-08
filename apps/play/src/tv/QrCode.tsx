@@ -2,7 +2,16 @@ import { useMemo } from "react";
 import { encode } from "uqr";
 
 /** A QR code drawn as one SVG path, dark on white so phone cameras read it easily. */
-export function QrCode({ value, size }: { value: string; size: number }) {
+export function QrCode({
+    value,
+    size,
+    label = value,
+}: {
+    value: string;
+    size: number;
+    /** Read aloud instead of the value, which may hold a password. */
+    label?: string;
+}) {
     const { modules, path } = useMemo(() => {
         const qr = encode(value, { border: 2 });
         const squares = qr.data.flatMap((row, y) =>
@@ -19,7 +28,7 @@ export function QrCode({ value, size }: { value: string; size: number }) {
             shapeRendering="crispEdges"
             className="rounded-3xl bg-white"
             role="img"
-            aria-label={value}
+            aria-label={label}
         >
             <path d={path} className="fill-night" />
         </svg>

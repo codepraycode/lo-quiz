@@ -40,6 +40,8 @@ const lobby = z.strictObject({
         .strictObject({
             url: text,
             wifiName: z.string(),
+            /** The text of a QR code that joins the Wi-Fi, if the host gave its password. */
+            wifiQr: z.string().optional(),
             pin: gamePinSchema.nullable(),
             site: text,
         })

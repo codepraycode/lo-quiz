@@ -10,6 +10,7 @@ import { createHeartbeat } from "./heartbeat";
 import { hostChannel } from "./host-channel";
 import { createHostPin } from "./host-pin";
 import { createImageLinks, type ImageLinks } from "./image-links";
+import type { InternetSignal } from "./internet";
 import { createPinLockout } from "./pin-lockout";
 import type { Preflight } from "./preflight";
 import {
@@ -21,6 +22,7 @@ import {
     type Submissions,
 } from "./store";
 import { createUploads } from "./uploads";
+import { wifiQr } from "./wifi";
 
 /** URL path → file on disk (inside the executable in a release). */
 export type Assets = ReadonlyMap<string, string>;
@@ -81,6 +83,8 @@ type Options = {
     resultsDir?: string;
     /** The start-up check's warnings, measured when asked. */
     preflight?: Preflight;
+    wifiName?: () => Promise<string | null>;
+    internet?: InternetSignal;
     version?: string;
     /** The cloud website's address, shown beside the game PIN: `loquiz.example.com`. */
     siteHost?: string;
@@ -115,6 +119,8 @@ export function createConsoleServer({
     oldGames = noOldGames,
     resultsDir = "",
     preflight = () => [],
+    wifiName = async () => null,
+    internet = async () => null,
     version = "0.0.0-dev",
     siteHost = "",
 }: Options = {}) {
@@ -133,7 +139,11 @@ export function createConsoleServer({
     });
 
     const downloads = createDownloads({ cloud, folder: downloadsDir });
-    const join = () => ({ url: joinUrl(), wifiName: settings.get("wifiName") ?? "" });
+    const join = () => ({
+        url: joinUrl(),
+        wifiName: settings.get("wifiName") ?? "",
+        wifiQr: wifiQr(settings),
+    });
     const site = (exerciseId: string) =>
         siteHost && cloud.deviceId() !== null && downloads.has(exerciseId) ? siteHost : null;
     const context = { game, images, join, site };
@@ -159,6 +169,8 @@ export function createConsoleServer({
         uploads,
         oldGames,
         preflight,
+        wifiName,
+        internet,
     });
 
     return { http, io, game };

@@ -5,6 +5,7 @@ import { Logos } from "../Logos";
 import { strings } from "../strings";
 import { useChannel } from "../useChannel";
 import { DashboardView } from "./DashboardView";
+import { InternetBars } from "./InternetBars";
 import { savePin } from "./pin-store";
 import { ResultsPanel } from "./ResultsPanel";
 import { Setup } from "./Setup";
@@ -62,7 +63,8 @@ export function Dashboard({ pin, onSignOut }: Props) {
                             <span className={EYEBROW_ON_STAGE}>{text.title}</span>
                         </h1>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                        {connected && <InternetBars send={send} />}
                         <a className={BUTTON} href="/tv" target="_blank" rel="noreferrer">
                             {text.openTv}
                         </a>

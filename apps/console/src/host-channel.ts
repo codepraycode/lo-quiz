@@ -21,9 +21,11 @@ import type { Action } from "./engine/types";
 import { hostView } from "./engine/views";
 import { listExercises, loadExercise } from "./exercises";
 import type { HostPin } from "./host-pin";
+import type { InternetSignal } from "./internet";
 import type { Preflight } from "./preflight";
 import type { OldGames, Settings } from "./store";
 import type { Uploads } from "./uploads";
+import { rememberWifi, wifiKey } from "./wifi";
 
 export type HostContext = Context & {
     pin: HostPin;
@@ -34,6 +36,9 @@ export type HostContext = Context & {
     uploads: Uploads;
     oldGames: OldGames;
     preflight: Preflight;
+    /** The name of the laptop's Wi-Fi, or null if it can't be read. */
+    wifiName: () => Promise<string | null>;
+    internet: InternetSignal;
 };
 
 export function hostState(context: Context): HostState {
@@ -99,11 +104,16 @@ export function hostChannel(namespace: Namespace, context: HostContext) {
             return { ok: true };
         });
 
-        on("host:exercises", async () => ({
-            ok: true,
-            exercises: [...(await downloads.list()), ...(await listExercises(exercisesDir))],
-            wifiName: settings.get("wifiName") ?? "",
-        }));
+        on("host:exercises", async () => {
+            // Asked for on the setup screen; the network is left alone during a game.
+            if (betweenGames() && rememberWifi(settings, await context.wifiName())) game.refresh();
+            return {
+                ok: true,
+                exercises: [...(await downloads.list()), ...(await listExercises(exercisesDir))],
+                wifiName: settings.get("wifiName") ?? "",
+                wifiQr: Boolean(settings.get("wifiKey")),
+            };
+        });
 
         on("host:openLobby", async ({ file, downloaded, settings: chosen }) => {
             const loaded = downloaded
@@ -166,8 +176,15 @@ export function hostChannel(namespace: Namespace, context: HostContext) {
             betweenGames() ? { ok: true, ...(await cloud.activate(code)) } : fail("wrong_state"),
         );
 
-        on("host:setWifiName", ({ wifiName }) => {
-            settings.set("wifiName", wifiName);
+        on("host:internet", async () => ({ ok: true, level: await context.internet() }));
+
+        on("host:setWifiName", (next) => {
+            const before = {
+                wifiName: settings.get("wifiName") ?? "",
+                key: settings.get("wifiKey") ?? "",
+            };
+            settings.set("wifiKey", wifiKey(before, next));
+            settings.set("wifiName", next.wifiName);
             game.refresh();
             return { ok: true };
         });

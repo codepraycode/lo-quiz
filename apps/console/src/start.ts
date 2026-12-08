@@ -5,10 +5,12 @@ import { loadConfig } from "./config";
 import { openDatabase } from "./database";
 import { collectDeviceProfile, fingerprint } from "./device-profile";
 import { createGame } from "./game";
+import { createInternetSignal } from "./internet";
 import { lanAddress } from "./join-address";
 import { choosePort, PORT_TRIES } from "./port";
 import { createPreflight } from "./preflight";
 import { type Assets, createConsoleServer } from "./server";
+import { readWifiName } from "./wifi";
 
 function openBrowser(url: string) {
     const command =
@@ -76,6 +78,11 @@ export async function start(options: Options = {}) {
         resultsDir: join(dataDir, "results"),
         preflight: createPreflight({ dataDir, wantedPort, port }),
         version,
+        wifiName: () => readWifiName(),
+        internet: createInternetSignal({
+            cloudUrl,
+            allowed: () => !["question_ready", "question_open"].includes(game.state().phase),
+        }),
         siteHost: new URL(cloudUrl).host,
     });
     const url = `http://localhost:${port}`;

@@ -31,6 +31,8 @@ export const playerMessages = {
     "player:resume": z.object({ sessionToken: typed.min(1) }),
     "group:choose": z.object({ groupIndex: index }),
     "answer:submit": z.object({ questionIndex: index, option: index }),
+    /** Only answered, so the phone can time the reply. */
+    "net:ping": nothing,
 } as const;
 
 export const hostMessages = {
@@ -68,7 +70,14 @@ export const hostMessages = {
     "host:preflight": nothing,
     /** Only between games, so a running one never waits on the internet. */
     "host:activate": z.object({ code: z.string().max(40) }),
-    "host:setWifiName": z.object({ wifiName: z.string().trim().max(32) }),
+    /** For the TV's joining code: a password, `open` for none, or `password: ""` to remove it. */
+    "host:setWifiName": z.object({
+        wifiName: z.string().trim().max(32),
+        password: z.string().max(63).optional(),
+        open: z.boolean().optional(),
+    }),
+    /** How well the laptop reaches the cloud. */
+    "host:internet": nothing,
     "host:configure": z.object({ settings: z.unknown() }),
     "host:start": nothing,
     "host:next": nothing,
@@ -114,7 +123,11 @@ export const exerciseFileSchema = z.union([
 export type ExerciseFile = z.infer<typeof exerciseFileSchema>;
 
 export const exercisesReplySchema = z.discriminatedUnion("ok", [
-    success.extend({ exercises: z.array(exerciseFileSchema), wifiName: z.string() }),
+    success.extend({
+        exercises: z.array(exerciseFileSchema),
+        wifiName: z.string(),
+        wifiQr: z.boolean(),
+    }),
     failure,
 ]);
 export type ExercisesReply = z.infer<typeof exercisesReplySchema>;
@@ -198,3 +211,11 @@ export const preflightReplySchema = z.discriminatedUnion("ok", [
     failure,
 ]);
 export type PreflightReply = z.infer<typeof preflightReplySchema>;
+
+/** The bars to show, or null if it hasn't been measured. */
+export const internetReplySchema = z.discriminatedUnion("ok", [
+    success.extend({
+        level: z.union([z.literal([0, 1, 2, 3, 4]), z.null()]),
+    }),
+    failure,
+]);

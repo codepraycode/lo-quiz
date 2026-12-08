@@ -15,7 +15,6 @@ import { z } from "zod";
 export const TYPE_NAMES: Record<QuestionType, string> = {
     multiple_choice: "Multiple choice",
     true_false: "True or false",
-    complete_verse: "Complete the verse",
     poll: "Poll (not scored)",
 };
 

@@ -1,17 +1,49 @@
 import { button, CARD } from "@lo-quiz/ui";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { A, Ul } from "@/components/legal/prose";
+import { OsLogo } from "@/components/OsLogo";
 import { requireAdmin } from "@/lib/admin";
-import { consoleDownloads } from "@/lib/console-downloads";
+import { consoleDownloads, systemOf } from "@/lib/console-downloads";
 import { CONSOLE_VERSIONS } from "@/lib/console-versions";
 
 export const metadata: Metadata = { title: "Download" };
+
+type File = NonNullable<ReturnType<typeof consoleDownloads>>["files"][number];
+
+function Downloads({ files }: { files: File[] }) {
+    return (
+        <ul className="flex flex-wrap gap-3">
+            {files.map((file) => (
+                <li key={file.id} className="w-full sm:w-64">
+                    <a
+                        href={file.url}
+                        className="flex h-full flex-col items-center gap-3 rounded-2xl border border-ink/10 bg-sand p-5 text-center transition hover:border-royal hover:shadow-card"
+                    >
+                        <OsLogo system={file.system} className="h-14 w-14 text-ink" />
+                        <span className="text-sm text-mist">
+                            <span className="block font-display text-lg font-bold text-ink">
+                                {file.label}
+                            </span>
+                            {file.detail}
+                        </span>
+                        <span className={`${button("primary")} w-full`}>Download</span>
+                    </a>
+                </li>
+            ))}
+        </ul>
+    );
+}
 
 export default async function DownloadPage() {
     await requireAdmin();
     const version = CONSOLE_VERSIONS.latest;
     const downloads = consoleDownloads(version);
+    const system = systemOf((await headers()).get("user-agent"));
+    const files = downloads?.files ?? [];
+    const mine = files.filter((file) => file.system === system);
+    const others = files.filter((file) => file.system !== system);
 
     return (
         <div className="space-y-6">
@@ -25,16 +57,21 @@ export default async function DownloadPage() {
                 {downloads ? (
                     <>
                         <h2 className="font-display text-xl font-bold">Version {version}</h2>
-                        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                            {downloads.files.map((file) => (
-                                <li key={file.id} className="space-y-1">
-                                    <a href={file.url} className={`${button("primary")} w-full`}>
-                                        {file.label}
-                                    </a>
-                                    <p className="text-center text-sm text-mist">{file.detail}</p>
-                                </li>
-                            ))}
-                        </ul>
+                        {mine.length > 0 ? (
+                            <>
+                                <Downloads files={mine} />
+                                <details>
+                                    <summary className="cursor-pointer font-semibold text-royal">
+                                        Other computers
+                                    </summary>
+                                    <div className="pt-3">
+                                        <Downloads files={others} />
+                                    </div>
+                                </details>
+                            </>
+                        ) : (
+                            <Downloads files={files} />
+                        )}
                         <p className="text-sm">
                             <A href={downloads.notes}>What changed in this version</A>
                         </p>

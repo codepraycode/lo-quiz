@@ -20,6 +20,7 @@ How to keep this file:
 
 ### Added
 
+- A proper "page not found" (404) page. On the website it keeps the Lo! Quiz look and offers the home page, joining a quiz, host sign in and the legal links. Inside the admin pages it keeps the header and tabs, with "All exercises" and "Go back", and covers a deleted exercise or a mistyped admin address. The host laptop's own address (for example a mistyped one on the phone) shows a small offline page with links to the quiz, host dashboard and TV.
 - Lo! Quiz is for people aged 18 and over. Students, before they can join a game, and teachers, before they can send a question, must tick "I am 18 years old or older", as well as the agreement. The privacy, terms and student pages now say under 18s should not take part (replacing the earlier parent-or-guardian route).
 - Admins can delete a played game's results from the cloud (exercise → Results → "Delete this game's results"). Every name, phone number, answer and score of that game is erased, and its transcripts and reports go with it. This answers a student's or parent's request to delete.
 - Bible passages are recognised wherever they are typed or shown: `1 cor 13:4-7`, `Ps 23` or `Jn 3:16` appear as a gold book chip with the tidy name (1 Corinthians 13:4–7, Psalm 23, John 3:16) on the TV lobby, the teachers' page and the admin pages, memory verses are set as quotations, and the forms show what was recognised as you type. What was typed is saved as it is.

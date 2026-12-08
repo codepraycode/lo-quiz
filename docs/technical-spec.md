@@ -257,6 +257,7 @@ Phones keep `sessionToken` in local storage and send `player:resume` on reconnec
 | `/tv` | The TV | 1920×1080 stage scaled to fit; screen kept awake. It only shows information: no buttons or other calls to action, and options are drawn as flat read-only lines. Full screen is the F key or a double click. |
 | `/host` | The host | Asks for the host PIN |
 | `/health` | Checking the console is up | `200 {"ok":true,"app":"lo-quiz"}`, open to any origin |
+| Any other address | A person who mistyped one | `404`. A browser (`Accept: text/html`) gets a small page with links to `/`, `/host` and `/tv`, with its own styles and nothing fetched from the internet; anything else gets plain `Not found` |
 
 Default port: **4747**.
 
@@ -380,6 +381,7 @@ One Next.js app (App Router) on Vercel.
 | `/api/submit/[token]` | Submission token | Create and edit own submissions |
 | `/api/join/status` | Public | Live quiz info for `/join` |
 | `/api/join/pin/[pin]` | Public | The live quizzes with that game PIN (§6.4) |
+| Any other address | Public | `404` page with the ways on (home, join, host sign in). Under `/admin` it keeps the admin header and tabs; a visitor not signed in is sent to sign in first. A deleted exercise gets the same page |
 
 ### 6.2 Access
 

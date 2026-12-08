@@ -10,6 +10,7 @@ import { createHeartbeat } from "./heartbeat";
 import { hostChannel } from "./host-channel";
 import { createHostPin } from "./host-pin";
 import { createImageLinks, type ImageLinks } from "./image-links";
+import { NOT_FOUND_PAGE } from "./not-found-page";
 import { createPinLockout } from "./pin-lockout";
 import type { Preflight } from "./preflight";
 import {
@@ -49,11 +50,17 @@ async function handleRequest(
     const assetPath = PAGE_ROUTES.has(path) ? "/index.html" : path;
     const file = images.pathFor(path) ?? assets.get(assetPath);
     if (!file) {
-        res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+        // A person who mistyped an address gets a page with the way back; anything else, plain words.
+        const person = (req.headers.accept ?? "").includes("text/html") && assets.size > 0;
+        res.writeHead(404, {
+            "Content-Type": person ? "text/html; charset=utf-8" : "text/plain; charset=utf-8",
+        });
         res.end(
-            assets.size === 0
-                ? "In development the screens are at http://localhost:5173"
-                : "Not found",
+            person
+                ? NOT_FOUND_PAGE
+                : assets.size === 0
+                  ? "In development the screens are at http://localhost:5173"
+                  : "Not found",
         );
         return;
     }

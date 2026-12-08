@@ -18,6 +18,8 @@ How to keep this file:
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-08
+
 The first release of Lo! Quiz, a live group quiz for Sunday School. A laptop runs the game on the
 room's Wi-Fi, students answer on their phones, and the TV shows the questions and group standings.
 

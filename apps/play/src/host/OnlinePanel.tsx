@@ -1,26 +1,27 @@
 import { onlineReplySchema } from "@lo-quiz/shared";
-import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { strings } from "../strings";
-import { BUTTON, FIELD, PANEL } from "./ui";
+import { BUTTON, PANEL } from "./ui";
 
 type Send = (event: string, payload?: object, waitMs?: number) => Promise<unknown>;
 
-/** Lets students outside the room join, through a link the host starts. Laptop only. */
+// Longer than the console waits for the tunnel.
+const WAIT_MS = 40_000;
+
+/** Lets people outside the room join, with one button. Shown on the laptop only. */
 export function OnlinePanel({ send }: { send: Send }) {
     // null until the console answers, which it does only to the laptop itself.
-    const [saved, setSaved] = useState<string | null>(null);
-    const [typed, setTyped] = useState("");
+    const [url, setUrl] = useState<string | null>(null);
     const [problem, setProblem] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
     const text = strings.dashboard;
 
     const ask = useCallback(
-        async (payload: { onlineUrl?: string }) => {
-            const reply = onlineReplySchema.safeParse(await send("host:online", payload, 12_000));
-            if (!reply.success || !reply.data.ok) return null;
-            setSaved(reply.data.onlineUrl);
+        async (payload: { on?: boolean }) => {
+            const reply = onlineReplySchema.safeParse(await send("host:online", payload, WAIT_MS));
+            if (!reply.success || !reply.data.ok) return;
+            setUrl(reply.data.onlineUrl);
             setProblem(reply.data.problem);
-            return reply.data;
         },
         [send],
     );
@@ -29,59 +30,27 @@ export function OnlinePanel({ send }: { send: Send }) {
         ask({});
     }, [ask]);
 
-    async function submit(event: FormEvent) {
-        event.preventDefault();
+    async function turn(on: boolean) {
         setBusy(true);
-        const reply = await ask({ onlineUrl: typed });
+        await ask({ on });
         setBusy(false);
-        if (reply && !reply.problem) setTyped("");
     }
 
-    if (saved === null) return null;
+    if (url === null) return null;
     return (
-        <section className={PANEL}>
-            <details>
-                <summary className="cursor-pointer font-display text-lg font-bold">
-                    {text.online}
-                    <span className="block break-all text-sm font-normal text-mist">
-                        {saved ? text.onlineOn(saved) : text.onlineOff}
-                    </span>
-                </summary>
-                <form className="space-y-3 pt-3" onSubmit={submit}>
-                    <p className="text-sm text-mist">{text.onlineHelp}</p>
-                    <label className="block space-y-1">
-                        <span className="text-sm text-mist">{text.onlineAddress}</span>
-                        <input
-                            className={FIELD}
-                            name="onlineUrl"
-                            type="url"
-                            autoComplete="off"
-                            maxLength={200}
-                            value={typed}
-                            onChange={(e) => setTyped(e.target.value)}
-                        />
-                    </label>
-                    <div className="flex gap-2">
-                        <button type="submit" className={BUTTON} disabled={busy || !typed.trim()}>
-                            {busy ? text.checking : text.save}
-                        </button>
-                        {saved && (
-                            <button
-                                type="button"
-                                className={BUTTON}
-                                onClick={() => ask({ onlineUrl: "" })}
-                            >
-                                {text.onlineStop}
-                            </button>
-                        )}
-                    </div>
-                    {problem && (
-                        <p role="alert" className="text-emberink">
-                            {problem}
-                        </p>
-                    )}
-                </form>
-            </details>
+        <section className={`${PANEL} space-y-3`}>
+            <h2 className="font-display text-lg font-bold">{text.online}</h2>
+            <p className="break-all text-sm text-mist">
+                {url ? text.onlineOn(url) : text.onlineOff}
+            </p>
+            <button type="button" className={BUTTON} disabled={busy} onClick={() => turn(!url)}>
+                {busy ? text.onlineStarting : url ? text.onlineStop : text.onlineStart}
+            </button>
+            {problem && (
+                <p role="alert" className="text-emberink">
+                    {problem}
+                </p>
+            )}
         </section>
     );
 }

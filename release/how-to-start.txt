@@ -31,6 +31,10 @@ RUN THE GAME (no internet needed)
 AFTER THE GAME
 13. Connect to the internet so the results are sent to the cloud.
 
+PEOPLE OUTSIDE THE ROOM (needs internet during the game)
+- Set a 6-digit PIN, press "Turn on online joining", and send them the website and
+  the game PIN. Keep "cloudflared" in the same folder as Lo! Quiz.
+
 IF SOMETHING GOES WRONG
 - A phone cannot open the page: check it is on the same Wi-Fi, not mobile data, and
   that the firewall allows Lo! Quiz. Some routers stop devices seeing each other;

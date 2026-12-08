@@ -136,7 +136,7 @@ The exercise is loaded from a file here, in the same format the cloud will send 
 | ✅ | M4-09 | Retry delays for uploads: growing from 5 s to 5 min (§5.4) | 🟢 Starter | — | `apps/console` |
 | ✅ | M4-10 | Results upload with cloud re-check and file fallback (§5.4) | 🔴 Advanced | M2-08, M4-07, M4-09 | console, web |
 | ✅ | M4-11 | Delete a session's names and phone numbers from the laptop once the cloud has its results, and add Delete old games (§7.2) | 🟡 Intermediate | M4-10 | `apps/console` |
-| ✅ | M4-13 | Online joining: the host's ngrok link, sent to the join page (§4.5) | 🟡 Intermediate | M4-08 | console, `apps/play` |
+| ✅ | M4-13 | Online joining: a Cloudflare tunnel with one button (§4.5) | 🟡 Intermediate | M4-08 | console, `apps/play` |
 | ✅ | M4-12 | Start-up pre-flight check: memory, disk, network and port warnings on the dashboard (§5.2) | 🟡 Intermediate | M4-05 | `apps/console` |
 
 ## M5 Results

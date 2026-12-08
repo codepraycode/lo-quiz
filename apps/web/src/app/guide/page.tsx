@@ -140,21 +140,13 @@ const SECTIONS: LegalSection[] = [
         body: (
             <>
                 <Ul>
-                    <li>
-                        Install ngrok on the laptop and sign in to it once, following ngrok's own
-                        instructions.
-                    </li>
                     <li>Set a host PIN of 6 digits.</li>
                     <li>
-                        Before opening the lobby, run "ngrok http 4747" and paste the https address
-                        it shows under "Online joining" on the dashboard opened on the laptop. If
-                        the dashboard says the game is on another port, use that number.
+                        On the dashboard opened on the laptop, press "Turn on online joining" and
+                        wait a few seconds.
                     </li>
-                    <li>
-                        Send people the website and the game PIN. They tap "Join online", and "Visit
-                        Site" if ngrok shows a warning.
-                    </li>
-                    <li>After the quiz, press "Turn off" and close ngrok.</li>
+                    <li>Send people the website and the game PIN. They tap "Join online".</li>
+                    <li>After the quiz, press "Turn off". Closing Lo! Quiz also turns it off.</li>
                 </Ul>
                 <Note>
                     <P>

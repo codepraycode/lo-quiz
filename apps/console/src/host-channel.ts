@@ -22,9 +22,9 @@ import { hostView } from "./engine/views";
 import { listExercises, loadExercise } from "./exercises";
 import type { HostPin } from "./host-pin";
 import type { InternetSignal } from "./internet";
-import { setOnlineUrl } from "./online";
 import type { Preflight } from "./preflight";
 import type { OldGames, Settings } from "./store";
+import type { Tunnel } from "./tunnel";
 import type { Uploads } from "./uploads";
 import { rememberWifi, wifiKey } from "./wifi";
 
@@ -40,6 +40,7 @@ export type HostContext = Context & {
     /** The name of the laptop's Wi-Fi, or null if it can't be read. */
     wifiName: () => Promise<string | null>;
     internet: InternetSignal;
+    tunnel: Tunnel;
 };
 
 export function hostState(context: Context): HostState {
@@ -98,6 +99,7 @@ export function hostChannel(namespace: Namespace, context: HostContext) {
         handle(socket, "host:setPin", hostMessages["host:setPin"], async (payload) => {
             if (!socket.data.onLaptop) return fail("laptop_only");
             await pin.set(payload.pin);
+            if (payload.pin.length < 6) context.tunnel.stop();
             // A new PIN signs every other dashboard out.
             for (const other of signedIn()) if (other !== socket) other.disconnect(true);
             socket.data.signedIn = true;
@@ -177,12 +179,25 @@ export function hostChannel(namespace: Namespace, context: HostContext) {
             betweenGames() ? { ok: true, ...(await cloud.activate(code)) } : fail("wrong_state"),
         );
 
-        on("host:online", async ({ onlineUrl }) => {
+        on("host:online", async ({ on: wanted }) => {
             if (!socket.data.onLaptop) return fail("laptop_only");
-            if (onlineUrl !== undefined && !betweenGames()) return fail("wrong_state");
-            const problem =
-                onlineUrl === undefined ? null : await setOnlineUrl(settings, onlineUrl);
-            return { ok: true, onlineUrl: settings.get("onlineUrl") ?? "", problem };
+            const { tunnel } = context;
+            let problem: string | null = null;
+            if (wanted === false) tunnel.stop();
+            if (wanted) {
+                // No network call once a question is coming or open.
+                if (["question_ready", "question_open"].includes(game.state().phase)) {
+                    return fail("wrong_state");
+                }
+                // The address reaches this dashboard too, so a short PIN isn't enough.
+                problem =
+                    settings.get("hostPinStrong") === "yes"
+                        ? await tunnel.start()
+                        : "First set a host PIN of 6 digits: sign out, then Set a new PIN.";
+            }
+            // The lobby and the join page carry the address.
+            if (wanted !== undefined) game.refresh();
+            return { ok: true, onlineUrl: tunnel.url() ?? "", problem };
         });
 
         on("host:internet", async () => ({ ok: true, level: await context.internet() }));

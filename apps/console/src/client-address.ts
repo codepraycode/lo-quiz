@@ -16,7 +16,7 @@ const isLocalName = (url: string) => {
 /**
  * `address` is for counting wrong PINs. `onLaptop` is true only if:
  * - the connection comes from the laptop, and so does everything it was forwarded for
- *   (ngrok and the development server connect from the laptop on behalf of others);
+ *   (the online tunnel and the development server connect from the laptop on behalf of others);
  * - the browser opened it as `localhost`, from a page on `localhost`, so another website
  *   open on the laptop can't reach in.
  */

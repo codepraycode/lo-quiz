@@ -21,7 +21,7 @@ function Downloads({ files }: { files: File[] }) {
                         href={file.url}
                         className="flex h-full flex-col items-center gap-3 rounded-2xl border border-ink/10 bg-sand p-5 text-center transition hover:border-royal hover:shadow-card"
                     >
-                        <OsLogo system={file.system} className="h-14 w-14 text-ink" />
+                        <OsLogo system={file.system} className="h-14 w-14" />
                         <span className="text-sm text-mist">
                             <span className="block font-display text-lg font-bold text-ink">
                                 {file.label}

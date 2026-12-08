@@ -179,7 +179,7 @@ Registration is accepted in `lobby`, and in any later state before `ended` if la
 
 ## 4. Messages between the engine and the screens
 
-Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **12**); a mismatch is refused with `protocol_mismatch`.
+Socket.IO over the local Wi-Fi (or the online tunnel). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **12**); a mismatch is refused with `protocol_mismatch`.
 
 ### 4.1 Channels
 
@@ -189,7 +189,7 @@ Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated w
 | `/screen` | TV (read-only) | `{ v }` |
 | `/host` | Game dashboard | `{ v, pin? }`. 5 wrong PINs from one address in a minute → locked for 60 s |
 
-**Host PIN.** It is set with `host:setPin`, accepted only from a browser on the laptop itself, opened as `localhost` (`laptop_only` otherwise). The laptop can set a new PIN at any time without the old one, which signs out every other dashboard. A browser on the laptop may connect without a PIN, but can do nothing except set one and gets no game state. Other devices are refused with `bad_pin`, `locked_out` or `pin_not_set`. Behind ngrok, wrong tries are counted for the address ngrok forwards.
+**Host PIN.** It is set with `host:setPin`, accepted only from a browser on the laptop itself, opened as `localhost` (`laptop_only` otherwise). The laptop can set a new PIN at any time without the old one, which signs out every other dashboard. A browser on the laptop may connect without a PIN, but can do nothing except set one and gets no game state. Other devices are refused with `bad_pin`, `locked_out` or `pin_not_set`. Through the online tunnel, wrong tries are counted for the address the tunnel forwards.
 
 On connecting, every client gets `sync:clock { serverNow }` (to correct countdowns for clock differences), then the current state for its audience.
 
@@ -231,7 +231,7 @@ A `state` message names its `screen`: `waiting`, `lobby`, `question_ready`, `que
 | `host:checkCloud` | dashboard, between games only (`wrong_state` otherwise) | `{}` → also the cloud status |
 | `host:preflight` | dashboard | `{}` → also `warnings`, the pre-flight check's sentences (§5.2), empty when all is well |
 | `host:activate` | dashboard, between games only | `{ code }` → also the cloud status |
-| `host:online` | dashboard on the laptop | `{ onlineUrl? }`; with it, sets online joining (`""` off), between games only (§4.5) → also `onlineUrl`, `problem` |
+| `host:online` | dashboard on the laptop | `{ on? }`; turns online joining on or off (§4.5), not on while a question is coming or open → also `onlineUrl` (empty while off), `problem` |
 | `host:internet` | dashboard | `{}` → also `level`, the bars for the laptop's reach to the cloud (0–4, or null if not measured). Not measured from the get-ready countdown until the question closes |
 | `net:ping` | phone | `{}`, every 5 s; the time to the reply gives the phone's bars (0–4). Browsers can't read radio strength |
 | `host:setWifiName` | dashboard | `{ wifiName, password?, open? }` (name up to 32 characters, remembered). The console also reads the laptop's Wi-Fi name when `host:exercises` is asked between games: a newly found network replaces the saved name; on the same network, or if none can be read, the saved name stays |
@@ -265,7 +265,7 @@ Default port: **4747**.
 
 ### 4.5 Online joining
 
-For people outside the room. The host runs ngrok on the laptop (`ngrok http 4747`) and pastes its address on the dashboard. The console keeps only an `https` address whose `/health` answers as Lo! Quiz, and only when the host PIN has 6 digits (the link exposes the host dashboard too; a shorter new PIN turns it off). The heartbeat sends it as `onlineUrl`, so the join page and the game PIN offer **Join online**. It stays until turned off. The game itself never depends on it.
+For people outside the room. The host presses **Turn on online joining** on the laptop's dashboard. The console runs `cloudflared`, shipped beside it, which opens a Cloudflare quick tunnel: a temporary public `https` address that forwards to the console. No account is needed, no port is opened and no router setting changed. It needs a 6-digit host PIN, as the address reaches the host dashboard too (a shorter new PIN turns it off). The heartbeat sends it as `onlineUrl`, so the join page and the game PIN offer **Join online**. It is off after a restart, and ends when the program does. The game itself never depends on it.
 
 
 ---
@@ -410,7 +410,7 @@ One Next.js app (App Router) on Vercel.
 ### 6.4 Join page
 
 - Polls `/api/join/status` every 5 seconds. A session is live if its last heartbeat is under 150 seconds old (none is sent during a question, which can last 120 seconds).
-- Live: title, Wi-Fi name, "Connect to the Wi-Fi *name* first", **Join** (link to the laptop's local address), and **Join online** (ngrok link) if present, with a note to tap "Visit Site" on ngrok's warning page.
+- Live: title, Wi-Fi name, "Connect to the Wi-Fi *name* first", **Join** (link to the laptop's local address), and **Join online** (the tunnel's address) if present.
 - The page doesn't test whether the phone can reach the laptop: browsers block an `https` page from calling an `http` address.
 - `GET /api/join/status` returns `{ quizzes: [{ title, wifiName, localUrl, onlineUrl? }] }` and nothing else.
 - The home page (`/`) has a game PIN box. It calls `GET /api/join/pin/{pin}`, which returns the same shape for the live quizzes whose PIN matches (usually one, possibly none), or `400` if the PIN can't be one. The student then sees the same card as on `/join`: the Wi-Fi to join first, and **Join**. The PIN never appears in either response.

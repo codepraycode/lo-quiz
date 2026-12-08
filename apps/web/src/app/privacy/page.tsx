@@ -286,9 +286,9 @@ const SECTIONS: LegalSection[] = [
                         is used on teachers' question links only if we switch it on because of spam.
                     </li>
                     <li>
-                        <strong>ngrok</strong>: only if the host turns on online joining. What
-                        people who join that way type and see then passes through ngrok to the
-                        laptop, during the game.
+                        <strong>Cloudflare Tunnel</strong>: only if the host turns on online
+                        joining. What people who join that way type and see then passes through
+                        Cloudflare to the laptop, during the game.
                     </li>
                 </Ul>
                 <P>

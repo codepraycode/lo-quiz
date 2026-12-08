@@ -20,8 +20,8 @@ How to keep this file:
 
 ### Added
 
-- People outside the room can join: start ngrok on the laptop, paste its address under **Online
-  joining**, and the website offers **Join online** to anyone with the game PIN.
+- People outside the room can join: press **Turn on online joining** on the laptop's dashboard, and
+  the website offers **Join online** to anyone with the game PIN. Nothing else to install.
 
 ### Changed
 

@@ -10,6 +10,7 @@ import { lanAddress } from "./join-address";
 import { choosePort, PORT_TRIES } from "./port";
 import { createPreflight } from "./preflight";
 import { type Assets, createConsoleServer } from "./server";
+import { createTunnel, findCloudflared } from "./tunnel";
 import { readWifiName } from "./wifi";
 
 function openBrowser(url: string) {
@@ -65,7 +66,14 @@ export async function start(options: Options = {}) {
         profile: () => collectDeviceProfile({ dataDir, consoleVersion: version }),
         fingerprint,
     });
+    const tunnel = createTunnel({ command: findCloudflared(), port });
+    // The public address must not outlive the program.
+    process.on("exit", tunnel.stop);
+    for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
+        process.on(signal, () => process.exit(0));
+    }
     const { http } = createConsoleServer({
+        tunnel,
         assets: options.assets,
         game,
         joinUrl,

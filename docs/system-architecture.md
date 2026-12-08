@@ -34,7 +34,7 @@ flowchart TB
     tv["TV or projector"]
     router["Church Wi-Fi router"]
     gh["GitHub Releases<br/>console downloads"]
-    ngrok["ngrok<br/>optional online link"]
+    cf["Cloudflare Tunnel<br/>optional online link"]
 
     teacher -- "submits questions" --> cloud
     admin -- "prepares exercises,<br/>downloads transcripts" --> cloud
@@ -82,7 +82,7 @@ flowchart LR
         engine["Game engine<br/>state machine"]
         sqlite[("SQLite")]
         bridge["Cloud bridge"]
-        tunnel["ngrok tunnel<br/>(optional)"]
+        tunnel["cloudflared<br/>(optional)"]
         http --- hub --- engine
         engine --> sqlite
         bridge --> sqlite
@@ -134,7 +134,7 @@ flowchart LR
     subgraph Internet["Internet"]
         vercel["Vercel<br/>Next.js app"]
         supabase["Supabase"]
-        ngrok["ngrok"]
+        cf["Cloudflare Tunnel"]
         outside["Phones outside the hall"]
     end
 
@@ -142,7 +142,7 @@ flowchart LR
     hostphone -- "HTTP + WebSocket (PIN)" --> laptop
     laptop -- "HTTPS (before and after the game)" --> vercel
     vercel --> supabase
-    outside -- "HTTPS" --> ngrok -- "tunnel" --> laptop
+    outside -- "HTTPS" --> cf -- "tunnel" --> laptop
 ```
 
 | Connection | Protocol | When |
@@ -150,7 +150,7 @@ flowchart LR
 | Phones, TV, dashboard → laptop | HTTP + WebSocket (Socket.IO) on port 4747 | During the session |
 | Laptop → cloud | HTTPS requests | Activation, status check, exercise download, live status every 5 s (not during a question), results upload |
 | Join page → laptop | A plain link only; no background requests | When a student taps Join |
-| Phones outside → laptop | HTTPS through ngrok | Only if the host enables online joining |
+| Phones outside → laptop | HTTPS through a Cloudflare tunnel | Only if the host enables online joining |
 | Laptop → TV | HDMI as an extended display | During the session |
 
 ## 5. Key flows
@@ -314,7 +314,7 @@ sequenceDiagram
 | The laptop dies completely | Restart the exercise on another activated laptop, including registration. |
 | Results can't reach the cloud | Retried automatically; or saved as a file for an admin to upload. |
 | A laptop is lost or misused | An admin revokes it; downloads and uploads are refused. |
-| Wi-Fi is full | Overflow students join online through ngrok on their own data. |
+| Wi-Fi is full | Overflow students join online through the tunnel on their own data. |
 
 ## 8. The parts at a glance
 

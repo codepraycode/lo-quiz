@@ -21,6 +21,7 @@ import {
     type Settings,
     type Submissions,
 } from "./store";
+import { createTunnel, type Tunnel } from "./tunnel";
 import { createUploads } from "./uploads";
 import { wifiQr } from "./wifi";
 
@@ -85,6 +86,7 @@ type Options = {
     preflight?: Preflight;
     wifiName?: () => Promise<string | null>;
     internet?: InternetSignal;
+    tunnel?: Tunnel;
     version?: string;
     /** The cloud website's address, shown beside the game PIN: `loquiz.example.com`. */
     siteHost?: string;
@@ -121,6 +123,7 @@ export function createConsoleServer({
     preflight = () => [],
     wifiName = async () => null,
     internet = async () => null,
+    tunnel = createTunnel({ command: null, port: 0 }),
     version = "0.0.0-dev",
     siteHost = "",
 }: Options = {}) {
@@ -143,7 +146,7 @@ export function createConsoleServer({
         url: joinUrl(),
         wifiName: settings.get("wifiName") ?? "",
         wifiQr: wifiQr(settings),
-        onlineUrl: settings.get("onlineUrl") || undefined,
+        onlineUrl: tunnel.url() ?? undefined,
     });
     const site = (exerciseId: string) =>
         siteHost && cloud.deviceId() !== null && downloads.has(exerciseId) ? siteHost : null;
@@ -172,6 +175,7 @@ export function createConsoleServer({
         preflight,
         wifiName,
         internet,
+        tunnel,
     });
 
     return { http, io, game };

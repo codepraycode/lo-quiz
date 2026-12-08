@@ -14,7 +14,7 @@ describe("who is connecting", () => {
         expect(phone).toEqual({ address: "192.168.1.50", onLaptop: false });
     });
 
-    test("someone relayed by ngrok or the dev server is not", () => {
+    test("someone relayed by the tunnel or the dev server is not", () => {
         expect(from("127.0.0.1", { "x-forwarded-for": "102.89.1.2" })).toEqual({
             address: "102.89.1.2",
             onLaptop: false,
@@ -33,6 +33,8 @@ describe("who is connecting", () => {
         { origin: "null" },
         // A web address made to point at the laptop.
         { host: "evil.example:4747" },
+        // Someone using the online tunnel, even if no forwarding header arrived.
+        { host: "quiet-river.trycloudflare.com" },
     ])("another website in the laptop's browser is not: %p", (headers) => {
         expect(from("127.0.0.1", headers).onLaptop).toBe(false);
     });

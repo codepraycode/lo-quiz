@@ -103,10 +103,9 @@ export const strings = {
         internet: "Internet",
         online: "Online joining",
         onlineOff: "Off. Only people on this Wi-Fi can join.",
-        onlineOn: (url: string) => `On, through ${url}`,
-        onlineHelp:
-            "For people outside the room. On this laptop run: ngrok http 4747. Paste the https address it shows. It needs an activated laptop, a downloaded exercise, internet during the game and a 6-digit host PIN.",
-        onlineAddress: "ngrok address",
+        onlineOn: (url: string) => `On. People outside the room can join at ${url}`,
+        onlineStart: "Turn on online joining",
+        onlineStarting: "Please wait…",
         onlineStop: "Turn off",
         save: "Save",
         preflightHeading: "Before you start",

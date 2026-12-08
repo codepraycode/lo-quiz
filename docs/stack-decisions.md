@@ -96,10 +96,10 @@ Passed on: React Router v7 framework mode, Vite SPA with a separate API, separat
 | Live status | The page checks the cloud app every 5 seconds | Simple and cheap; nothing in the database is exposed directly |
 | Church Wi-Fi detection | Best-effort check of the laptop; Join button always shown, with a Wi-Fi hint if the check fails | Never strands a student; browser restrictions can't break joining |
 | Web address | Free Vercel address now (e.g. `loquiz.vercel.app/join`); custom domain optional later | Free and works today |
-| ngrok warning page | The join page tells students to tap "Visit Site" on ngrok's warning | Free plan's interstitial can't be removed; online joining is for a few people |
+| Online joining (changed 8 Dec 2026, was ngrok) | Cloudflare quick tunnel: `cloudflared` shipped in the console's zip, turned on with one button | No account, token or terminal for the host; its Apache-2.0 licence allows shipping it; no uptime promise, acceptable as the room plays over Wi-Fi |
 | What's public | Only a live quiz's title, Wi-Fi name and join links | No names, numbers or scores; Wi-Fi password stays in the room |
 
-Passed on: Supabase Realtime push, strict Wi-Fi detection, custom domain now, paid ngrok.
+Passed on: Supabase Realtime push, strict Wi-Fi detection, custom domain now, ngrok (an account on every laptop), opening a router port (fails on mobile networks, unencrypted).
 
 ## 7. Question submission (cloud) — decided 6 Dec 2026
 

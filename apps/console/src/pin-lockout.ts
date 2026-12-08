@@ -12,7 +12,7 @@ export function createPinLockout() {
 
         /** Call for a wrong PIN, and only while not locked. */
         recordWrong(address: string, now: number) {
-            // A correct PIN doesn't clear these: people can share one address (through ngrok).
+            // A correct PIN doesn't clear these: people can share one address (through the online tunnel).
             const recent = (wrong.get(address) ?? []).filter(
                 (at) => now - at < PIN_LOCKOUT.windowMs,
             );

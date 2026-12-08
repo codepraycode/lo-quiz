@@ -243,14 +243,13 @@ A red check blocks merging. Click into the failed step to see why. It is usually
 Vercel deploys `apps/web` automatically: previews for PRs, production when `main` changes. No manual step.
 
 ### Console releases (`release.yml`)
-Before tagging, the maintainer sets `latest` in `apps/web/src/lib/console-versions.ts` to the new version, and renames "Unreleased" in `CHANGELOG.md` to the version and date. The release notes come from that section, and the workflow fails without it. The dashboard's Download page links to `latest`, so push the tag straight after that commit: until the release is published, the links don't work.
-
-Releases happen when the maintainer pushes a version tag:
+The maintainer releases with one command, from `main`:
 
 ```bash
-git tag v0.3.0
-git push origin v0.3.0
+bun run release          # suggests the next version; or: bun run release 0.3.0
 ```
+
+It asks before committing any waiting work, runs `bun run check`, shows the release notes (the "Unreleased" section of `CHANGELOG.md`, which you can edit there and then) and asks before publishing. On yes it dates that section, sets `latest` in `apps/web/src/lib/console-versions.ts`, commits, tags `v0.3.0` and pushes. The dashboard's Download page links to `latest`, so its links work once the workflow has finished.
 
 The workflow then:
 1. Builds `apps/play` and embeds it.

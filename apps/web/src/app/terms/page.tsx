@@ -23,8 +23,8 @@ const SECTIONS: LegalSection[] = [
                 <P>
                     These terms are the rules for using Lo! Quiz, a live group quiz for the RCCG
                     YAYA Sunday School, made by volunteers (the Lo! Quiz team, written here as
-                    "we"). When you tick the agreement before joining a quiz, send in a question, or
-                    sign in to the admin dashboard, you agree to them.
+                    "we"). When you tick the agreement before joining or hosting a quiz, send in a
+                    question, or sign in to the admin dashboard, you agree to them.
                 </P>
                 <P>
                     If you do not agree, please do not use Lo! Quiz. Joining a quiz is always your

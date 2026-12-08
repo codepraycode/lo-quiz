@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { strings } from "../strings";
 import { CloudExercises } from "./CloudExercises";
 import { CloudPanel } from "./CloudPanel";
+import { HostAgreement } from "./HostAgreement";
 import { OldGamesPanel } from "./OldGamesPanel";
 import { PreflightPanel } from "./PreflightPanel";
 import { ResultsPanel } from "./ResultsPanel";
@@ -21,6 +22,7 @@ export function Setup({ send, run, busy }: Props) {
     const [wifiName, setWifiName] = useState("");
     const [stamp, setStamp] = useState(0);
     const [seen, setSeen] = useState(0);
+    const [agreed, setAgreed] = useState(false);
     const text = strings.dashboard;
 
     const load = useCallback(async () => {
@@ -64,6 +66,7 @@ export function Setup({ send, run, busy }: Props) {
                             {text.noExercises} {text.noExercisesHelp}
                         </p>
                     )}
+                    <HostAgreement agreed={agreed} onChange={setAgreed} />
                     <ul className="space-y-2">
                         {exercises?.map((exercise) => (
                             <li
@@ -97,7 +100,7 @@ export function Setup({ send, run, busy }: Props) {
                                     <button
                                         type="button"
                                         className={`${PRIMARY} shrink-0`}
-                                        disabled={busy}
+                                        disabled={busy || !agreed}
                                         // Default settings: they are changed in the lobby, where the
                                         // exercise's group limits are known.
                                         onClick={() =>

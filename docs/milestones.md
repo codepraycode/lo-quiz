@@ -39,10 +39,10 @@ Everything these need is finished.
 | --- | --- | --- |
 | M0 | [Foundations](#m0-foundations) | ✅ done |
 | M1 | [Game engine](#m1-game-engine) | ✅ done |
-| M2 | [Play in a room](#m2-play-in-a-room) | ⏭️ next |
-| M3 | [Prepare questions](#m3-prepare-questions) | ⬜ later |
-| M4 | [Laptop meets cloud](#m4-laptop-meets-cloud) | ⬜ later |
-| M5 | [Results](#m5-results) | ⬜ later |
+| M2 | [Play in a room](#m2-play-in-a-room) | ⏭️ next: hall Wi-Fi test |
+| M3 | [Prepare questions](#m3-prepare-questions) | ✅ done |
+| M4 | [Laptop meets cloud](#m4-laptop-meets-cloud) | ✅ done |
+| M5 | [Results](#m5-results) | ✅ done |
 | M6 | [First Sunday](#m6-first-sunday) | ⬜ later |
 
 Starter tasks from later milestones are open early because they are isolated: finishing them
@@ -159,7 +159,8 @@ The exercise is loaded from a file here, in the same format the cloud will send 
 | ✅ | M6-01 | Load test with 150 simulated phones (§8) | 🟡 Intermediate | M2-06 | `scripts/` |
 | ⬜ | M6-02 | Check on older phones: Android 8 and iOS 15 | 🟢 Starter | M2-09 | real phones |
 | ⬜ | M6-03 | First tagged release, tried on Windows and macOS (maintainer) | 🟡 Intermediate | M4-10 | release |
-| ⬜ | M6-04 | Trial run in the hall | 🟡 Intermediate | M5-03, M6-01, M6-02, M6-03 | the hall |
+| ⬜ | M6-04 | Trial run in the hall | 🟡 Intermediate | M5-03, M6-01, M6-02, M6-03, M6-05 | the hall |
+| ✅ | M6-05 | Download page, host guide and host agreement (§4.4, §6.1) | 🟡 Intermediate | M4-10 | web, `apps/play` |
 
 ## Later
 

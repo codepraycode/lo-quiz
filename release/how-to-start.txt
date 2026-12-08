@@ -3,6 +3,7 @@ Lo! Quiz: how to start
 IMPORTANT (Windows): when Windows Firewall asks on the first run, allow Lo! Quiz on
 PRIVATE networks. Without this, students' phones cannot reach the laptop.
 
+OPEN IT
 1. Unzip this folder.
 2. Open "lo-quiz".
    The program is not signed yet, so your computer may warn you the first time:
@@ -12,4 +13,28 @@ PRIVATE networks. Without this, students' phones cannot reach the laptop.
 3. A small window says Lo! Quiz is running. Keep it open.
 4. The game dashboard opens in your browser.
 
-If your antivirus blocks the program, please report it to the project lead.
+SET UP ONCE (needs internet)
+5. Choose "Set a new PIN".
+6. Open "Cloud", type the activation code from an admin, and press "Activate".
+
+BEFORE EACH QUIZ
+7. With internet, press "Download" (or "Update") beside the exercise.
+8. Connect to the room's Wi-Fi, type its name and press "Save".
+
+RUN THE GAME (no internet needed)
+9.  Tick the host's agreement, then press "Open lobby".
+10. Press "Open TV screen", move it to the TV and press F for full screen.
+11. Students join the same Wi-Fi and scan the code on the TV.
+12. Press "Start the quiz".
+
+AFTER THE GAME
+13. Connect to the internet so the results are sent to the cloud.
+
+IF SOMETHING GOES WRONG
+- A phone cannot open the page: check it is on the same Wi-Fi, not mobile data, and
+  that the firewall allows Lo! Quiz. Some routers stop devices seeing each other;
+  try a phone's hotspot as the network.
+- The program or laptop stops: open it again. The game comes back paused; press "Resume".
+- Your antivirus blocks the program: please report it to the project lead.
+
+The full host guide: https://loquiz-web.vercel.app/guide

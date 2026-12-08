@@ -13,13 +13,15 @@ type Props = {
     /** One or two lines under the title: what the page is for. */
     summary: string;
     sections: LegalSection[];
+    /** Shows when the legal wording last changed. Off for pages that aren't legal ones. */
+    dated?: boolean;
 };
 
 /**
- * The frame every legal page shares: the header, a list of what is on the page (a panel that
+ * The frame every legal page (and the host guide) shares: the header, a list of what is on the page (a panel that
  * opens on a phone, and stays beside the text on a laptop), the sections, and the foot links.
  */
-export function LegalPage({ eyebrow, title, summary, sections }: Props) {
+export function LegalPage({ eyebrow, title, summary, sections, dated = true }: Props) {
     return (
         <div className="min-h-screen bg-wash">
             <header className="rounded-b-[2rem] bg-dawn text-white shadow-raised">
@@ -34,10 +36,12 @@ export function LegalPage({ eyebrow, title, summary, sections }: Props) {
                             {title}
                         </h1>
                         <p className="text-lg text-white/80">{summary}</p>
-                        <p className="text-sm text-white/70">
-                            Last updated{" "}
-                            <time dateTime={LEGAL_UPDATED.iso}>{LEGAL_UPDATED.text}</time>
-                        </p>
+                        {dated && (
+                            <p className="text-sm text-white/70">
+                                Last updated{" "}
+                                <time dateTime={LEGAL_UPDATED.iso}>{LEGAL_UPDATED.text}</time>
+                            </p>
+                        )}
                     </div>
                 </div>
             </header>

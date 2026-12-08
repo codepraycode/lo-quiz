@@ -33,7 +33,7 @@ sudo ufw delete allow 4747/tcp   # afterwards
 The dashboard opens in your browser.
 
 1. Choose **Set a new PIN**.
-2. Type the Wi-Fi name, **Save**, then **Open lobby**.
+2. Type the Wi-Fi name and **Save**. Tick the host's agreement, then **Open lobby**.
 3. Click **Open TV screen**, move that window to the TV and press **Full screen**.
 4. Put the phones on the same Wi-Fi and scan the QR code.
 5. Press **Start the quiz**. The sample has four questions.

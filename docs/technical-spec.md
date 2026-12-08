@@ -255,7 +255,7 @@ Phones keep `sessionToken` in local storage and send `player:resume` on reconnec
 | --- | --- | --- |
 | `/` | Students | Under 150 KB on first load; build target Chrome 87, Safari 15, iOS 15 |
 | `/tv` | The TV | 1920×1080 stage scaled to fit; screen kept awake. It only shows information: no buttons or other calls to action, and options are drawn as flat read-only lines. Full screen is the F key or a double click. |
-| `/host` | The host | Asks for the host PIN |
+| `/host` | The host | Asks for the host PIN. **Open lobby** stays off until the host ticks the agreement to the terms (checked in the browser only; nothing is sent or saved) |
 | `/health` | Checking the console is up | `200 {"ok":true,"app":"lo-quiz"}`, open to any origin |
 
 Default port: **4747**.
@@ -367,6 +367,7 @@ One Next.js app (App Router) on Vercel.
 | `/join` | Public | Live quiz status, Wi-Fi name, Join and Join online buttons |
 | `/submit/[token]` | Anyone with the link | Teachers' question submission |
 | `/privacy`, `/privacy/students`, `/terms`, `/cookies` | Public | Privacy policy, the same in plain words for students and parents, terms of use, and cookies and browser storage. See [Privacy and data](privacy-and-data.md) |
+| `/guide` | Public | Host guide: setting up the laptop and running a game |
 | `/admin/login` | Public | Admin sign-in |
 | `/admin` | Admin | Exercises |
 | `/admin/exercises/[id]` | Admin | Details, submission link, question editor (with an optional picture, sent as in §6.3), review and ordering, mark ready (needs the church name) |
@@ -375,7 +376,7 @@ One Next.js app (App Router) on Vercel.
 | `/admin/exercises/[id]/results/[sessionId]/report` | Admin | The four reports for one game (§6.5), each with a CSV download at `…/report/[name]` |
 | `/admin/devices` | Admin | Activation codes, device profiles, rename, revoke |
 | `/admin/results` | Admin | Upload a results file |
-| `/admin/download` | Admin | Console downloads and pre-flight checklist |
+| `/admin/download` | Admin | Console downloads (the latest version in `console-versions.ts`; none before the first release) and pre-flight checklist |
 | `/api/console/*` | Device credential | §5 |
 | `/api/submit/[token]` | Submission token | Create and edit own submissions |
 | `/api/join/status` | Public | Live quiz info for `/join` |

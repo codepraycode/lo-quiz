@@ -130,7 +130,7 @@ Changing settings during a session:
 | Between questions, answer shown | Correct option, how many chose each option, each group's score for the question, standings (each group's share of the top score, places gained or lost, who leads and by how much) | Right or wrong (own answer only); group's position | Same |
 | Between questions, stats only | How many chose each option (no correct marking), each group's score, standings (as above) | "Answer received"; group's position | Same + correct answer |
 | Paused | "Paused" over the last screen | "Paused" | Resume control |
-| Ended | Lo! Quiz and the logos, final standings and top-three podium | Group's final position | Results upload status |
+| Ended | Lo! Quiz and the logos, a card for every group in finishing order, each with its place and total | Group's final position | Results upload status |
 
 ### 2.9 Exercise details
 

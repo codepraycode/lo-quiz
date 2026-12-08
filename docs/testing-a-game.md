@@ -53,7 +53,7 @@ With no spare phones, open the join address in private windows, one for each stu
 | Press `Ctrl+C` during a game, then run `./dist/lo-quiz` again | The game returns paused; press **Resume** |
 | Set "After each question show" to statistics only | No correct answer on the TV or phones |
 | Lock a phone for a minute, then unlock it | It catches up with the current screen |
-| Play to the end | A podium on the TV; each phone shows its group's place |
+| Play to the end | Group cards on the TV in finishing order; each phone shows its group's place |
 
 ## 4. Load test with simulated phones
 

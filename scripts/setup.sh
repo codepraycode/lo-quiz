@@ -28,7 +28,7 @@ cat <<'NEXT'
 Next (details in README.md, "Quick start"):
   1. Fill in apps/web/.env.local with your Supabase project's keys
   2. bunx supabase login               (once per computer)
-  3. bun run db:push --include-seed    (first time only)
+  3. bun run db:push
   4. bun run admin:create
   5. bun run dev
 NEXT

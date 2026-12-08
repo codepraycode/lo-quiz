@@ -18,6 +18,15 @@ How to keep this file:
 
 ## [Unreleased]
 
+### Changed
+
+- The final screen shows every group as a card, in finishing order with its place and score, instead
+  of the three-step podium.
+
+### Fixed
+
+- The Wi-Fi joining code now works when the password or network name contains a backslash.
+
 ## [0.1.1] - 2026-12-08
 
 ### Added

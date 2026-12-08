@@ -76,7 +76,12 @@ export const strings = {
     thisQuestion: "Now",
     total: "Total",
     finalResults: "Final results",
-    tied: (n: number) => `${n} groups tied`,
+    /** A finishing place: 1st, 2nd, 3rd, 4th… */
+    rank: (n: number) => {
+        const teens = n % 100 >= 11 && n % 100 <= 13;
+        const ending = teens ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th");
+        return `${n}${ending}`;
+    },
 
     dashboard: {
         title: "Host",

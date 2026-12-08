@@ -324,7 +324,7 @@ sequenceDiagram
 | --- | --- | --- |
 | Game engine | Runs the game; applies the rules; talks to all screens; saves progress; finds the address, Wi-Fi name and QR | TypeScript on Bun (single executable), Socket.IO, hand-written state machine, SQLite |
 | Game dashboard | Activation, exercise choice, settings, lobby management, game controls, hidden answers, results status | React + Vite (`/host`), Tailwind + shadcn/ui, host PIN |
-| TV screen | Lobby, questions, countdown, stats, standings, podium | React (`/tv`), fixed 1920×1080 stage, Motion, bundled fonts |
+| TV screen | Lobby, questions, countdown, stats, standings, final group cards | React (`/tv`), fixed 1920×1080 stage, Motion, bundled fonts |
 | Player screen | Join, group, one-tap answers, private result, group position | React (`/`), under 150 KB, no PWA |
 
 ### Cloud

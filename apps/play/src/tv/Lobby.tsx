@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { Fragment, type ReactNode } from "react";
 import { strings } from "../strings";
 import { HostLogos, Wordmark } from "./Brand";
+import { cardLayout } from "./cards";
 import { QrCode } from "./QrCode";
 
 type State = Extract<TvState, { screen: "lobby" }>;
@@ -36,15 +37,6 @@ function WifiIcon() {
     );
 }
 
-/** Cards get smaller as groups are added, so up to 20 fit. */
-function layout(count: number) {
-    if (count <= 4) return { cols: "grid-cols-2", count: "text-[104px]", name: "text-[40px]" };
-    if (count <= 6) return { cols: "grid-cols-3", count: "text-[88px]", name: "text-[36px]" };
-    if (count <= 9) return { cols: "grid-cols-3", count: "text-[72px]", name: "text-[34px]" };
-    if (count <= 12) return { cols: "grid-cols-4", count: "text-[64px]", name: "text-[30px]" };
-    return { cols: "grid-cols-5", count: "text-[52px]", name: "text-[26px]" };
-}
-
 export function Lobby({ state }: { state: State }) {
     const { exercise, branding, join, groups, registered } = state;
     // The Bible passage is shown as a reference chip; the rest is plain words.
@@ -55,7 +47,7 @@ export function Lobby({ state }: { state: State }) {
         longDate(exercise.date),
     ].filter(Boolean);
     const most = Math.max(1, ...groups.map((group) => group.members));
-    const size = layout(groups.length);
+    const size = cardLayout(groups.length);
 
     return (
         <div className="flex h-full flex-col gap-8 p-14">

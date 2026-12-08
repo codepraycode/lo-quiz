@@ -20,7 +20,7 @@ export function signalLevel(ms: number | null, path: keyof typeof SIGNAL_LIMITS)
     return ms <= fair ? 2 : 1;
 }
 
-const escapeWifi = (value: string) => value.replace(/([\;,:"])/g, "\\$1");
+const escapeWifi = (value: string) => value.replace(/([\\;,:"])/g, "\\$1");
 
 /** What a phone camera reads to join a network. A null password means an open network. */
 export function wifiQrText(name: string, password: string | null): string {

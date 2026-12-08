@@ -18,6 +18,11 @@ How to keep this file:
 
 ## [Unreleased]
 
+### Added
+
+- People outside the room can join: start ngrok on the laptop, paste its address under **Online
+  joining**, and the website offers **Join online** to anyone with the game PIN.
+
 ### Changed
 
 - The final screen shows every group as a card, in finishing order with its place and score, instead

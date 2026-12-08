@@ -5,6 +5,7 @@ import { CloudExercises } from "./CloudExercises";
 import { CloudPanel } from "./CloudPanel";
 import { HostAgreement } from "./HostAgreement";
 import { OldGamesPanel } from "./OldGamesPanel";
+import { OnlinePanel } from "./OnlinePanel";
 import { PreflightPanel } from "./PreflightPanel";
 import { ResultsPanel } from "./ResultsPanel";
 import { BUTTON, PANEL, PRIMARY, type Run } from "./ui";
@@ -137,6 +138,7 @@ export function Setup({ send, run, busy }: Props) {
             <div className="space-y-4">
                 <CloudExercises send={send} stamp={stamp} onListed={listed} />
                 <CloudPanel send={send} seen={seen} onChange={refresh} />
+                <OnlinePanel send={send} />
                 <OldGamesPanel send={send} />
             </div>
         </div>

@@ -135,6 +135,37 @@ const SECTIONS: LegalSection[] = [
         ),
     },
     {
+        id: "online",
+        title: "People outside the room",
+        body: (
+            <>
+                <Ul>
+                    <li>
+                        Install ngrok on the laptop and sign in to it once, following ngrok's own
+                        instructions.
+                    </li>
+                    <li>Set a host PIN of 6 digits.</li>
+                    <li>
+                        Before opening the lobby, run "ngrok http 4747" and paste the https address
+                        it shows under "Online joining" on the dashboard opened on the laptop. If
+                        the dashboard says the game is on another port, use that number.
+                    </li>
+                    <li>
+                        Send people the website and the game PIN. They tap "Join online", and "Visit
+                        Site" if ngrok shows a warning.
+                    </li>
+                    <li>After the quiz, press "Turn off" and close ngrok.</li>
+                </Ul>
+                <Note>
+                    <P>
+                        This needs an activated laptop, a downloaded exercise and internet during
+                        the game. If the internet drops, the room carries on over Wi-Fi.
+                    </P>
+                </Note>
+            </>
+        ),
+    },
+    {
         id: "after",
         title: "After the game",
         body: (

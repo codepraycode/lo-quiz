@@ -101,6 +101,13 @@ export const strings = {
         wifiQrOn: "The TV shows a code that joins this Wi-Fi.",
         wifiQrRemove: "Remove the code",
         internet: "Internet",
+        online: "Online joining",
+        onlineOff: "Off. Only people on this Wi-Fi can join.",
+        onlineOn: (url: string) => `On, through ${url}`,
+        onlineHelp:
+            "For people outside the room. On this laptop run: ngrok http 4747. Paste the https address it shows. It needs an activated laptop, a downloaded exercise, internet during the game and a 6-digit host PIN.",
+        onlineAddress: "ngrok address",
+        onlineStop: "Turn off",
         save: "Save",
         preflightHeading: "Before you start",
         cloud: "Cloud",

@@ -285,6 +285,11 @@ const SECTIONS: LegalSection[] = [
                         <strong>Cloudflare Turnstile</strong>: a check that a visitor is human. It
                         is used on teachers' question links only if we switch it on because of spam.
                     </li>
+                    <li>
+                        <strong>ngrok</strong>: only if the host turns on online joining. What
+                        people who join that way type and see then passes through ngrok to the
+                        laptop, during the game.
+                    </li>
                 </Ul>
                 <P>
                     These companies' computers may be outside Nigeria, so your details may be

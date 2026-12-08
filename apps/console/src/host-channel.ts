@@ -22,6 +22,7 @@ import { hostView } from "./engine/views";
 import { listExercises, loadExercise } from "./exercises";
 import type { HostPin } from "./host-pin";
 import type { InternetSignal } from "./internet";
+import { setOnlineUrl } from "./online";
 import type { Preflight } from "./preflight";
 import type { OldGames, Settings } from "./store";
 import type { Uploads } from "./uploads";
@@ -175,6 +176,14 @@ export function hostChannel(namespace: Namespace, context: HostContext) {
         on("host:activate", async ({ code }) =>
             betweenGames() ? { ok: true, ...(await cloud.activate(code)) } : fail("wrong_state"),
         );
+
+        on("host:online", async ({ onlineUrl }) => {
+            if (!socket.data.onLaptop) return fail("laptop_only");
+            if (onlineUrl !== undefined && !betweenGames()) return fail("wrong_state");
+            const problem =
+                onlineUrl === undefined ? null : await setOnlineUrl(settings, onlineUrl);
+            return { ok: true, onlineUrl: settings.get("onlineUrl") ?? "", problem };
+        });
 
         on("host:internet", async () => ({ ok: true, level: await context.internet() }));
 

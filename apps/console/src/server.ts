@@ -143,6 +143,7 @@ export function createConsoleServer({
         url: joinUrl(),
         wifiName: settings.get("wifiName") ?? "",
         wifiQr: wifiQr(settings),
+        onlineUrl: settings.get("onlineUrl") || undefined,
     });
     const site = (exerciseId: string) =>
         siteHost && cloud.deviceId() !== null && downloads.has(exerciseId) ? siteHost : null;

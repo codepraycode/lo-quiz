@@ -207,7 +207,7 @@ A `state` message names its `screen`: `waiting`, `lobby`, `question_ready`, `que
 - The TV never gets anything about a person. A phone gets its own details under `you`, and nothing about anyone else.
 - `correct` is present only when it may be shown: after the question closes in `answer_and_stats`, and always (for scored questions) on the dashboard.
 - The TV's lobby and question screens carry `sound`, the TV sound setting (§2.3).
-- Lobby screens carry `join: { url, wifiName, wifiQr?, pin, site }` for the TV and dashboard. `wifiQr` is present only when the host gave the Wi-Fi password (or said there is none); the TV then shows two codes: join the Wi-Fi, then open the quiz. The password stays on the laptop: it is never sent to the cloud or to phones, and is forgotten when the network name changes. `pin` (the game PIN, §2.10) and `site` (the website to type it on) are both `null` when the cloud can't find the quiz.
+- Lobby screens carry `join: { url, wifiName, wifiQr?, onlineUrl?, pin, site }` for the TV and dashboard. `wifiQr` is present only when the host gave the Wi-Fi password (or said there is none); the TV then shows two codes: join the Wi-Fi, then open the quiz. The password stays on the laptop: it is never sent to the cloud or to phones, and is forgotten when the network name changes. `pin` (the game PIN, §2.10) and `site` (the website to type it on) are both `null` when the cloud can't find the quiz.
 
 **Screens → console.** Every message is acknowledged with `{ ok: true }` or `{ ok: false, code }`.
 
@@ -231,6 +231,7 @@ A `state` message names its `screen`: `waiting`, `lobby`, `question_ready`, `que
 | `host:checkCloud` | dashboard, between games only (`wrong_state` otherwise) | `{}` → also the cloud status |
 | `host:preflight` | dashboard | `{}` → also `warnings`, the pre-flight check's sentences (§5.2), empty when all is well |
 | `host:activate` | dashboard, between games only | `{ code }` → also the cloud status |
+| `host:online` | dashboard on the laptop | `{ onlineUrl? }`; with it, sets online joining (`""` off), between games only (§4.5) → also `onlineUrl`, `problem` |
 | `host:internet` | dashboard | `{}` → also `level`, the bars for the laptop's reach to the cloud (0–4, or null if not measured). Not measured from the get-ready countdown until the question closes |
 | `net:ping` | phone | `{}`, every 5 s; the time to the reply gives the phone's bars (0–4). Browsers can't read radio strength |
 | `host:setWifiName` | dashboard | `{ wifiName, password?, open? }` (name up to 32 characters, remembered). The console also reads the laptop's Wi-Fi name when `host:exercises` is asked between games: a newly found network replaces the saved name; on the same network, or if none can be read, the saved name stays |
@@ -261,6 +262,11 @@ Phones keep `sessionToken` in local storage and send `player:resume` on reconnec
 | `/health` | Checking the console is up | `200 {"ok":true,"app":"lo-quiz"}`, open to any origin |
 
 Default port: **4747**.
+
+### 4.5 Online joining
+
+For people outside the room. The host runs ngrok on the laptop (`ngrok http 4747`) and pastes its address on the dashboard. The console keeps only an `https` address whose `/health` answers as Lo! Quiz, and only when the host PIN has 6 digits (the link exposes the host dashboard too; a shorter new PIN turns it off). The heartbeat sends it as `onlineUrl`, so the join page and the game PIN offer **Join online**. It stays until turned off. The game itself never depends on it.
+
 
 ---
 

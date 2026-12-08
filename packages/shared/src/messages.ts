@@ -76,6 +76,10 @@ export const hostMessages = {
         password: z.string().max(63).optional(),
         open: z.boolean().optional(),
     }),
+    /**
+     * Online joining. With `onlineUrl`, sets it ("" turns it off); only between games. Laptop only.
+     */
+    "host:online": z.object({ onlineUrl: z.string().trim().max(200).optional() }),
     /** How well the laptop reaches the cloud. */
     "host:internet": nothing,
     "host:configure": z.object({ settings: z.unknown() }),
@@ -217,5 +221,11 @@ export const internetReplySchema = z.discriminatedUnion("ok", [
     success.extend({
         level: z.union([z.literal([0, 1, 2, 3, 4]), z.null()]),
     }),
+    failure,
+]);
+
+export const onlineReplySchema = z.discriminatedUnion("ok", [
+    /** `problem` says why the address wasn't taken. */
+    success.extend({ onlineUrl: z.string(), problem: z.string().nullable() }),
     failure,
 ]);

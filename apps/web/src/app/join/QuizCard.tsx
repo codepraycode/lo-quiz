@@ -66,8 +66,8 @@ export function QuizCard({ quiz }: { quiz: Quiz }) {
                         Join online
                     </a>
                     <p className="text-xs text-mist">
-                        Joining online uses your own data. If a warning page appears, tap “Visit
-                        Site”.
+                        Not in the room? Use this. Joining online uses your own data. If a warning
+                        page appears, tap “Visit Site”.
                     </p>
                 </>
             )}

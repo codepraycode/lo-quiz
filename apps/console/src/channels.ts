@@ -19,7 +19,7 @@ export type Context = {
     game: Game;
     images: ImageLinks;
     /** What the QR code and the lobby show. */
-    join: () => { url: string | null; wifiName: string; wifiQr?: string };
+    join: () => { url: string | null; wifiName: string; wifiQr?: string; onlineUrl?: string };
     /** The website where students type the game PIN, if the cloud knows about this exercise. */
     site: (exerciseId: string) => string | null;
 };

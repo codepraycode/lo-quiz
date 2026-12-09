@@ -18,6 +18,8 @@ How to keep this file:
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-09
+
 ### Added
 
 - The cloud site tells search engines to skip the admin area, the laptop API and teachers' private

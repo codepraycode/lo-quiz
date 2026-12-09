@@ -18,6 +18,12 @@ How to keep this file:
 
 ## [Unreleased]
 
+### Added
+
+- The cloud site tells search engines to skip the admin area, the laptop API and teachers' private
+  links (`robots.txt`, `noindex`), lists its public pages in a sitemap, and has an icon for old
+  browsers, iPhones and the Android Home Screen.
+
 ## [0.1.4] - 2026-12-09
 
 ### Added

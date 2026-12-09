@@ -18,6 +18,8 @@ How to keep this file:
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-09
+
 ### Added
 
 - People outside the room can join: press **Turn on online joining** on the laptop's dashboard, and

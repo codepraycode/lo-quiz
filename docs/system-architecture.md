@@ -40,7 +40,7 @@ flowchart TB
     admin -- "prepares exercises,<br/>downloads transcripts" --> cloud
     student -- "opens join page" --> cloud
     student -- "plays over Wi-Fi" --> router --> console
-    student -. "plays from outside" .-> ngrok -.-> console
+    student -. "plays from outside" .-> cf -.-> console
     host -- "runs the game" --> console
     console -- "HDMI" --> tv
     console <-- "exercise down,<br/>results up" --> cloud

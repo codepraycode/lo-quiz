@@ -40,7 +40,7 @@ export function OsLogo({ system, className }: { system: System; className?: stri
                 <>
                     <path
                         fill="#1F1F1F"
-                        d="M12 1c-3 0-4.5 2.2-4.5 5v3C6 11.5 4 14 4 17c0 2.5 2 4 4 4h8c2 0 4-1.5 4-4 0-3-2-5.500-3.5-8V6c0-2.8-1.5-5-4.5-5z"
+                        d="M12 1c-3 0-4.5 2.2-4.5 5v3C6 11.5 4 14 4 17c0 2.5 2 4 4 4h8c2 0 4-1.5 4-4 0-3-2-5.5-3.5-8V6c0-2.8-1.5-5-4.5-5z"
                     />
                     <ellipse cx="12" cy="15.5" rx="4.2" ry="5" fill="#FFFFFF" />
                     <ellipse cx="10.2" cy="6" rx="1.1" ry="1.4" fill="#FFFFFF" />

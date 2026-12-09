@@ -18,6 +18,11 @@ How to keep this file:
 
 ## [Unreleased]
 
+### Changed
+
+- The host guide, the Download page and the "How to start" file give step-by-step instructions for
+  opening Lo! Quiz on a Mac, including the "damaged and can't be opened" message.
+
 ## [0.1.5] - 2026-12-09
 
 ### Added

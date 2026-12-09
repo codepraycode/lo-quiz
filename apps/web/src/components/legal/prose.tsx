@@ -12,6 +12,12 @@ export const Ul = ({ children }: { children: ReactNode }) => (
     </ul>
 );
 
+export const Ol = ({ children }: { children: ReactNode }) => (
+    <ol className="list-decimal space-y-2 pl-6 leading-7 text-ink/90 marker:font-bold marker:text-goldink">
+        {children}
+    </ol>
+);
+
 export const H3 = ({ children }: { children: ReactNode }) => (
     <h3 className="pt-2 font-display text-lg font-bold">{children}</h3>
 );

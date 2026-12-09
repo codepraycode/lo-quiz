@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage, type LegalSection } from "@/components/legal/LegalPage";
-import { A, H3, Note, P, Ul } from "@/components/legal/prose";
+import { A, H3, Note, Ol, P, Ul } from "@/components/legal/prose";
 import { shareCard } from "@/lib/site";
 
 const title = "Host guide";
@@ -46,8 +46,8 @@ const SECTIONS: LegalSection[] = [
                     <li>Unzip the folder and open "lo-quiz".</li>
                     <li>
                         The program is not signed yet. On Windows click "More info", then "Run
-                        anyway". On a Mac open System Settings, then Privacy &amp; Security, and
-                        click "Open anyway". On Linux run ./lo-quiz from a terminal.
+                        anyway". On a Mac follow "Opening it on a Mac" below. On Linux run ./lo-quiz
+                        from a terminal.
                     </li>
                     <li>
                         A small window says Lo! Quiz is running. <strong>Keep it open.</strong> The
@@ -60,6 +60,59 @@ const SECTIONS: LegalSection[] = [
                         networks. Without this, phones cannot reach the laptop.
                     </P>
                 </Note>
+                <H3>Opening it on a Mac</H3>
+                <P>
+                    macOS refuses unsigned programs, often with "lo-quiz is damaged and can't be
+                    opened". The program is not damaged: macOS marks everything downloaded from the
+                    internet, and this mark is what it objects to. Follow these steps in order.
+                </P>
+                <Ol>
+                    <li>
+                        Download the right one. Open the Apple menu, then About This Mac. "Chip:
+                        Apple M1" (or M2, M3...) needs <strong>Mac (Apple chip)</strong>.
+                        "Processor: Intel" needs <strong>Mac (Intel)</strong>.
+                    </li>
+                    <li>Double-click the downloaded zip file to unzip it.</li>
+                    <li>
+                        Open Terminal (press Cmd+Space, type Terminal, press Enter). Type{" "}
+                        <code>cd </code> followed by a space, then drag the unzipped folder from
+                        Finder into the Terminal window, and press Enter.
+                    </li>
+                    <li>
+                        Type these three lines, pressing Enter after each:
+                        <br />
+                        <code>xattr -cr .</code>
+                        <br />
+                        <code>chmod +x lo-quiz cloudflared</code>
+                        <br />
+                        <code>./lo-quiz</code>
+                    </li>
+                    <li>
+                        If macOS asks whether lo-quiz may accept incoming connections, choose{" "}
+                        <strong>Allow</strong>. Without it, phones cannot reach the laptop.
+                    </li>
+                    <li>
+                        The window says Lo! Quiz is running and the game dashboard opens in your
+                        browser. <strong>Keep the Terminal window open.</strong> Next time, repeat
+                        only the <code>cd</code> and <code>./lo-quiz</code> steps.
+                    </li>
+                </Ol>
+                <P>If it still won't start:</P>
+                <Ul>
+                    <li>
+                        <strong>"Killed: 9"</strong> on an Apple-chip Mac: type{" "}
+                        <code>codesign --force --sign - lo-quiz cloudflared</code>, then{" "}
+                        <code>./lo-quiz</code> again.
+                    </li>
+                    <li>
+                        <strong>"Bad CPU type"</strong>: you downloaded the other kind of Mac.
+                        Download the one from step 1.
+                    </li>
+                    <li>
+                        <strong>"Permission denied"</strong>: step 4's <code>chmod</code> line fixes
+                        it.
+                    </li>
+                </Ul>
                 <H3>If Windows says "Smart App Control blocked part of this app"</H3>
                 <P>
                     This is not the same as the blue "Windows protected your PC" box. It has no "Run

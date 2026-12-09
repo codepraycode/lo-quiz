@@ -8,7 +8,7 @@ OPEN IT
 2. Open "lo-quiz".
    The program is not signed yet, so your computer may warn you the first time:
      Windows: click "More info", then "Run anyway".
-     macOS:   open System Settings > Privacy & Security, then click "Open anyway".
+     macOS:   see "OPENING IT ON A MAC" below.
      Linux:   run  ./lo-quiz  from a terminal.
 
    Windows says "Smart App Control blocked part of this app", with no "Run anyway"?
@@ -36,6 +36,25 @@ RUN THE GAME (no internet needed)
 10. Press "Open TV screen", move it to the TV and press F for full screen.
 11. Students join the same Wi-Fi and scan the code on the TV.
 12. Press "Start the quiz".
+
+OPENING IT ON A MAC
+macOS often says "lo-quiz is damaged and can't be opened". It is not damaged: macOS
+marks everything downloaded from the internet, and the program is not signed by Apple.
+1. Check you have the right download: Apple menu > About This Mac. "Chip: Apple M1"
+   (or M2, M3...) needs "Mac (Apple chip)". "Processor: Intel" needs "Mac (Intel)".
+2. Open Terminal (Cmd+Space, type Terminal, press Enter).
+3. Type  cd  and a space, drag this folder from Finder into the Terminal window,
+   and press Enter.
+4. Type these three lines, pressing Enter after each:
+     xattr -cr .
+     chmod +x lo-quiz cloudflared
+     ./lo-quiz
+5. If macOS asks to accept incoming connections, choose Allow, or phones cannot join.
+6. Keep the Terminal window open while you play. Next time, only steps 3 and the
+   last line of step 4 are needed.
+If it says "Killed: 9" (Apple-chip Mac), type:
+     codesign --force --sign - lo-quiz cloudflared
+and then  ./lo-quiz  again. "Bad CPU type" means the other kind of Mac was downloaded.
 
 STOPPING LO! QUIZ
 Between games: press "Quit Lo! Quiz" at the top of the dashboard (from the laptop itself).

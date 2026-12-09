@@ -100,8 +100,10 @@ export default async function DownloadPage() {
                             or phones cannot reach the laptop.
                         </li>
                         <li>
-                            Mac: open System Settings, then Privacy &amp; Security, and click "Open
-                            anyway".
+                            Mac says "lo-quiz is damaged"? It is not: macOS marks downloaded
+                            programs. In Terminal, go to the folder and run <code>xattr -cr .</code>
+                            , <code>chmod +x lo-quiz cloudflared</code>, then <code>./lo-quiz</code>
+                            . Full steps in the <A href="/guide#install">host guide</A>.
                         </li>
                     </Ul>
                 </section>

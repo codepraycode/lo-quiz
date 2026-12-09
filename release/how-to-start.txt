@@ -37,6 +37,19 @@ RUN THE GAME (no internet needed)
 11. Students join the same Wi-Fi and scan the code on the TV.
 12. Press "Start the quiz".
 
+STOPPING LO! QUIZ
+Between games: press "Quit Lo! Quiz" at the top of the dashboard (from the laptop itself).
+If you cannot:
+  Any system: in the window where it runs, press Ctrl+C.
+  Windows:    close the window, or in Command Prompt type
+                taskkill /F /IM lo-quiz.exe
+                taskkill /F /IM cloudflared.exe
+  Mac:        close the Terminal window, or in Terminal type  pkill -f lo-quiz
+  Linux:      in a terminal type  pkill -f lo-quiz
+If you forced it to stop, also stop the online tunnel (it can leave the public address
+open): "pkill cloudflared" on Mac and Linux, or the second Windows command.
+A game that was running is saved and can be resumed next time.
+
 AFTER THE GAME
 13. Connect to the internet so the results are sent to the cloud.
 

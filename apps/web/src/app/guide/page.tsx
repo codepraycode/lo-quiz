@@ -196,6 +196,47 @@ const SECTIONS: LegalSection[] = [
         ),
     },
     {
+        id: "stop",
+        title: "Stopping Lo! Quiz",
+        body: (
+            <>
+                <P>
+                    Between games, press "Quit Lo! Quiz" at the top of the dashboard. It works from
+                    the laptop itself, never during a game. If that isn't possible, use the way for
+                    your system. A game that was running is saved, and the program offers to resume
+                    it next time.
+                </P>
+                <Ul>
+                    <li>
+                        <strong>Any system:</strong> in the window where the program is running,
+                        press <code>Ctrl+C</code>.
+                    </li>
+                    <li>
+                        <strong>Windows:</strong> close the small window. If it is gone but the
+                        program still runs, open Command Prompt and type{" "}
+                        <code>taskkill /F /IM lo-quiz.exe</code>, then{" "}
+                        <code>taskkill /F /IM cloudflared.exe</code>.
+                    </li>
+                    <li>
+                        <strong>Mac:</strong> close the Terminal window, or open Terminal and type{" "}
+                        <code>pkill -f lo-quiz</code>.
+                    </li>
+                    <li>
+                        <strong>Linux:</strong> open a terminal and type{" "}
+                        <code>pkill -f lo-quiz</code>.
+                    </li>
+                </Ul>
+                <Note>
+                    <P>
+                        If you forced it to stop, also stop the online tunnel, or the public address
+                        can stay open: <code>pkill cloudflared</code> on Mac and Linux, or the
+                        second Windows command above. A normal stop does this by itself.
+                    </P>
+                </Note>
+            </>
+        ),
+    },
+    {
         id: "trouble",
         title: "If something goes wrong",
         body: (

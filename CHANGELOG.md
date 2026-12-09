@@ -18,6 +18,11 @@ How to keep this file:
 
 ## [Unreleased]
 
+### Added
+
+- The host guide and the "How to start" file say how to stop Lo! Quiz on Windows, Mac and Linux,
+  including when there is no window.
+
 ## [0.1.3] - 2026-12-09
 
 ### Added

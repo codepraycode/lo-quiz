@@ -60,6 +60,26 @@ const SECTIONS: LegalSection[] = [
                         networks. Without this, phones cannot reach the laptop.
                     </P>
                 </Note>
+                <H3>If Windows says "Smart App Control blocked part of this app"</H3>
+                <P>
+                    This is not the same as the blue "Windows protected your PC" box. It has no "Run
+                    anyway" button, so the only way past it is to turn Smart App Control off:
+                </P>
+                <Ul>
+                    <li>Open Windows Security.</li>
+                    <li>Choose App &amp; browser control, then Smart App Control settings.</li>
+                    <li>Choose Off, then open Lo! Quiz again.</li>
+                </Ul>
+                <Note>
+                    <P>
+                        <strong>Warning: this cannot be undone.</strong> Once Smart App Control is
+                        turned off, Windows will not let you turn it back on until Windows is
+                        installed afresh, which erases the computer's programs and settings. Only do
+                        this on a computer you own and are happy to leave this way, and only if the
+                        warning really is about Smart App Control. If you are unsure, use another
+                        laptop instead.
+                    </P>
+                </Note>
             </>
         ),
     },

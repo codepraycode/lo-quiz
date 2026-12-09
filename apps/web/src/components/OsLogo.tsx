@@ -5,11 +5,18 @@ import type { System } from "@/lib/console-downloads";
 const APPLE_STRIPES = ["#61BB46", "#FDB827", "#F5821F", "#E03A3E", "#963D97", "#009DDC"];
 
 /** The mark of an operating system, in colour. Decorative: name it in words. */
-export function OsLogo({ system, className }: { system: System; className?: string }) {
+export function OsLogo({ system, className }: { system: System | null; className?: string }) {
     // Two marks of a kind on one page must not share a gradient's name.
     const stripes = useId();
     return (
         <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+            {system === null && (
+                // A computer we have no mark for.
+                <path
+                    fill="#6B6A85"
+                    d="M5 4h14a1.500 1.500 0 011.500 1.500V15h-17V5.500A1.500 1.500 0 015 4zM2 16.500h20v1a2 2 0 01-2 2H4a2 2 0 01-2-2z"
+                />
+            )}
             {system === "windows" && (
                 <path
                     fill="#0078D4"

@@ -87,6 +87,8 @@ type Options = {
     wifiName?: () => Promise<string | null>;
     internet?: InternetSignal;
     tunnel?: Tunnel;
+    /** Ends the program; tests leave it out. */
+    quit?: () => void;
     version?: string;
     /** The cloud website's address, shown beside the game PIN: `loquiz.example.com`. */
     siteHost?: string;
@@ -95,6 +97,7 @@ type Options = {
 const NO_CLOUD: CloudState = {
     activated: false,
     usable: false,
+    revoked: false,
     problems: [],
     warnings: [],
     updateUrl: null,
@@ -124,6 +127,7 @@ export function createConsoleServer({
     wifiName = async () => null,
     internet = async () => null,
     tunnel = createTunnel({ command: null, port: 0 }),
+    quit = () => {},
     version = "0.0.0-dev",
     siteHost = "",
 }: Options = {}) {
@@ -176,6 +180,7 @@ export function createConsoleServer({
         wifiName,
         internet,
         tunnel,
+        quit,
     });
 
     return { http, io, game };

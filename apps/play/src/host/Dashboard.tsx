@@ -44,14 +44,21 @@ export function Dashboard({ pin, onSignOut }: Props) {
         return false;
     }
 
-    const notice =
-        refused === "protocol_mismatch"
-            ? strings.outdated
-            : state === null
-              ? strings.connecting
-              : !connected
-                ? strings.reconnecting
-                : problem;
+    const [stopped, setStopped] = useState(false);
+    async function quit() {
+        if (!window.confirm(text.quitAsk)) return;
+        if (await run("host:quit")) setStopped(true);
+    }
+
+    const notice = stopped
+        ? text.stopped
+        : refused === "protocol_mismatch"
+          ? strings.outdated
+          : state === null
+            ? strings.connecting
+            : !connected
+              ? strings.reconnecting
+              : problem;
 
     return (
         <main className="min-h-screen bg-wash bg-fixed font-body">
@@ -72,6 +79,12 @@ export function Dashboard({ pin, onSignOut }: Props) {
                         <button type="button" className={BUTTON} onClick={() => onSignOut(null)}>
                             {text.signOut}
                         </button>
+                        {/* The program may have opened with no window, so this is its off switch. */}
+                        {state?.screen === "waiting" && !stopped && (
+                            <button type="button" className={BUTTON} onClick={quit} disabled={busy}>
+                                {text.quit}
+                            </button>
+                        )}
                     </div>
                     <p className="w-full text-sm text-white/75">{text.tvFullscreenHint}</p>
                 </header>

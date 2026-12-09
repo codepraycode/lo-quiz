@@ -68,6 +68,26 @@ describe("TV screens", () => {
         }
     });
 
+    test("the online code shows only while online joining is on", () => {
+        const online = "https://quiet-river.trycloudflare.com";
+        const before = show(lobby);
+        const after = show({
+            ...lobby,
+            join: {
+                url: "http://192.168.1.20:4747",
+                wifiName: "",
+                pin: null,
+                site: null,
+                onlineUrl: online,
+            },
+        });
+
+        expect(before).not.toContain("join online");
+        expect(after).toContain("Not in the room? Scan to join online");
+        // The room's own code is still there, so there is one more picture than before.
+        expect(after.split('role="img"').length).toBe(before.split('role="img"').length + 1);
+    });
+
     test("Lo! Quiz and the host logos frame the game", () => {
         const waiting: TvState = { screen: "waiting" };
         const ended: TvState = { screen: "ended", standings, podium: standings };

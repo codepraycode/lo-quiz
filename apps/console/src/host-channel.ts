@@ -41,6 +41,8 @@ export type HostContext = Context & {
     wifiName: () => Promise<string | null>;
     internet: InternetSignal;
     tunnel: Tunnel;
+    /** Ends the program. */
+    quit: () => void;
 };
 
 export function hostState(context: Context): HostState {
@@ -119,6 +121,8 @@ export function hostChannel(namespace: Namespace, context: HostContext) {
         });
 
         on("host:openLobby", async ({ file, downloaded, settings: chosen }) => {
+            // A revoked laptop opens no game, whatever the exercise (spec §5.2).
+            if ((await cloud.status()).revoked) return fail("device_revoked");
             const loaded = downloaded
                 ? await downloads.load(file)
                 : await loadExercise(exercisesDir, file);
@@ -198,6 +202,14 @@ export function hostChannel(namespace: Namespace, context: HostContext) {
             // The lobby and the join page carry the address.
             if (wanted !== undefined) game.refresh();
             return { ok: true, onlineUrl: tunnel.url() ?? "", problem };
+        });
+
+        // For a laptop that opened it with no window, so there is nothing else to close.
+        on("host:quit", () => {
+            if (!socket.data.onLaptop) return fail("laptop_only");
+            if (!betweenGames()) return fail("wrong_state");
+            context.quit();
+            return { ok: true };
         });
 
         on("host:internet", async () => ({ ok: true, level: await context.internet() }));

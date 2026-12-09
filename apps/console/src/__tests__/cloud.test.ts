@@ -139,11 +139,16 @@ describe("the status check", () => {
     test("a revoked laptop stays revoked, even offline and after a restart", async () => {
         const { cloud, make, answers } = await activated();
         answers.status = status({ status: "revoked" });
-        expect(await cloud.check()).toMatchObject({ activated: true, usable: false });
+        expect(await cloud.check()).toMatchObject({
+            activated: true,
+            usable: false,
+            revoked: true,
+        });
 
         answers.status = new Error("offline");
         const restarted = await make().check();
         expect(restarted.usable).toBe(false);
+        expect(restarted.revoked).toBe(true);
         expect(restarted.problems.join()).toContain("revoked");
     });
 

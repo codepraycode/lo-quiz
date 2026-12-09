@@ -17,6 +17,7 @@ export const ERROR_CODES = [
     "pin_not_set",
     "laptop_only",
     "wrong_state",
+    "device_revoked",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
@@ -80,6 +81,8 @@ export const hostMessages = {
     "host:online": z.object({ on: z.boolean().optional() }),
     /** How well the laptop reaches the cloud. */
     "host:internet": nothing,
+    /** Stops the whole program, between games. Laptop only. */
+    "host:quit": nothing,
     "host:configure": z.object({ settings: z.unknown() }),
     "host:start": nothing,
     "host:next": nothing,
@@ -197,6 +200,8 @@ export const cloudReplySchema = z.discriminatedUnion("ok", [
         activated: z.boolean(),
         /** May use the cloud, and exercises downloaded from it (spec §5.2). */
         usable: z.boolean(),
+        /** An admin has revoked this laptop. It can't open a game or be activated again. */
+        revoked: z.boolean(),
         /** Why not, or why the last try failed. */
         problems: z.array(z.string()),
         warnings: z.array(z.string()),

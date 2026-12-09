@@ -191,6 +191,19 @@ export function Lobby({ state }: { state: State }) {
                                     </p>
                                 </div>
                             )}
+                            {/* Only while online joining is on: for people who are not in the room. */}
+                            {join.onlineUrl && (
+                                <div className="flex items-center gap-5 rounded-3xl bg-royal/10 p-4">
+                                    <QrCode
+                                        value={join.onlineUrl}
+                                        size={150}
+                                        label={strings.onlineStep}
+                                    />
+                                    <p className="min-w-0 text-[26px] font-bold leading-tight text-royal">
+                                        {strings.onlineStep}
+                                    </p>
+                                </div>
+                            )}
                             <p className="flex items-center justify-center gap-3 border-t border-ink/10 pt-5 text-[26px] text-mist">
                                 <WifiIcon />
                                 {join.wifiName ? strings.joinWifi(join.wifiName) : strings.sameWifi}

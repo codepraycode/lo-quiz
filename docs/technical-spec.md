@@ -232,6 +232,7 @@ A `state` message names its `screen`: `waiting`, `lobby`, `question_ready`, `que
 | `host:preflight` | dashboard | `{}` → also `warnings`, the pre-flight check's sentences (§5.2), empty when all is well |
 | `host:activate` | dashboard, between games only | `{ code }` → also the cloud status |
 | `host:online` | dashboard on the laptop | `{ on? }`; turns online joining on or off (§4.5), not on while a question is coming or open → also `onlineUrl` (empty while off), `problem` |
+| `host:quit` | dashboard on the laptop | `{}`; stops the whole program, only between games. For a laptop that opened it with no window (Linux, double-click) |
 | `host:internet` | dashboard | `{}` → also `level`, the bars for the laptop's reach to the cloud (0–4, or null if not measured). Not measured from the get-ready countdown until the question closes |
 | `net:ping` | phone | `{}`, every 5 s; the time to the reply gives the phone's bars (0–4). Browsers can't read radio strength |
 | `host:setWifiName` | dashboard | `{ wifiName, password?, open? }` (name up to 32 characters, remembered). The console also reads the laptop's Wi-Fi name when `host:exercises` is asked between games: a newly found network replaces the saved name; on the same network, or if none can be read, the saved name stays |
@@ -305,7 +306,7 @@ The exact shapes are the Zod schemas in `packages/shared/src/console-api.ts`. Ti
 4. On success the cloud returns a **credential** (`lqd_` + 32 random bytes, base64url) and stores only its SHA-256 hash with the fingerprint and profile.
 5. The credential is valid only with the matching fingerprint. A request with the right credential but a different fingerprint is refused (`device_mismatch`).
 
-- The host types the code on the game dashboard, before or after a game. Activating again replaces the laptop's earlier activation. An unactivated laptop can still play exercise files.
+- The host types the code on the game dashboard, before or after a game. Activating again replaces the laptop's earlier activation, unless that computer was revoked: a revoked computer is never activated again (`device_revoked`, the code is kept), and a database rule stops a revoked device becoming active. An unactivated laptop can still play exercise files.
 - The console sends the credential only over HTTPS, except to a cloud on the same computer.
 
 ### 5.2 Start-up and offline grace
@@ -315,7 +316,7 @@ The exact shapes are the Zod schemas in `packages/shared/src/console-api.ts`. Ti
   - **Memory:** less than 1 GB free right now.
   - **Network:** the laptop has no address on a network phones could use.
   - **Port:** if another program has port 4747, the console uses the next free port (up to 10 higher), and the dashboard says which. The TV's address and QR code use the port in use. If the port is held by another copy of Lo! Quiz, the console refuses to start a second one: both would write the same saved game. In development the screens' dev server expects the port asked for, so there is no fallback.
-- It calls `GET /status`. Revoked → stop with a message. Below `minimumVersion` → stop with an update link. Below `latestVersion` → show "Update available".
+- It calls `GET /status`. Revoked → the console opens no game at all (`host:openLobby` is refused with `device_revoked`, exercise files included) and shows a message. A game already under way is never interrupted. Below `minimumVersion` → stop with an update link. Below `latestVersion` → show "Update available".
 - If the cloud can't be reached, an activated console may run an exercise it already downloaded for up to **7 days** since its last successful status check.
 - "Stop" means the cloud and exercises downloaded from it. Exercise files still play, as on a laptop that was never activated, and a game under way is never interrupted.
 - The check runs at start (not when a game was recovered), after activating, and when the host presses **Check now**. The last answer is remembered, so a revoked laptop stays revoked offline. `unauthorized` and `device_mismatch` count as not recognised; any other failure changes nothing.
@@ -382,7 +383,7 @@ One Next.js app (App Router) on Vercel.
 | `/admin/branding` | Admin | Church name (required, up to 80 characters) |
 | `/admin/exercises/[id]/results` | Admin | Group results, reports, transcript downloads, results-file upload |
 | `/admin/exercises/[id]/results/[sessionId]/report` | Admin | The four reports for one game (§6.5), each with a CSV download at `…/report/[name]` |
-| `/admin/devices` | Admin | Activation codes, device profiles, rename, revoke |
+| `/admin/devices` | Admin | A card for each laptop (its system's logo and everything it reported) and one to add a laptop with an activation code; revoke, which is permanent |
 | `/admin/results` | Admin | Upload a results file |
 | `/admin/download` | Admin | Console downloads for the computer being used, the others folded away (the latest version in `console-versions.ts`; none before the first release) and pre-flight checklist |
 | `/api/console/*` | Device credential | §5 |

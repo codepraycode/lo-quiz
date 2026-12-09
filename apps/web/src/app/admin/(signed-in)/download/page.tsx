@@ -88,6 +88,14 @@ export default async function DownloadPage() {
                     <Ul>
                         <li>Windows: click "More info", then "Run anyway".</li>
                         <li>
+                            Windows says "Smart App Control blocked" with no "Run anyway"? It must
+                            be turned off in Windows Security.{" "}
+                            <strong>
+                                It can't be turned back on until Windows is installed afresh.
+                            </strong>{" "}
+                            See the <A href="/guide#install">host guide</A> first.
+                        </li>
+                        <li>
                             Windows Firewall: allow Lo! Quiz on <strong>Private networks</strong>,
                             or phones cannot reach the laptop.
                         </li>

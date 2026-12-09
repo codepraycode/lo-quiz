@@ -74,6 +74,8 @@ export async function start(options: Options = {}) {
     }
     const { http } = createConsoleServer({
         tunnel,
+        // A moment, so the dashboard gets its answer first. The exit handler stops the tunnel.
+        quit: () => void setTimeout(() => process.exit(0), 300),
         assets: options.assets,
         game,
         joinUrl,

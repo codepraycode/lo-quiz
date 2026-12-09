@@ -18,6 +18,22 @@ How to keep this file:
 
 ## [Unreleased]
 
+### Added
+
+- The TV lobby shows a second QR code, "Not in the room? Scan to join online", while online
+  joining is on.
+- A "Quit Lo! Quiz" button on the host dashboard, for a laptop where the program opened with no
+  window (Linux, double-click). It works from the laptop only, between games.
+
+### Changed
+
+- The host guide, the Download page and the "How to start" file explain what to do when Windows
+  says Smart App Control blocked the program, and warn that turning it off can't be undone.
+- The Devices page shows each laptop as a card with its system's logo and everything it reported,
+  and adding a laptop is a card too. Laptops can no longer be renamed.
+- Revoking a laptop is now permanent. Its Lo! Quiz opens no game once it has checked in, and the
+  computer can't be activated again.
+
 ## [0.1.2] - 2026-12-09
 
 ### Added

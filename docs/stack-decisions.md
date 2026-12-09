@@ -162,7 +162,7 @@ Passed on: separate repositories with a published package, copying rules into ea
 
 At activation the console inspects the laptop and sends a device profile with the code. The cloud records it, and the admin dashboard shows it for each device.
 
-- **Recorded:** device name (from the laptop, editable by the admin), operating system and version, architecture, CPU model and cores, total memory, free disk space, console version, and a machine fingerprint (a hash of the operating system's machine ID: Windows MachineGuid, macOS hardware UUID, Linux machine-id). The raw machine ID never leaves the laptop.
+- **Recorded:** device name (from the laptop), operating system and version, architecture, CPU model and cores, total memory, free disk space, console version, and a machine fingerprint (a hash of the operating system's machine ID: Windows MachineGuid, macOS hardware UUID, Linux machine-id). The raw machine ID never leaves the laptop.
 - **Eligibility (activation refused, with the reason shown, if any fails):** 64-bit Windows 10+, macOS 12+ or 64-bit Linux; at least 4 GB memory; at least 1 GB free disk; at least 2 CPU cores.
 - **Warnings (activation allowed, warning shown):** below the recommended 8 GB memory or 2 GB free disk.
 - **Bound to the machine:** the credential only works alongside the same fingerprint, so copying the data folder to another laptop does not carry the activation.

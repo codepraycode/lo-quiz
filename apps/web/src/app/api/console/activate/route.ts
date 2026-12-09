@@ -15,18 +15,31 @@ export async function POST(request: Request) {
             // Left as null: refused below like any other bad request.
         }
 
-        const answer = await activate(input, async (device) => {
-            const { data, error } = await createServiceClient().rpc("activate_device", {
-                p_code_hash: device.codeHash,
-                p_name: device.name,
-                p_profile: device.profile,
-                p_fingerprint_hash: device.fingerprint,
-                p_credential_hash: device.credentialHash,
-                p_console_version: device.profile.consoleVersion,
-            });
-            if (error) throw new Error(error.message);
-            return data;
-        });
+        const answer = await activate(
+            input,
+            async (device) => {
+                const { data, error } = await createServiceClient().rpc("activate_device", {
+                    p_code_hash: device.codeHash,
+                    p_name: device.name,
+                    p_profile: device.profile,
+                    p_fingerprint_hash: device.fingerprint,
+                    p_credential_hash: device.credentialHash,
+                    p_console_version: device.profile.consoleVersion,
+                });
+                if (error) throw new Error(error.message);
+                return data;
+            },
+            async (fingerprint) => {
+                const { data, error } = await createServiceClient()
+                    .from("device")
+                    .select("id")
+                    .eq("fingerprint_hash", fingerprint)
+                    .eq("status", "revoked")
+                    .limit(1);
+                if (error) throw new Error(error.message);
+                return data.length > 0;
+            },
+        );
         return send(answer);
     } catch (error) {
         // The details stay in the server's log.

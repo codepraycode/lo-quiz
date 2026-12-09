@@ -6,6 +6,7 @@ const quiet = {
     ok: true as const,
     activated: false,
     usable: false,
+    revoked: false,
     problems: [] as string[],
     warnings: [] as string[],
     updateUrl: null as string | null,
@@ -52,5 +53,12 @@ describe("the dashboard's cloud panel", () => {
     test("an update is shown outside the folded part", () => {
         const out = html({ activated: true, usable: true, updateUrl: "https://example.com/get" });
         expect(out.split("<details")[0]).toContain("https://example.com/get");
+    });
+
+    test("a revoked laptop is not offered another activation", () => {
+        const out = html({ activated: true, revoked: true, problems: ["Revoked."] });
+        expect(out).toContain("Revoked.");
+        expect(out).not.toContain("<form");
+        expect(html({ activated: true, usable: true })).toContain("<form");
     });
 });

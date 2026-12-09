@@ -18,6 +18,8 @@ How to keep this file:
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-09
+
 ### Changed
 
 - The host guide, the Download page and the "How to start" file give step-by-step instructions for

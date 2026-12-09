@@ -18,6 +18,8 @@ How to keep this file:
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-09
+
 ### Added
 
 - The TV lobby shows a second QR code, "Not in the room? Scan to join online", while online

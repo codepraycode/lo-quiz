@@ -1,4 +1,4 @@
-import { button, Collapsible, Icon } from "@lo-quiz/ui";
+import { ACTION_CARD, ActionArrow, button, Collapsible, Icon } from "@lo-quiz/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -6,6 +6,7 @@ import { QuestionEditor } from "@/components/QuestionEditor";
 import { requireAdmin } from "@/lib/admin";
 import { getChurchName } from "@/lib/church";
 import { showDate, toValues } from "@/lib/exercises";
+import { gamesText } from "@/lib/games";
 import { IMAGE_BUCKET } from "@/lib/question-image";
 import { newQuestion, toQuestionValues } from "@/lib/questions";
 import { createClient } from "@/lib/supabase/server";
@@ -27,7 +28,7 @@ export default async function ExercisePage({
     if (!id.success) notFound();
 
     const supabase = await createClient();
-    const [exerciseResult, questionResult] = await Promise.all([
+    const [exerciseResult, questionResult, gamesResult] = await Promise.all([
         supabase.from("exercise").select("*").eq("id", id.data).maybeSingle(),
         supabase
             .from("question")
@@ -35,13 +36,19 @@ export default async function ExercisePage({
             .eq("exercise_id", id.data)
             .order("position", { nullsFirst: false })
             .order("created_at"),
+        // Games whose results have arrived, whatever state the exercise is in now.
+        supabase
+            .from("results_upload")
+            .select("session_id, session!inner(exercise_id)", { count: "exact", head: true })
+            .eq("session.exercise_id", id.data),
     ]);
-    const error = exerciseResult.error ?? questionResult.error;
+    const error = exerciseResult.error ?? questionResult.error ?? gamesResult.error;
     if (error) throw new Error(`Couldn't load the exercise: ${error.message}`);
     const exercise = exerciseResult.data;
     if (!exercise) notFound();
 
     const questions = questionResult.data ?? [];
+    const games = gamesResult.count ?? 0;
     const churchName = await getChurchName(supabase);
     const page = `/admin/exercises/${exercise.id}`;
     const { question: wanted } = await searchParams;
@@ -108,15 +115,21 @@ export default async function ExercisePage({
                         pending={questions.filter((q) => q.status === "pending").length}
                         named={churchName !== null}
                     />
-                    {["played", "archived"].includes(exercise.status) && (
-                        <p>
-                            <Link
-                                href={`/admin/exercises/${exercise.id}/results`}
-                                className={button("primary")}
-                            >
-                                Results and transcripts
-                            </Link>
-                        </p>
+                    {(games > 0 || ["played", "archived"].includes(exercise.status)) && (
+                        <Link
+                            href={`/admin/exercises/${exercise.id}/results`}
+                            className={ACTION_CARD}
+                        >
+                            <span className="min-w-0 flex-1">
+                                <span className="block font-display text-lg font-bold">
+                                    Results and transcripts
+                                </span>
+                                <span className="block text-sm text-mist">
+                                    {games === 0 ? "No games received yet" : gamesText(games)}
+                                </span>
+                            </span>
+                            <ActionArrow />
+                        </Link>
                     )}
                     <div className="empty:hidden">
                         <SubmissionPanel exercise={exercise} />

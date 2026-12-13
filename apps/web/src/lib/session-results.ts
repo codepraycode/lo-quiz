@@ -3,6 +3,7 @@
 import { resultsRecordSchema } from "@lo-quiz/shared";
 import { z } from "zod";
 import { getChurchName } from "./church";
+import { type Game, peopleIn } from "./games";
 import { createClient } from "./supabase/server";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
@@ -55,3 +56,24 @@ export const download = (body: BodyInit, type: string, name: string) =>
             "Cache-Control": "private, no-store",
         },
     });
+
+/** Every game whose results have arrived, the latest first, whatever state its exercise is in. */
+export async function listGames(supabase: Client): Promise<Game[]> {
+    const { data, error } = await supabase
+        .from("results_upload")
+        .select(
+            "session_id, source, payload, session!inner(exercise_id, started_at, exercise!inner(title, exercise_date))",
+        );
+    if (error) throw new Error(`Couldn't load the games: ${error.message}`);
+    return data
+        .map((row) => ({
+            sessionId: row.session_id,
+            exerciseId: row.session.exercise_id,
+            title: row.session.exercise.title,
+            date: row.session.exercise.exercise_date,
+            startedAt: row.session.started_at,
+            source: row.source === "file" ? ("file" as const) : ("console" as const),
+            people: peopleIn(row.payload),
+        }))
+        .sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt));
+}

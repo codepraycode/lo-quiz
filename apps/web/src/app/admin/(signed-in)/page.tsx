@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { getChurchName } from "@/lib/church";
 import { NEW_EXERCISE, showDate } from "@/lib/exercises";
+import { countByExercise, gamesText } from "@/lib/games";
 import { createClient } from "@/lib/supabase/server";
 import { createExercise } from "./exercises/actions";
 import { ExerciseForm } from "./exercises/ExerciseForm";
@@ -19,6 +20,14 @@ export default async function AdminPage() {
     // An empty list would look like every exercise had gone.
     if (error) throw new Error(`Couldn't load the exercises: ${error.message}`);
     const churchName = await getChurchName(supabase);
+    // How many games each exercise has results for, to show on its card.
+    const { data: played, error: playedError } = await supabase
+        .from("results_upload")
+        .select("session!inner(exercise_id)");
+    if (playedError) throw new Error(`Couldn't load the results: ${playedError.message}`);
+    const gameCounts = countByExercise(
+        (played ?? []).map((row) => ({ exerciseId: row.session.exercise_id })),
+    );
 
     return (
         <>
@@ -51,6 +60,13 @@ export default async function AdminPage() {
                                             </span>
                                             <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-mist">
                                                 <StatusTag status={exercise.status} />
+                                                {gameCounts.has(exercise.id) && (
+                                                    <span className="font-semibold text-royal">
+                                                        {gamesText(
+                                                            gameCounts.get(exercise.id) ?? 0,
+                                                        )}
+                                                    </span>
+                                                )}
                                                 <span>
                                                     {showDate(exercise.exercise_date)}
                                                     {exercise.lesson_no !== null &&

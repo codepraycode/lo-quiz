@@ -1,6 +1,7 @@
 "use client";
 
 import { button, FIELD } from "@lo-quiz/ui";
+import Link from "next/link";
 import { useActionState } from "react";
 import { type UploadState, uploadResults } from "./actions";
 
@@ -23,8 +24,16 @@ export function UploadForm() {
                 {pending ? "Uploading…" : "Upload"}
             </button>
             {state && (
-                <p role="status" className={state.ok ? "text-goldink" : "text-emberink"}>
-                    {state.message}
+                <p role="status" className={state.ok ? "text-leafink" : "text-emberink"}>
+                    {state.message}{" "}
+                    {state.ok && state.exerciseId && (
+                        <Link
+                            href={`/admin/exercises/${state.exerciseId}/results`}
+                            className="font-semibold underline"
+                        >
+                            See the results
+                        </Link>
+                    )}
                 </p>
             )}
         </form>

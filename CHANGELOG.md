@@ -116,4 +116,5 @@ How to keep this file:
 
 ### Fixed
 
+- Results that had reached the cloud could be impossible to find. Their page was only linked from an exercise marked Played or Archived, so a game of an exercise that was Collecting questions (for example, reopened for changes) was stored but invisible. Now the Results tab lists every game received, newest first; an exercise shows its "Results and transcripts" card and a game count whenever it has results; and a file upload links straight to what it received.
 - Countdowns no longer start a second too high, such as at 4 for a 3 second get-ready.

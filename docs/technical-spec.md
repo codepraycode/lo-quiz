@@ -346,7 +346,7 @@ Sent when the game ends; retried with growing delays (5 s up to 5 min) until `re
 
 The cloud **recomputes** scores and positions from answers and eligibility using the shared rules, and refuses the record (`inconsistent_results`) if they differ. Records from revoked devices are refused (`device_revoked`).
 
-**Fallback:** the dashboard can save the same record as a file (`lo-quiz-results-<exercise>-<date>.json`). It is written to the `results` folder of the laptop's data folder, not sent to the browser: the file holds every name and number, and a dashboard may be a phone on plain HTTP. An admin uploads it on `/admin/results`, where it goes through the same checks and is marked as uploaded by file; its device id must belong to an active laptop.
+**Fallback:** the dashboard can save the same record as a file (`lo-quiz-results-<exercise>-<date>.json`). It is written to the `results` folder of the laptop's data folder (Windows: `%APPDATA%\LoQuiz\results`; macOS: `~/Library/Application Support/LoQuiz/results`; Linux: `~/.local/share/lo-quiz/results`), not sent to the browser: the file holds every name and number, and a dashboard may be a phone on plain HTTP. An admin uploads it on `/admin/results`, where it goes through the same checks and is marked as uploaded by file; its device id must belong to an active laptop.
 
 - Queued when a game ends, if its exercise was downloaded and at least one question was opened. A game from an exercise file isn't queued, as the cloud has no such exercise.
 - Sent only between games: never from the lobby until the game has ended. A retry that comes due during a game waits.
@@ -375,7 +375,7 @@ One Next.js app (App Router) on Vercel.
 | `/admin/exercises/[id]/results` | Admin | Group results, reports, transcript downloads, results-file upload |
 | `/admin/exercises/[id]/results/[sessionId]/report` | Admin | The four reports for one game (§6.5), each with a CSV download at `…/report/[name]` |
 | `/admin/devices` | Admin | Activation codes, device profiles, rename, revoke |
-| `/admin/results` | Admin | Upload a results file |
+| `/admin/results` | Admin | Every game whose results have arrived (newest first, each linking to its results), and upload a results file. On Windows the file is in `%APPDATA%\LoQuiz\results` |
 | `/admin/download` | Admin | Console downloads and pre-flight checklist |
 | `/api/console/*` | Device credential | §5 |
 | `/api/submit/[token]` | Submission token | Create and edit own submissions |

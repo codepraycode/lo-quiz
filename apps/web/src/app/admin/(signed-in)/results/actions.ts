@@ -5,7 +5,12 @@ import { checkRecord, storeResults } from "@/lib/results";
 import { storeIn } from "@/lib/results-store";
 import { createServiceClient } from "@/lib/supabase/service";
 
-export type UploadState = { ok: boolean; message: string } | null;
+export type UploadState = {
+    ok: boolean;
+    message: string;
+    /** Where to see what was just received. */
+    exerciseId?: string;
+} | null;
 
 const failed = (message: string) => ({ ok: false, message });
 
@@ -49,6 +54,7 @@ export async function uploadResults(_: UploadState, form: FormData): Promise<Upl
         const questions = record.questions.length;
         return {
             ok: true,
+            exerciseId: record.exerciseId,
             message: `Received: ${people} ${people === 1 ? "person" : "people"}, ${questions} ${questions === 1 ? "question" : "questions"}.`,
         };
     } catch (error) {

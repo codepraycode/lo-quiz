@@ -3,13 +3,84 @@ Lo! Quiz: how to start
 IMPORTANT (Windows): when Windows Firewall asks on the first run, allow Lo! Quiz on
 PRIVATE networks. Without this, students' phones cannot reach the laptop.
 
+OPEN IT
 1. Unzip this folder.
 2. Open "lo-quiz".
    The program is not signed yet, so your computer may warn you the first time:
      Windows: click "More info", then "Run anyway".
-     macOS:   open System Settings > Privacy & Security, then click "Open anyway".
+     macOS:   see "OPENING IT ON A MAC" below.
      Linux:   run  ./lo-quiz  from a terminal.
-3. A small window says Lo! Quiz is running. Keep it open.
+
+   Windows says "Smart App Control blocked part of this app", with no "Run anyway"?
+   Open Windows Security > App & browser control > Smart App Control settings, and
+   choose Off, then open Lo! Quiz again.
+   WARNING: THIS CANNOT BE UNDONE. Once Smart App Control is off, Windows will not
+   let you turn it back on until Windows is installed afresh, which erases the
+   computer's programs and settings. Only do it on a computer you own, and only if
+   the warning really is about Smart App Control. If unsure, use another laptop.
+3. A small window says Lo! Quiz is running. Keep it open. (On Linux there may be no window.
+   To stop the program, press "Quit Lo! Quiz" at the top of the dashboard.)
 4. The game dashboard opens in your browser.
 
-If your antivirus blocks the program, please report it to the project lead.
+SET UP ONCE (needs internet)
+5. Choose "Set a new PIN".
+6. Open "Cloud", type the activation code from an admin, and press "Activate".
+
+BEFORE EACH QUIZ
+7. With internet, press "Download" (or "Update") beside the exercise.
+8. Connect to the room's Wi-Fi. Check its name on the dashboard; if it is empty or
+   wrong, type it and press "Save".
+
+RUN THE GAME (no internet needed)
+9.  Tick the host's agreement, then press "Open lobby".
+10. Press "Open TV screen", move it to the TV and press F for full screen.
+11. Students join the same Wi-Fi and scan the code on the TV.
+12. Press "Start the quiz".
+
+OPENING IT ON A MAC
+macOS often says "lo-quiz is damaged and can't be opened". It is not damaged: macOS
+marks everything downloaded from the internet, and the program is not signed by Apple.
+1. Check you have the right download: Apple menu > About This Mac. "Chip: Apple M1"
+   (or M2, M3...) needs "Mac (Apple chip)". "Processor: Intel" needs "Mac (Intel)".
+2. Open Terminal (Cmd+Space, type Terminal, press Enter).
+3. Type  cd  and a space, drag this folder from Finder into the Terminal window,
+   and press Enter.
+4. Type these three lines, pressing Enter after each:
+     xattr -cr .
+     chmod +x lo-quiz cloudflared
+     ./lo-quiz
+5. If macOS asks to accept incoming connections, choose Allow, or phones cannot join.
+6. Keep the Terminal window open while you play. Next time, only steps 3 and the
+   last line of step 4 are needed.
+If it says "Killed: 9" (Apple-chip Mac), type:
+     codesign --force --sign - lo-quiz cloudflared
+and then  ./lo-quiz  again. "Bad CPU type" means the other kind of Mac was downloaded.
+
+STOPPING LO! QUIZ
+Between games: press "Quit Lo! Quiz" at the top of the dashboard (from the laptop itself).
+If you cannot:
+  Any system: in the window where it runs, press Ctrl+C.
+  Windows:    close the window, or in Command Prompt type
+                taskkill /F /IM lo-quiz.exe
+                taskkill /F /IM cloudflared.exe
+  Mac:        close the Terminal window, or in Terminal type  pkill -f lo-quiz
+  Linux:      in a terminal type  pkill -f lo-quiz
+If you forced it to stop, also stop the online tunnel (it can leave the public address
+open): "pkill cloudflared" on Mac and Linux, or the second Windows command.
+A game that was running is saved and can be resumed next time.
+
+AFTER THE GAME
+13. Connect to the internet so the results are sent to the cloud.
+
+PEOPLE OUTSIDE THE ROOM (needs internet during the game)
+- Set a 6-digit PIN, press "Turn on online joining", and send them the website and
+  the game PIN. Keep "cloudflared" in the same folder as Lo! Quiz.
+
+IF SOMETHING GOES WRONG
+- A phone cannot open the page: check it is on the same Wi-Fi, not mobile data, and
+  that the firewall allows Lo! Quiz. Some routers stop devices seeing each other;
+  try a phone's hotspot as the network.
+- The program or laptop stops: open it again. The game comes back paused; press "Resume".
+- Your antivirus blocks the program: please report it to the project lead.
+
+The full host guide: https://loquiz-web.vercel.app/guide

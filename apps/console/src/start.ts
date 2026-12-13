@@ -5,10 +5,13 @@ import { loadConfig } from "./config";
 import { openDatabase } from "./database";
 import { collectDeviceProfile, fingerprint } from "./device-profile";
 import { createGame } from "./game";
+import { createInternetSignal } from "./internet";
 import { lanAddress } from "./join-address";
 import { choosePort, PORT_TRIES } from "./port";
 import { createPreflight } from "./preflight";
 import { type Assets, createConsoleServer } from "./server";
+import { createTunnel, findCloudflared } from "./tunnel";
+import { readWifiName } from "./wifi";
 
 function openBrowser(url: string) {
     const command =
@@ -63,7 +66,16 @@ export async function start(options: Options = {}) {
         profile: () => collectDeviceProfile({ dataDir, consoleVersion: version }),
         fingerprint,
     });
+    const tunnel = createTunnel({ command: findCloudflared(), port });
+    // The public address must not outlive the program.
+    process.on("exit", tunnel.stop);
+    for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
+        process.on(signal, () => process.exit(0));
+    }
     const { http } = createConsoleServer({
+        tunnel,
+        // A moment, so the dashboard gets its answer first. The exit handler stops the tunnel.
+        quit: () => void setTimeout(() => process.exit(0), 300),
         assets: options.assets,
         game,
         joinUrl,
@@ -76,6 +88,11 @@ export async function start(options: Options = {}) {
         resultsDir: join(dataDir, "results"),
         preflight: createPreflight({ dataDir, wantedPort, port }),
         version,
+        wifiName: () => readWifiName(),
+        internet: createInternetSignal({
+            cloudUrl,
+            allowed: () => !["question_ready", "question_open"].includes(game.state().phase),
+        }),
         siteHost: new URL(cloudUrl).host,
     });
     const url = `http://localhost:${port}`;

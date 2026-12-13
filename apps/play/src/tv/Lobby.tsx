@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { Fragment, type ReactNode } from "react";
 import { strings } from "../strings";
 import { HostLogos, Wordmark } from "./Brand";
+import { cardLayout } from "./cards";
 import { QrCode } from "./QrCode";
 
 type State = Extract<TvState, { screen: "lobby" }>;
@@ -36,15 +37,6 @@ function WifiIcon() {
     );
 }
 
-/** Cards get smaller as groups are added, so up to 20 fit. */
-function layout(count: number) {
-    if (count <= 4) return { cols: "grid-cols-2", count: "text-[104px]", name: "text-[40px]" };
-    if (count <= 6) return { cols: "grid-cols-3", count: "text-[88px]", name: "text-[36px]" };
-    if (count <= 9) return { cols: "grid-cols-3", count: "text-[72px]", name: "text-[34px]" };
-    if (count <= 12) return { cols: "grid-cols-4", count: "text-[64px]", name: "text-[30px]" };
-    return { cols: "grid-cols-5", count: "text-[52px]", name: "text-[26px]" };
-}
-
 export function Lobby({ state }: { state: State }) {
     const { exercise, branding, join, groups, registered } = state;
     // The Bible passage is shown as a reference chip; the rest is plain words.
@@ -55,7 +47,7 @@ export function Lobby({ state }: { state: State }) {
         longDate(exercise.date),
     ].filter(Boolean);
     const most = Math.max(1, ...groups.map((group) => group.members));
-    const size = layout(groups.length);
+    const size = cardLayout(groups.length);
 
     return (
         <div className="flex h-full flex-col gap-8 p-14">
@@ -125,7 +117,47 @@ export function Lobby({ state }: { state: State }) {
                 <section className="flex w-[560px] shrink-0 flex-col justify-center gap-6 rounded-[40px] bg-white p-8 text-ink shadow-raised">
                     {join?.url ? (
                         <>
-                            {join.pin && join.site ? (
+                            {join.wifiQr ? (
+                                <>
+                                    {join.pin && join.site && (
+                                        <div className="overflow-hidden rounded-3xl bg-royal px-5 py-5 text-center text-white">
+                                            <p className="text-[26px] font-bold uppercase tracking-[0.2em] text-gold">
+                                                {strings.gamePin}
+                                            </p>
+                                            <p className="whitespace-nowrap font-display text-[92px] font-bold leading-[1.15] tracking-[0.04em] tabular-nums text-white">
+                                                {formatGamePin(join.pin)}
+                                            </p>
+                                            <p className="text-[26px] text-white/80">
+                                                {strings.gamePinAt(join.site)}
+                                            </p>
+                                        </div>
+                                    )}
+                                    {/* Two codes, in order: a phone must be on the Wi-Fi first. */}
+                                    <ol className="grid grid-cols-2 gap-4 text-center">
+                                        {[
+                                            { title: strings.wifiStep, value: join.wifiQr },
+                                            { title: strings.openStep, value: join.url },
+                                        ].map((step, index) => (
+                                            <li
+                                                key={step.title}
+                                                className="flex flex-col items-center gap-2"
+                                            >
+                                                <p className="text-[26px] font-bold">
+                                                    {index + 1}. {step.title}
+                                                </p>
+                                                <QrCode
+                                                    value={step.value}
+                                                    size={230}
+                                                    label={step.title}
+                                                />
+                                            </li>
+                                        ))}
+                                    </ol>
+                                    <p className="break-all text-center text-[24px] font-bold text-royal">
+                                        {join.url}
+                                    </p>
+                                </>
+                            ) : join.pin && join.site ? (
                                 <>
                                     <div className="overflow-hidden rounded-3xl bg-royal px-5 py-5 text-center text-white">
                                         <p className="text-[26px] font-bold uppercase tracking-[0.2em] text-gold">
@@ -156,6 +188,19 @@ export function Lobby({ state }: { state: State }) {
                                     <p className="text-[28px] text-mist">{strings.scanOrType}</p>
                                     <p className="break-all text-[34px] font-bold text-royal">
                                         {join.url}
+                                    </p>
+                                </div>
+                            )}
+                            {/* Only while online joining is on: for people who are not in the room. */}
+                            {join.onlineUrl && (
+                                <div className="flex items-center gap-5 rounded-3xl bg-royal/10 p-4">
+                                    <QrCode
+                                        value={join.onlineUrl}
+                                        size={150}
+                                        label={strings.onlineStep}
+                                    />
+                                    <p className="min-w-0 text-[26px] font-bold leading-tight text-royal">
+                                        {strings.onlineStep}
                                     </p>
                                 </div>
                             )}

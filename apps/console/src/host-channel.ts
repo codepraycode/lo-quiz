@@ -21,9 +21,12 @@ import type { Action } from "./engine/types";
 import { hostView } from "./engine/views";
 import { listExercises, loadExercise } from "./exercises";
 import type { HostPin } from "./host-pin";
+import type { InternetSignal } from "./internet";
 import type { Preflight } from "./preflight";
 import type { OldGames, Settings } from "./store";
+import type { Tunnel } from "./tunnel";
 import type { Uploads } from "./uploads";
+import { rememberWifi, wifiKey } from "./wifi";
 
 export type HostContext = Context & {
     pin: HostPin;
@@ -34,6 +37,12 @@ export type HostContext = Context & {
     uploads: Uploads;
     oldGames: OldGames;
     preflight: Preflight;
+    /** The name of the laptop's Wi-Fi, or null if it can't be read. */
+    wifiName: () => Promise<string | null>;
+    internet: InternetSignal;
+    tunnel: Tunnel;
+    /** Ends the program. */
+    quit: () => void;
 };
 
 export function hostState(context: Context): HostState {
@@ -92,6 +101,7 @@ export function hostChannel(namespace: Namespace, context: HostContext) {
         handle(socket, "host:setPin", hostMessages["host:setPin"], async (payload) => {
             if (!socket.data.onLaptop) return fail("laptop_only");
             await pin.set(payload.pin);
+            if (payload.pin.length < 6) context.tunnel.stop();
             // A new PIN signs every other dashboard out.
             for (const other of signedIn()) if (other !== socket) other.disconnect(true);
             socket.data.signedIn = true;
@@ -99,13 +109,20 @@ export function hostChannel(namespace: Namespace, context: HostContext) {
             return { ok: true };
         });
 
-        on("host:exercises", async () => ({
-            ok: true,
-            exercises: [...(await downloads.list()), ...(await listExercises(exercisesDir))],
-            wifiName: settings.get("wifiName") ?? "",
-        }));
+        on("host:exercises", async () => {
+            // Asked for on the setup screen; the network is left alone during a game.
+            if (betweenGames() && rememberWifi(settings, await context.wifiName())) game.refresh();
+            return {
+                ok: true,
+                exercises: [...(await downloads.list()), ...(await listExercises(exercisesDir))],
+                wifiName: settings.get("wifiName") ?? "",
+                wifiQr: Boolean(settings.get("wifiKey")),
+            };
+        });
 
         on("host:openLobby", async ({ file, downloaded, settings: chosen }) => {
+            // A revoked laptop opens no game, whatever the exercise (spec §5.2).
+            if ((await cloud.status()).revoked) return fail("device_revoked");
             const loaded = downloaded
                 ? await downloads.load(file)
                 : await loadExercise(exercisesDir, file);
@@ -166,8 +183,44 @@ export function hostChannel(namespace: Namespace, context: HostContext) {
             betweenGames() ? { ok: true, ...(await cloud.activate(code)) } : fail("wrong_state"),
         );
 
-        on("host:setWifiName", ({ wifiName }) => {
-            settings.set("wifiName", wifiName);
+        on("host:online", async ({ on: wanted }) => {
+            if (!socket.data.onLaptop) return fail("laptop_only");
+            const { tunnel } = context;
+            let problem: string | null = null;
+            if (wanted === false) tunnel.stop();
+            if (wanted) {
+                // No network call once a question is coming or open.
+                if (["question_ready", "question_open"].includes(game.state().phase)) {
+                    return fail("wrong_state");
+                }
+                // The address reaches this dashboard too, so a short PIN isn't enough.
+                problem =
+                    settings.get("hostPinStrong") === "yes"
+                        ? await tunnel.start()
+                        : "First set a host PIN of 6 digits: sign out, then Set a new PIN.";
+            }
+            // The lobby and the join page carry the address.
+            if (wanted !== undefined) game.refresh();
+            return { ok: true, onlineUrl: tunnel.url() ?? "", problem };
+        });
+
+        // For a laptop that opened it with no window, so there is nothing else to close.
+        on("host:quit", () => {
+            if (!socket.data.onLaptop) return fail("laptop_only");
+            if (!betweenGames()) return fail("wrong_state");
+            context.quit();
+            return { ok: true };
+        });
+
+        on("host:internet", async () => ({ ok: true, level: await context.internet() }));
+
+        on("host:setWifiName", (next) => {
+            const before = {
+                wifiName: settings.get("wifiName") ?? "",
+                key: settings.get("wifiKey") ?? "",
+            };
+            settings.set("wifiKey", wifiKey(before, next));
+            settings.set("wifiName", next.wifiName);
             game.refresh();
             return { ok: true };
         });

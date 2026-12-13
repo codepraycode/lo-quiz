@@ -48,7 +48,7 @@ Edit `apps/web/.env.local` with the values from your project (**Settings → API
 
 ```bash
 bunx supabase login               # opens the browser, once per computer
-bun run db:push --include-seed    # tables plus sample data, first time only
+bun run db:push                   # tables; add --include-seed if you want sample data
 bun run admin:create              # asks for email, name and password
 ```
 

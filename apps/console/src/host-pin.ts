@@ -28,6 +28,8 @@ export function createHostPin(settings: Settings, lockout: PinLockout, now: () =
                 timeCost: 2,
             });
             settings.set(KEY, hash);
+            // Online joining needs 6 digits (spec §4.5); only that is remembered.
+            settings.set("hostPinStrong", pin.length >= 6 ? "yes" : "");
         },
         check(pin: string, address: string): Promise<PinCheck> {
             const result = (queues.get(address) ?? Promise.resolve()).then(() =>

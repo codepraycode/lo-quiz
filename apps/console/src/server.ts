@@ -10,6 +10,7 @@ import { createHeartbeat } from "./heartbeat";
 import { hostChannel } from "./host-channel";
 import { createHostPin } from "./host-pin";
 import { createImageLinks, type ImageLinks } from "./image-links";
+import type { InternetSignal } from "./internet";
 import { NOT_FOUND_PAGE } from "./not-found-page";
 import { createPinLockout } from "./pin-lockout";
 import type { Preflight } from "./preflight";
@@ -21,7 +22,9 @@ import {
     type Settings,
     type Submissions,
 } from "./store";
+import { createTunnel, type Tunnel } from "./tunnel";
 import { createUploads } from "./uploads";
+import { wifiQr } from "./wifi";
 
 /** URL path → file on disk (inside the executable in a release). */
 export type Assets = ReadonlyMap<string, string>;
@@ -88,6 +91,11 @@ type Options = {
     resultsDir?: string;
     /** The start-up check's warnings, measured when asked. */
     preflight?: Preflight;
+    wifiName?: () => Promise<string | null>;
+    internet?: InternetSignal;
+    tunnel?: Tunnel;
+    /** Ends the program; tests leave it out. */
+    quit?: () => void;
     version?: string;
     /** The cloud website's address, shown beside the game PIN: `loquiz.example.com`. */
     siteHost?: string;
@@ -96,6 +104,7 @@ type Options = {
 const NO_CLOUD: CloudState = {
     activated: false,
     usable: false,
+    revoked: false,
     problems: [],
     warnings: [],
     updateUrl: null,
@@ -122,6 +131,10 @@ export function createConsoleServer({
     oldGames = noOldGames,
     resultsDir = "",
     preflight = () => [],
+    wifiName = async () => null,
+    internet = async () => null,
+    tunnel = createTunnel({ command: null, port: 0 }),
+    quit = () => {},
     version = "0.0.0-dev",
     siteHost = "",
 }: Options = {}) {
@@ -140,7 +153,12 @@ export function createConsoleServer({
     });
 
     const downloads = createDownloads({ cloud, folder: downloadsDir });
-    const join = () => ({ url: joinUrl(), wifiName: settings.get("wifiName") ?? "" });
+    const join = () => ({
+        url: joinUrl(),
+        wifiName: settings.get("wifiName") ?? "",
+        wifiQr: wifiQr(settings),
+        onlineUrl: tunnel.url() ?? undefined,
+    });
     const site = (exerciseId: string) =>
         siteHost && cloud.deviceId() !== null && downloads.has(exerciseId) ? siteHost : null;
     const context = { game, images, join, site };
@@ -166,6 +184,10 @@ export function createConsoleServer({
         uploads,
         oldGames,
         preflight,
+        wifiName,
+        internet,
+        tunnel,
+        quit,
     });
 
     return { http, io, game };

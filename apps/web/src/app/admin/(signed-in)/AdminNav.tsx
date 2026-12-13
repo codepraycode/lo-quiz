@@ -8,6 +8,7 @@ const LINKS = [
     { href: "/admin/results", label: "Results" },
     { href: "/admin/devices", label: "Devices" },
     { href: "/admin/branding", label: "Church" },
+    { href: "/admin/download", label: "Download" },
 ] as const;
 
 /** The pages of the admin area. The one you are on is marked. */

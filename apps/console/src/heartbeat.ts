@@ -14,7 +14,7 @@ import type { GameState } from "./engine/types";
 import type { Game } from "./game";
 
 type Body = z.input<typeof heartbeatRequestSchema>;
-type Join = { url: string | null; wifiName: string };
+type Join = { url: string | null; wifiName: string; onlineUrl?: string };
 
 /** The only phases in which anything is sent. */
 const QUIET = new Set([
@@ -33,7 +33,7 @@ type LiveState = GameState & { phase: "lobby" | "question_closed" | "paused" };
 const isLive = (state: GameState): state is LiveState =>
     state.phase === "lobby" || state.phase === "question_closed" || state.phase === "paused";
 
-function bodyFor(state: LiveState, localUrl: string, wifiName: string): Body {
+function bodyFor(state: LiveState, localUrl: string, wifiName: string, onlineUrl?: string): Body {
     const { settings, participants, phase } = state;
     const here = participants.filter((p) => !p.removed);
     // Asked of `state` itself, so that `resumeTo` is known to be there when paused.
@@ -43,6 +43,7 @@ function bodyFor(state: LiveState, localUrl: string, wifiName: string): Body {
         phase,
         wifiName,
         localUrl,
+        ...(onlineUrl && { onlineUrl }),
         pin: gamePin(state.sessionId),
         lobbyOpen: inLobby || settings.lateJoining,
         registered: here.length,
@@ -101,7 +102,7 @@ export function createHeartbeat({ game, cloud, join, isDownloaded, schedule = la
         }
         if (!live) return null;
 
-        const { url, wifiName } = join();
+        const { url, wifiName, onlineUrl } = join();
         // On no network there is nowhere to send students.
         if (!url) return HEARTBEAT.everyMs;
 
@@ -122,7 +123,7 @@ export function createHeartbeat({ game, cloud, join, isDownloaded, schedule = la
             return 0;
         }
 
-        const body = bodyFor(live, url, wifiName);
+        const body = bodyFor(live, url, wifiName, onlineUrl);
         told.body = body;
         const reply = await post(told.sessionId, body);
         if (reply.ok) return HEARTBEAT.everyMs;

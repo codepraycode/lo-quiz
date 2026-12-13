@@ -27,7 +27,7 @@ const quiz = {
         question(1, "true_false", ["True", "False"], 0),
         question(2, "poll", ["a", "b"], null),
         question(3, "multiple_choice", ["a", "b"], 0),
-        question(4, "complete_verse", ["a", "b", "c", "d"], 2),
+        question(4, "multiple_choice", ["a", "b", "c", "d"], 2),
     ],
 };
 

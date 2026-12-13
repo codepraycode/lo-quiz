@@ -125,36 +125,39 @@ export function CloudView({ status, code, setCode, busy, failed, activate, check
                             {busy === "checking" ? text.checking : text.checkCloud}
                         </button>
                     )}
-                    <form className="space-y-3" onSubmit={activate}>
-                        {/* A blocked laptop's heading already says what to do. */}
-                        {!blocked && (
-                            <p className="text-sm text-mist">
-                                {status.activated ? text.activateAgain : text.activateHelp}
-                            </p>
-                        )}
-                        <div className="flex items-end gap-2">
-                            <label className="flex-1 space-y-1">
-                                <span className="text-sm text-mist">{text.code}</span>
-                                <input
-                                    className={`${FIELD} font-mono uppercase tracking-widest`}
-                                    name="code"
-                                    autoComplete="off"
-                                    autoCapitalize="characters"
-                                    spellCheck={false}
-                                    maxLength={20}
-                                    value={code}
-                                    onChange={(e) => setCode(e.target.value)}
-                                />
-                            </label>
-                            <button
-                                type="submit"
-                                className={BUTTON}
-                                disabled={busy !== null || !code.trim()}
-                            >
-                                {busy === "activating" ? text.activating : text.activate}
-                            </button>
-                        </div>
-                    </form>
+                    {/* A revoked laptop can't be activated again. */}
+                    {!status.revoked && (
+                        <form className="space-y-3" onSubmit={activate}>
+                            {/* A blocked laptop's heading already says what to do. */}
+                            {!blocked && (
+                                <p className="text-sm text-mist">
+                                    {status.activated ? text.activateAgain : text.activateHelp}
+                                </p>
+                            )}
+                            <div className="flex items-end gap-2">
+                                <label className="flex-1 space-y-1">
+                                    <span className="text-sm text-mist">{text.code}</span>
+                                    <input
+                                        className={`${FIELD} font-mono uppercase tracking-widest`}
+                                        name="code"
+                                        autoComplete="off"
+                                        autoCapitalize="characters"
+                                        spellCheck={false}
+                                        maxLength={20}
+                                        value={code}
+                                        onChange={(e) => setCode(e.target.value)}
+                                    />
+                                </label>
+                                <button
+                                    type="submit"
+                                    className={BUTTON}
+                                    disabled={busy !== null || !code.trim()}
+                                >
+                                    {busy === "activating" ? text.activating : text.activate}
+                                </button>
+                            </div>
+                        </form>
+                    )}
                     {problems.map((problem) => (
                         <p key={problem} role="alert" className="text-emberink">
                             {problem}

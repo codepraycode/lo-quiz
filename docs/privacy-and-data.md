@@ -18,7 +18,8 @@ say what the code does. When one changes, change the other in the same pull requ
 
 Shared pieces: `apps/web/src/lib/legal.ts` (contact, regulator, the "last updated" date, the footer
 links) and `apps/web/src/components/legal/`. Short notices sit where details are typed: the student
-join form (`apps/play`: an agreement to tick, written in full on the phone because it may have no internet) and the teachers' form.
+join form (`apps/play`: an agreement to tick, written in full on the phone because it may have no internet) and the teachers' form. Hosts tick their own agreement
+on the game dashboard before opening a lobby.
 Footer links are on the home page, `/join`, and the admin sign-in.
 
 ## Decisions the maintainer made

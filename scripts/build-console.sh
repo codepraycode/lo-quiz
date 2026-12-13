@@ -50,6 +50,44 @@ info "Embedding the screens"
     printf 'start({ assets, version: "%s", cloudUrl: "%s", open: true });\n' "$version" "$cloud"
 } >"$entry"
 
+# cloudflared carries online joining (spec §4.5). Pinned, with the checksums GitHub lists.
+cloudflared_version="2026.12.0"
+
+# add_cloudflared <name> <folder>
+add_cloudflared() {
+    local asset sum file
+    case "$1" in
+        windows-x64)
+            asset=cloudflared-windows-amd64.exe
+            sum=d0e5ea55d46d0d28e5b55029f5a960b08751594634eb75e43652aeeb0082bcba
+            ;;
+        macos-arm64)
+            asset=cloudflared-darwin-arm64.tgz
+            sum=898c3fbb9660b56c1badc03e9cb978e9c503c206dc9ce611126da681de726d60
+            ;;
+        macos-x64)
+            asset=cloudflared-darwin-amd64.tgz
+            sum=09d1bf18ac1659e14d008e4111be2e312b0227173ace39f96219c8e1fa3bf5a7
+            ;;
+        linux-x64)
+            asset=cloudflared-linux-amd64
+            sum=55a73f40dfac9bee4a3bde83d8e8ff9364ba35816c4921adca949dc4fb9ba3ef
+            ;;
+        *) die "No cloudflared for $1" ;;
+    esac
+    file="dist/.build/$asset"
+    curl -fsSL --retry 3 -o "$file" \
+        "https://github.com/cloudflare/cloudflared/releases/download/$cloudflared_version/$asset"
+    echo "$sum  $file" | sha256sum --check --quiet || die "$asset isn't the expected file."
+    case "$asset" in
+        *.tgz) tar -xzf "$file" -C "$2" cloudflared ;;
+        *.exe) cp "$file" "$2/cloudflared.exe" ;;
+        *) cp "$file" "$2/cloudflared" ;;
+    esac
+    [[ $asset == *.exe ]] || chmod +x "$2/cloudflared"
+    cp dist/.build/cloudflared-licence.txt "$2/CLOUDFLARED-LICENSE.txt"
+}
+
 # compile <outfile> [bun target]
 compile() {
     bun build --compile --minify ${2:+--target="$2"} "$entry" --outfile "$1"
@@ -57,6 +95,9 @@ compile() {
 
 if $all; then
     bun scripts/third-party-notices.ts dist/.build/third-party-notices.txt
+    require curl "Needed to fetch cloudflared."
+    curl -fsSL --retry 3 -o dist/.build/cloudflared-licence.txt \
+        "https://raw.githubusercontent.com/cloudflare/cloudflared/$cloudflared_version/LICENSE"
     # name:target:binary. "baseline" x64 builds also run on older CPUs without AVX2.
     for spec in \
         windows-x64:bun-windows-x64-baseline:lo-quiz.exe \
@@ -68,6 +109,7 @@ if $all; then
         folder="dist/.build/$name"
         mkdir -p "$folder"
         compile "$folder/$binary" "$target"
+        add_cloudflared "$name" "$folder"
         cp release/how-to-start.txt "$folder/How to start.txt"
         cp LICENSE "$folder/LICENSE.txt"
         cp dist/.build/third-party-notices.txt "$folder/THIRD-PARTY-NOTICES.txt"

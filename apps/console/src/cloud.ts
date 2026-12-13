@@ -27,7 +27,7 @@ const TIMEOUT_MS = 15_000;
 
 const PROBLEMS = {
     unconfirmed: "The cloud hasn't confirmed this laptop yet. Connect to the internet and check.",
-    revoked: "An admin has revoked this laptop. To use it again, activate it with a new code.",
+    revoked: "An admin has revoked this laptop. It can no longer be used for quizzes.",
     refused: "The cloud doesn't recognise this laptop. Activate it with a new code.",
     tooOld: "This version is too old to use the cloud. Download the new one.",
     stale: "The cloud hasn't confirmed this laptop for 7 days. Connect to the internet and check.",
@@ -65,6 +65,7 @@ export function standingOf(
     return {
         activated,
         usable: activated && problem === null,
+        revoked: activated && last?.status === "revoked",
         problems: problem ? [problem] : [],
         warnings: [],
         updateUrl: activated && standing !== "current" ? RELEASES_URL : null,
@@ -301,7 +302,7 @@ export function createCloud({
             const problem = await runCheck();
             return state(problem ? [problem] : []);
         },
-        /** Replaces any earlier activation, as after being revoked. */
+        /** Replaces any earlier activation. A revoked laptop is refused by the cloud. */
         async activate(typed: string): Promise<CloudState> {
             const code = normaliseActivationCode(typed);
             if (!code) return state(["A code is 8 letters and numbers."]);

@@ -18,7 +18,7 @@ insert into public.question (
         '["Aaron", "Joshua", "Caleb", "Samuel"]', 1, 'Joshua 1:1-2', 'approved', 1),
     ('22222222-2222-2222-2222-222222222222', 'true_false', 'teaching',
         'Faith without works is dead.', '["True", "False"]', 0, 'James 2:26', 'approved', 2),
-    ('22222222-2222-2222-2222-222222222222', 'complete_verse', 'memory_verse',
+    ('22222222-2222-2222-2222-222222222222', 'multiple_choice', 'memory_verse',
         'This book of the law shall not depart out of thy ___',
         '["mouth", "heart", "house", "hand"]', 0, 'Joshua 1:8', 'approved', 3),
     ('22222222-2222-2222-2222-222222222222', 'poll', 'application',

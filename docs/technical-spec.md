@@ -42,10 +42,10 @@ These are product decisions. Change them only with the project lead's agreement,
 | --- | --- | --- | --- | --- |
 | `multiple_choice` | 2–4 | exactly one | yes | 20 s |
 | `true_false` | fixed: True, False | exactly one | yes | 15 s |
-| `complete_verse` | 2–4 (normally 4) | exactly one | yes | 25 s |
 | `poll` | 2–4 | none | no | 20 s |
 
 - Time limit 5–120 s; empty means the type's default.
+- A verse to finish is written as a multiple choice question. The former `complete_verse` type, in saved games, downloads or stored results, is read as `multiple_choice` with 25 s.
 - Prompt ≤ 160 characters; each option ≤ 75 characters; Bible reference ≤ 40 characters.
 - Bible passages, references and memory verses stay free text; nothing is refused or rewritten when saved. For display only, `packages/shared/src/scripture.ts` finds references such as `1 cor 13:4-7` in them, and the TV, the teachers' page and the admin pages show each as a gold chip (`1 Corinthians 13:4–7`). The forms show what was recognised as you type.
 - Category: `memory_verse`, `bible_passage`, `teaching`, `application`, `general`.
@@ -130,7 +130,7 @@ Changing settings during a session:
 | Between questions, answer shown | Correct option, how many chose each option, each group's score for the question, standings (each group's share of the top score, places gained or lost, who leads and by how much) | Right or wrong (own answer only); group's position | Same |
 | Between questions, stats only | How many chose each option (no correct marking), each group's score, standings (as above) | "Answer received"; group's position | Same + correct answer |
 | Paused | "Paused" over the last screen | "Paused" | Resume control |
-| Ended | Lo! Quiz and the logos, final standings and top-three podium | Group's final position | Results upload status |
+| Ended | Lo! Quiz and the logos, a card for every group in finishing order, each with its place and total | Group's final position | Results upload status |
 
 ### 2.9 Exercise details
 
@@ -179,7 +179,7 @@ Registration is accepted in `lobby`, and in any later state before `ended` if la
 
 ## 4. Messages between the engine and the screens
 
-Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **11**); a mismatch is refused with `protocol_mismatch`.
+Socket.IO over the local Wi-Fi (or the online tunnel). Every payload is validated with the shared Zod schemas. The handshake carries `v` (protocol version, currently **12**); a mismatch is refused with `protocol_mismatch`.
 
 ### 4.1 Channels
 
@@ -189,7 +189,7 @@ Socket.IO over the local Wi-Fi (or the ngrok link). Every payload is validated w
 | `/screen` | TV (read-only) | `{ v }` |
 | `/host` | Game dashboard | `{ v, pin? }`. 5 wrong PINs from one address in a minute → locked for 60 s |
 
-**Host PIN.** It is set with `host:setPin`, accepted only from a browser on the laptop itself, opened as `localhost` (`laptop_only` otherwise). The laptop can set a new PIN at any time without the old one, which signs out every other dashboard. A browser on the laptop may connect without a PIN, but can do nothing except set one and gets no game state. Other devices are refused with `bad_pin`, `locked_out` or `pin_not_set`. Behind ngrok, wrong tries are counted for the address ngrok forwards.
+**Host PIN.** It is set with `host:setPin`, accepted only from a browser on the laptop itself, opened as `localhost` (`laptop_only` otherwise). The laptop can set a new PIN at any time without the old one, which signs out every other dashboard. A browser on the laptop may connect without a PIN, but can do nothing except set one and gets no game state. Other devices are refused with `bad_pin`, `locked_out` or `pin_not_set`. Through the online tunnel, wrong tries are counted for the address the tunnel forwards.
 
 On connecting, every client gets `sync:clock { serverNow }` (to correct countdowns for clock differences), then the current state for its audience.
 
@@ -207,7 +207,7 @@ A `state` message names its `screen`: `waiting`, `lobby`, `question_ready`, `que
 - The TV never gets anything about a person. A phone gets its own details under `you`, and nothing about anyone else.
 - `correct` is present only when it may be shown: after the question closes in `answer_and_stats`, and always (for scored questions) on the dashboard.
 - The TV's lobby and question screens carry `sound`, the TV sound setting (§2.3).
-- Lobby screens carry `join: { url, wifiName, pin, site }` for the TV and dashboard. `pin` (the game PIN, §2.10) and `site` (the website to type it on) are both `null` when the cloud can't find the quiz.
+- Lobby screens carry `join: { url, wifiName, wifiQr?, onlineUrl?, pin, site }` for the TV and dashboard. `wifiQr` is present only when the host gave the Wi-Fi password (or said there is none); the TV then shows two codes: join the Wi-Fi, then open the quiz. The password stays on the laptop: it is never sent to the cloud or to phones, and is forgotten when the network name changes. `pin` (the game PIN, §2.10) and `site` (the website to type it on) are both `null` when the cloud can't find the quiz.
 
 **Screens → console.** Every message is acknowledged with `{ ok: true }` or `{ ok: false, code }`.
 
@@ -218,7 +218,7 @@ A `state` message names its `screen`: `waiting`, `lobby`, `question_ready`, `que
 | `group:choose` | phone | `{ groupIndex }` |
 | `answer:submit` | phone | `{ questionIndex, option }` |
 | `host:setPin` | dashboard on the laptop | `{ pin }` (4–6 digits) |
-| `host:exercises` | dashboard | `{}` → also `exercises` (downloads and files, each with `downloaded` and any `problem` or `blocked` reason), `wifiName` |
+| `host:exercises` | dashboard | `{}` → also `exercises` (downloads and files, each with `downloaded` and any `problem` or `blocked` reason), `wifiName`, `wifiQr` (a joining code is set) |
 | `host:openLobby` | dashboard | `{ file, downloaded?, settings }`; for a download `file` is the exercise id |
 | `host:results` | dashboard | `{}` → also `sent` (the game on screen is in the cloud) and `waiting` (`sessionId`, `title`, `date`, `refused`, `problem`) |
 | `host:sendResults` | dashboard, not during a game | `{}` → tries all again, then as `host:results` |
@@ -231,7 +231,11 @@ A `state` message names its `screen`: `waiting`, `lobby`, `question_ready`, `que
 | `host:checkCloud` | dashboard, between games only (`wrong_state` otherwise) | `{}` → also the cloud status |
 | `host:preflight` | dashboard | `{}` → also `warnings`, the pre-flight check's sentences (§5.2), empty when all is well |
 | `host:activate` | dashboard, between games only | `{ code }` → also the cloud status |
-| `host:setWifiName` | dashboard | `{ wifiName }` (up to 32 characters, remembered) |
+| `host:online` | dashboard on the laptop | `{ on? }`; turns online joining on or off (§4.5), not on while a question is coming or open → also `onlineUrl` (empty while off), `problem` |
+| `host:quit` | dashboard on the laptop | `{}`; stops the whole program, only between games. For a laptop that opened it with no window (Linux, double-click) |
+| `host:internet` | dashboard | `{}` → also `level`, the bars for the laptop's reach to the cloud (0–4, or null if not measured). Not measured from the get-ready countdown until the question closes |
+| `net:ping` | phone | `{}`, every 5 s; the time to the reply gives the phone's bars (0–4). Browsers can't read radio strength |
+| `host:setWifiName` | dashboard | `{ wifiName, password?, open? }` (name up to 32 characters, remembered). The console also reads the laptop's Wi-Fi name when `host:exercises` is asked between games: a newly found network replaces the saved name; on the same network, or if none can be read, the saved name stays |
 | `host:configure` | dashboard | `{ settings }`: all session settings (§2.3) |
 | `host:start`, `host:next`, `host:skip`, `host:pause`, `host:resume`, `host:end`, `host:newGame` | dashboard | `{}` |
 | `host:moveParticipant` | dashboard | `{ participantId, groupIndex }` |
@@ -255,11 +259,16 @@ Phones keep `sessionToken` in local storage and send `player:resume` on reconnec
 | --- | --- | --- |
 | `/` | Students | Under 150 KB on first load; build target Chrome 87, Safari 15, iOS 15 |
 | `/tv` | The TV | 1920×1080 stage scaled to fit; screen kept awake. It only shows information: no buttons or other calls to action, and options are drawn as flat read-only lines. Full screen is the F key or a double click. |
-| `/host` | The host | Asks for the host PIN |
+| `/host` | The host | Asks for the host PIN. **Open lobby** stays off until the host ticks the agreement to the terms (checked in the browser only; nothing is sent or saved) |
 | `/health` | Checking the console is up | `200 {"ok":true,"app":"lo-quiz"}`, open to any origin |
 | Any other address | A person who mistyped one | `404`. A browser (`Accept: text/html`) gets a small page with links to `/`, `/host` and `/tv`, with its own styles and nothing fetched from the internet; anything else gets plain `Not found` |
 
 Default port: **4747**.
+
+### 4.5 Online joining
+
+For people outside the room. The host presses **Turn on online joining** on the laptop's dashboard. The console runs `cloudflared`, shipped beside it, which opens a Cloudflare quick tunnel: a temporary public `https` address that forwards to the console. No account is needed, no port is opened and no router setting changed. It needs a 6-digit host PIN, as the address reaches the host dashboard too (a shorter new PIN turns it off). The heartbeat sends it as `onlineUrl`, so the join page and the game PIN offer **Join online**. It is off after a restart, and ends when the program does. The game itself never depends on it.
+
 
 ---
 
@@ -298,7 +307,7 @@ The exact shapes are the Zod schemas in `packages/shared/src/console-api.ts`. Ti
 4. On success the cloud returns a **credential** (`lqd_` + 32 random bytes, base64url) and stores only its SHA-256 hash with the fingerprint and profile.
 5. The credential is valid only with the matching fingerprint. A request with the right credential but a different fingerprint is refused (`device_mismatch`).
 
-- The host types the code on the game dashboard, before or after a game. Activating again replaces the laptop's earlier activation. An unactivated laptop can still play exercise files.
+- The host types the code on the game dashboard, before or after a game. Activating again replaces the laptop's earlier activation, unless that computer was revoked: a revoked computer is never activated again (`device_revoked`, the code is kept), and a database rule stops a revoked device becoming active. An unactivated laptop can still play exercise files.
 - The console sends the credential only over HTTPS, except to a cloud on the same computer.
 
 ### 5.2 Start-up and offline grace
@@ -308,7 +317,7 @@ The exact shapes are the Zod schemas in `packages/shared/src/console-api.ts`. Ti
   - **Memory:** less than 1 GB free right now.
   - **Network:** the laptop has no address on a network phones could use.
   - **Port:** if another program has port 4747, the console uses the next free port (up to 10 higher), and the dashboard says which. The TV's address and QR code use the port in use. If the port is held by another copy of Lo! Quiz, the console refuses to start a second one: both would write the same saved game. In development the screens' dev server expects the port asked for, so there is no fallback.
-- It calls `GET /status`. Revoked → stop with a message. Below `minimumVersion` → stop with an update link. Below `latestVersion` → show "Update available".
+- It calls `GET /status`. Revoked → the console opens no game at all (`host:openLobby` is refused with `device_revoked`, exercise files included) and shows a message. A game already under way is never interrupted. Below `minimumVersion` → stop with an update link. Below `latestVersion` → show "Update available".
 - If the cloud can't be reached, an activated console may run an exercise it already downloaded for up to **7 days** since its last successful status check.
 - "Stop" means the cloud and exercises downloaded from it. Exercise files still play, as on a laptop that was never activated, and a game under way is never interrupted.
 - The check runs at start (not when a game was recovered), after activating, and when the host presses **Check now**. The last answer is remembered, so a revoked laptop stays revoked offline. `unauthorized` and `device_mismatch` count as not recognised; any other failure changes nothing.
@@ -368,20 +377,21 @@ One Next.js app (App Router) on Vercel.
 | `/join` | Public | Live quiz status, Wi-Fi name, Join and Join online buttons |
 | `/submit/[token]` | Anyone with the link | Teachers' question submission |
 | `/privacy`, `/privacy/students`, `/terms`, `/cookies` | Public | Privacy policy, the same in plain words for students and parents, terms of use, and cookies and browser storage. See [Privacy and data](privacy-and-data.md) |
+| `/guide` | Public | Host guide: setting up the laptop and running a game |
 | `/admin/login` | Public | Admin sign-in |
 | `/admin` | Admin | Exercises |
 | `/admin/exercises/[id]` | Admin | Details, submission link, question editor (with an optional picture, sent as in §6.3), review and ordering, mark ready (needs the church name) |
 | `/admin/branding` | Admin | Church name (required, up to 80 characters) |
 | `/admin/exercises/[id]/results` | Admin | Group results, reports, transcript downloads, results-file upload |
 | `/admin/exercises/[id]/results/[sessionId]/report` | Admin | The four reports for one game (§6.5), each with a CSV download at `…/report/[name]` |
-| `/admin/devices` | Admin | Activation codes, device profiles, rename, revoke |
+| `/admin/devices` | Admin | A card for each laptop (its system's logo and everything it reported) and one to add a laptop with an activation code; revoke, which is permanent |
 | `/admin/results` | Admin | Every game whose results have arrived (newest first, each linking to its results), and upload a results file. On Windows the file is in `%APPDATA%\LoQuiz\results` |
-| `/admin/download` | Admin | Console downloads and pre-flight checklist |
+| `/admin/download` | Admin | Console downloads for the computer being used, the others folded away (the latest version in `console-versions.ts`; none before the first release) and pre-flight checklist |
 | `/api/console/*` | Device credential | §5 |
 | `/api/submit/[token]` | Submission token | Create and edit own submissions |
 | `/api/join/status` | Public | Live quiz info for `/join` |
 | `/api/join/pin/[pin]` | Public | The live quizzes with that game PIN (§6.4) |
-| Any other address | Public | `404` page with the ways on (home, join, host sign in). Under `/admin` it keeps the admin header and tabs; a visitor not signed in is sent to sign in first. A deleted exercise gets the same page |
+| Any other address | Public | `404` page with links to join a quiz and to the home page. Under `/admin` it keeps the admin header and tabs; a visitor not signed in is sent to sign in first. A deleted exercise gets the same page |
 
 ### 6.2 Access
 
@@ -403,7 +413,7 @@ One Next.js app (App Router) on Vercel.
 ### 6.4 Join page
 
 - Polls `/api/join/status` every 5 seconds. A session is live if its last heartbeat is under 150 seconds old (none is sent during a question, which can last 120 seconds).
-- Live: title, Wi-Fi name, "Connect to the Wi-Fi *name* first", **Join** (link to the laptop's local address), and **Join online** (ngrok link) if present, with a note to tap "Visit Site" on ngrok's warning page.
+- Live: title, Wi-Fi name, "Connect to the Wi-Fi *name* first", **Join** (link to the laptop's local address), and **Join online** (the tunnel's address) if present.
 - The page doesn't test whether the phone can reach the laptop: browsers block an `https` page from calling an `http` address.
 - `GET /api/join/status` returns `{ quizzes: [{ title, wifiName, localUrl, onlineUrl? }] }` and nothing else.
 - The home page (`/`) has a game PIN box. It calls `GET /api/join/pin/{pin}`, which returns the same shape for the live quizzes whose PIN matches (usually one, possibly none), or `400` if the PIN can't be one. The student then sees the same card as on `/join`: the Wi-Fi to join first, and **Join**. The PIN never appears in either response.

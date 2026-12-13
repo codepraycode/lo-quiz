@@ -192,7 +192,7 @@ One question in an exercise.
 
 - **Key attributes:** type, category, prompt, 2–4 options, correct option, time limit, Bible reference, image, status, position.
 - **Rules:**
-  - Scored types (multiple choice, true/false, complete the verse) have exactly one correct option; polls have none.
+  - Scored types (multiple choice, true/false) have exactly one correct option; polls have none.
   - True/false options are fixed: True, False.
   - Prompt ≤ 160 characters; options ≤ 75; time limit 5–120 s or the type's default.
   - Teachers may edit only their own *pending* questions, from the browser that submitted them. Admins may edit any question.
@@ -223,8 +223,8 @@ One activated laptop.
 - **Rules:**
   - Activation is refused if the laptop is below the minimum requirements.
   - The credential works only together with the same machine fingerprint.
-  - A *revoked* device can't download exercises, start sessions or upload results.
-  - It can run an already-downloaded exercise offline for up to 7 days since its last successful check.
+  - A *revoked* device can't download exercises, start sessions or upload results, and its console opens no game once it has checked in. It can't be activated again.
+  - An active device can run an already-downloaded exercise offline for up to 7 days since its last successful check.
 
 ### Session
 
@@ -352,7 +352,7 @@ stateDiagram-v2
     revoked --> [*]
 ```
 
-A revoked laptop needs a new activation code to be used again; it becomes a new device record.
+Revoking is permanent. A revoked computer is refused a new activation code, and the console on it opens no game.
 
 ### 6.5 Session (game phases)
 

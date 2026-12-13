@@ -31,7 +31,7 @@
         },
         {
             "id": "00000000-0000-0000-0000-000000000103",
-            "type": "complete_verse",
+            "type": "multiple_choice",
             "category": "memory_verse",
             "prompt": "This book of the law shall not depart out of thy ___",
             "options": ["mouth", "heart", "house", "hand"],

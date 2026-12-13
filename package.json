@@ -25,6 +25,7 @@
         "check": "bun run typecheck && bun run lint && bun run test",
         "build": "bun run --filter @lo-quiz/play build && bun run --filter @lo-quiz/web build",
         "build:console": "bash scripts/build-console.sh",
+        "release": "bash scripts/release.sh",
         "db:reset": "bash scripts/db.sh reset",
         "db:new": "supabase migration new",
         "db:types": "bash scripts/db.sh types",

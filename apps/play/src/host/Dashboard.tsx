@@ -5,6 +5,8 @@ import { Logos } from "../Logos";
 import { strings } from "../strings";
 import { useChannel } from "../useChannel";
 import { DashboardView } from "./DashboardView";
+import { InternetBars } from "./InternetBars";
+import { OnlinePanel } from "./OnlinePanel";
 import { savePin } from "./pin-store";
 import { ResultsPanel } from "./ResultsPanel";
 import { Setup } from "./Setup";
@@ -42,14 +44,21 @@ export function Dashboard({ pin, onSignOut }: Props) {
         return false;
     }
 
-    const notice =
-        refused === "protocol_mismatch"
-            ? strings.outdated
-            : state === null
-              ? strings.connecting
-              : !connected
-                ? strings.reconnecting
-                : problem;
+    const [stopped, setStopped] = useState(false);
+    async function quit() {
+        if (!window.confirm(text.quitAsk)) return;
+        if (await run("host:quit")) setStopped(true);
+    }
+
+    const notice = stopped
+        ? text.stopped
+        : refused === "protocol_mismatch"
+          ? strings.outdated
+          : state === null
+            ? strings.connecting
+            : !connected
+              ? strings.reconnecting
+              : problem;
 
     return (
         <main className="min-h-screen bg-wash bg-fixed font-body">
@@ -62,13 +71,20 @@ export function Dashboard({ pin, onSignOut }: Props) {
                             <span className={EYEBROW_ON_STAGE}>{text.title}</span>
                         </h1>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                        {connected && <InternetBars send={send} />}
                         <a className={BUTTON} href="/tv" target="_blank" rel="noreferrer">
                             {text.openTv}
                         </a>
                         <button type="button" className={BUTTON} onClick={() => onSignOut(null)}>
                             {text.signOut}
                         </button>
+                        {/* The program may have opened with no window, so this is its off switch. */}
+                        {state?.screen === "waiting" && !stopped && (
+                            <button type="button" className={BUTTON} onClick={quit} disabled={busy}>
+                                {text.quit}
+                            </button>
+                        )}
                     </div>
                     <p className="w-full text-sm text-white/75">{text.tvFullscreenHint}</p>
                 </header>
@@ -78,6 +94,7 @@ export function Dashboard({ pin, onSignOut }: Props) {
                     </p>
                 )}
                 {state?.screen === "waiting" && <Setup send={send} run={run} busy={busy} />}
+                {connected && state && state.screen !== "ended" && <OnlinePanel send={send} />}
                 {state?.screen === "ended" && <ResultsPanel send={send} stamp={state} />}
                 {state && state.screen !== "waiting" && (
                     <DashboardView

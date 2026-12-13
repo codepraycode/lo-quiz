@@ -10,7 +10,7 @@ export function RevokeButton({ name, revoke }: Props) {
     const [problem, setProblem] = useState<string | null>(null);
 
     function run() {
-        const warning = `Revoke ${name}? This can't be undone: it would need a new code.`;
+        const warning = `Revoke ${name}? This can't be undone. That computer will never be able to run Lo! Quiz again.`;
         if (!window.confirm(warning)) return;
         start(async () => {
             try {

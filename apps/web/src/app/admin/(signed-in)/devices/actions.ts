@@ -30,20 +30,7 @@ export async function createActivationCode(): Promise<NewCode> {
     return { code, expiresAt };
 }
 
-export async function renameDevice(deviceId: string, form: FormData): Promise<void> {
-    await requireAdmin();
-    const id = z.guid().parse(deviceId);
-    const name = z.string().trim().min(1).max(60).safeParse(form.get("name"));
-    // The field is required in the page, so this is only a blank of spaces.
-    if (!name.success) return;
-
-    const supabase = await createClient();
-    const { error } = await supabase.from("device").update({ name: name.data }).eq("id", id);
-    if (error) throw new Error(`Couldn't rename the device: ${error.message}`);
-    revalidatePath("/admin/devices");
-}
-
-/** Can't be undone: the laptop needs a new code, and becomes a new device. */
+/** Can't be undone: that computer can never be activated again. */
 export async function revokeDevice(deviceId: string): Promise<string | null> {
     await requireAdmin();
     const id = z.guid().parse(deviceId);

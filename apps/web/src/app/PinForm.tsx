@@ -74,7 +74,7 @@ export function PinForm() {
                             Enter the PIN from the TV
                         </label>
                         <p id={hint} className="mt-1 text-sm text-mist">
-                            Six digits. Join the room's Wi-Fi first.
+                            Six digits. In the room, join its Wi-Fi first.
                         </p>
                     </div>
                     <div className="relative">

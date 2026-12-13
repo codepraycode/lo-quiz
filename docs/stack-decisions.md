@@ -96,10 +96,10 @@ Passed on: React Router v7 framework mode, Vite SPA with a separate API, separat
 | Live status | The page checks the cloud app every 5 seconds | Simple and cheap; nothing in the database is exposed directly |
 | Church Wi-Fi detection | Best-effort check of the laptop; Join button always shown, with a Wi-Fi hint if the check fails | Never strands a student; browser restrictions can't break joining |
 | Web address | Free Vercel address now (e.g. `loquiz.vercel.app/join`); custom domain optional later | Free and works today |
-| ngrok warning page | The join page tells students to tap "Visit Site" on ngrok's warning | Free plan's interstitial can't be removed; online joining is for a few people |
+| Online joining (changed 8 Dec 2026, was ngrok) | Cloudflare quick tunnel: `cloudflared` shipped in the console's zip, turned on with one button | No account, token or terminal for the host; its Apache-2.0 licence allows shipping it; no uptime promise, acceptable as the room plays over Wi-Fi |
 | What's public | Only a live quiz's title, Wi-Fi name and join links | No names, numbers or scores; Wi-Fi password stays in the room |
 
-Passed on: Supabase Realtime push, strict Wi-Fi detection, custom domain now, paid ngrok.
+Passed on: Supabase Realtime push, strict Wi-Fi detection, custom domain now, ngrok (an account on every laptop), opening a router port (fails on mobile networks, unencrypted).
 
 ## 7. Question submission (cloud) — decided 6 Dec 2026
 
@@ -162,7 +162,7 @@ Passed on: separate repositories with a published package, copying rules into ea
 
 At activation the console inspects the laptop and sends a device profile with the code. The cloud records it, and the admin dashboard shows it for each device.
 
-- **Recorded:** device name (from the laptop, editable by the admin), operating system and version, architecture, CPU model and cores, total memory, free disk space, console version, and a machine fingerprint (a hash of the operating system's machine ID: Windows MachineGuid, macOS hardware UUID, Linux machine-id). The raw machine ID never leaves the laptop.
+- **Recorded:** device name (from the laptop), operating system and version, architecture, CPU model and cores, total memory, free disk space, console version, and a machine fingerprint (a hash of the operating system's machine ID: Windows MachineGuid, macOS hardware UUID, Linux machine-id). The raw machine ID never leaves the laptop.
 - **Eligibility (activation refused, with the reason shown, if any fails):** 64-bit Windows 10+, macOS 12+ or 64-bit Linux; at least 4 GB memory; at least 1 GB free disk; at least 2 CPU cores.
 - **Warnings (activation allowed, warning shown):** below the recommended 8 GB memory or 2 GB free disk.
 - **Bound to the machine:** the credential only works alongside the same fingerprint, so copying the data folder to another laptop does not carry the activation.

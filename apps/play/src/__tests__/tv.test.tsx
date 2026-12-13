@@ -68,6 +68,26 @@ describe("TV screens", () => {
         }
     });
 
+    test("the online code shows only while online joining is on", () => {
+        const online = "https://quiet-river.trycloudflare.com";
+        const before = show(lobby);
+        const after = show({
+            ...lobby,
+            join: {
+                url: "http://192.168.1.20:4747",
+                wifiName: "",
+                pin: null,
+                site: null,
+                onlineUrl: online,
+            },
+        });
+
+        expect(before).not.toContain("join online");
+        expect(after).toContain("Not in the room? Scan to join online");
+        // The room's own code is still there, so there is one more picture than before.
+        expect(after.split('role="img"').length).toBe(before.split('role="img"').length + 1);
+    });
+
     test("Lo! Quiz and the host logos frame the game", () => {
         const waiting: TvState = { screen: "waiting" };
         const ended: TvState = { screen: "ended", standings, podium: standings };
@@ -125,18 +145,19 @@ describe("TV screens", () => {
         expect(show(statsOnly)).not.toContain("correct answer");
     });
 
-    test("tied groups share a podium step", () => {
-        const tied = [standing(0, "Lions", 1, 1), standing(1, "Eagles", 1, 1)];
-        const screen = show({ screen: "ended", standings: tied, podium: tied });
+    test("the final cards are in finishing order, and tied groups share a place", () => {
+        const standings = [
+            standing(0, "Lions", 1, 2),
+            standing(1, "Eagles", 3, 1),
+            standing(2, "Bears", 3, 1),
+        ];
+        const screen = show({ screen: "ended", standings, podium: standings });
         expect(screen).toContain("Final results");
-        expect(screen.match(/1\.00/g)?.length).toBe(3); // one step, two table rows
-    });
-
-    test("a crowded step gives a count, and the table keeps the names", () => {
-        const tied = ["A", "B", "C", "D"].map((name, i) => standing(i, `Team ${name}`, 0, 1));
-        const screen = show({ screen: "ended", standings: tied, podium: tied });
-        expect(screen).toContain("4 groups tied");
-        expect(screen.match(/Team A/g)?.length).toBe(1);
+        expect(screen.match(/>1st</g)?.length).toBe(2);
+        expect(screen.match(/>2nd</g)?.length).toBe(1);
+        expect(screen.indexOf("Eagles")).toBeLessThan(screen.indexOf("Bears"));
+        expect(screen.indexOf("Bears")).toBeLessThan(screen.indexOf("Lions"));
+        expect(screen.match(/3\.00/g)?.length).toBe(2);
     });
 
     test("a pause is announced over the screen behind it", () => {

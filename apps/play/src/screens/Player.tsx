@@ -6,12 +6,14 @@ import {
 } from "@lo-quiz/shared";
 import { Wordmark } from "@lo-quiz/ui";
 import { useRef, useState } from "react";
+import { SignalBars } from "../components/SignalBars";
 import { Logos } from "../Logos";
 import { PlayerView } from "../player/PlayerView";
 import { shouldResend, type Unconfirmed } from "../player/resend";
 import { readToken, saveToken } from "../player/token";
 import { strings } from "../strings";
 import { useChannel } from "../useChannel";
+import { useSignal } from "../useSignal";
 import { useWakeLock } from "../useWakeLock";
 
 const errorText = (code: string) =>
@@ -35,6 +37,8 @@ export function Player() {
         () => ({ sessionToken: readToken() }),
         reconnected,
     );
+
+    const signal = useSignal(send, connected);
 
     const whereIs = (s: PlayerState | null) =>
         s?.screen === "question_open" ? `question ${s.index}` : (s?.screen ?? "");
@@ -118,6 +122,9 @@ export function Player() {
                 <div className="mx-auto flex max-w-md items-center justify-between gap-3">
                     <Wordmark className="text-xl" />
                     <Logos size="sm" />
+                </div>
+                <div className="mx-auto flex max-w-md justify-end pt-2">
+                    <SignalBars level={signal} label={strings.signalLabel} />
                 </div>
             </header>
             <div className="mx-auto flex min-h-[calc(100vh-4.5rem)] max-w-md flex-col px-4 pb-8">

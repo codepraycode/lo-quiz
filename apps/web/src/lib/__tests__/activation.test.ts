@@ -74,4 +74,16 @@ describe("activation", () => {
         }
         expect(registered).toEqual([]);
     });
+
+    test("never activates a computer that was revoked, and keeps the code", async () => {
+        const { register, registered } = cloud();
+        const answer = await activate(
+            { code: "ABCD2345", deviceProfile: profile },
+            register,
+            async (fingerprint) => fingerprint === profile.fingerprint,
+        );
+        expect(answer.status).toBe(403);
+        expect(answer.body).toMatchObject({ ok: false, code: "device_revoked" });
+        expect(registered).toHaveLength(0);
+    });
 });

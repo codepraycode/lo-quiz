@@ -195,6 +195,7 @@ export function LiveView({ state, clockOffset, run }: Props) {
                             <WifiName
                                 key={state.join?.wifiName}
                                 saved={state.join?.wifiName ?? ""}
+                                hasQr={Boolean(state.join?.wifiQr)}
                                 run={run}
                             />
                         </div>

@@ -19,9 +19,13 @@ export type Register = (device: NewDevice) => Promise<string | null>;
 
 const BAD_CODE = "That code is wrong, used or older than 15 minutes.";
 
+/** Whether a revoked laptop has this fingerprint: such a computer is never activated again. */
+export type WasRevoked = (fingerprint: string) => Promise<boolean>;
+
 export async function activate(
     input: unknown,
     register: Register,
+    wasRevoked: WasRevoked = async () => false,
 ): Promise<Answer<{ deviceId: string; credential: string }>> {
     const parsed = activateRequestSchema.safeParse(input);
     if (!parsed.success) {
@@ -39,6 +43,14 @@ export async function activate(
     }
 
     const { fingerprint, ...profile } = deviceProfile;
+    // Before the code is used, so a refused laptop keeps it for another one.
+    if (await wasRevoked(fingerprint)) {
+        return refuse(
+            403,
+            "device_revoked",
+            "This laptop was revoked and can't be activated again.",
+        );
+    }
     const credential = newCredential();
     const deviceId = await register({
         codeHash: hashActivationCode(code),

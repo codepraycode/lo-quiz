@@ -39,6 +39,7 @@ function setup() {
         status: async () => ({
             activated: cloudSide.activated,
             usable: cloudSide.usable,
+            revoked: false,
             problems: cloudSide.usable ? [] : ["Revoked."],
             warnings: [],
             updateUrl: null,

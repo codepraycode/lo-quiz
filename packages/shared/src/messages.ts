@@ -17,6 +17,7 @@ export const ERROR_CODES = [
     "pin_not_set",
     "laptop_only",
     "wrong_state",
+    "device_revoked",
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
@@ -31,6 +32,8 @@ export const playerMessages = {
     "player:resume": z.object({ sessionToken: typed.min(1) }),
     "group:choose": z.object({ groupIndex: index }),
     "answer:submit": z.object({ questionIndex: index, option: index }),
+    /** Only answered, so the phone can time the reply. */
+    "net:ping": nothing,
 } as const;
 
 export const hostMessages = {
@@ -68,7 +71,18 @@ export const hostMessages = {
     "host:preflight": nothing,
     /** Only between games, so a running one never waits on the internet. */
     "host:activate": z.object({ code: z.string().max(40) }),
-    "host:setWifiName": z.object({ wifiName: z.string().trim().max(32) }),
+    /** For the TV's joining code: a password, `open` for none, or `password: ""` to remove it. */
+    "host:setWifiName": z.object({
+        wifiName: z.string().trim().max(32),
+        password: z.string().max(63).optional(),
+        open: z.boolean().optional(),
+    }),
+    /** Online joining: `on` turns it on or off; without it, only asks. Laptop only. */
+    "host:online": z.object({ on: z.boolean().optional() }),
+    /** How well the laptop reaches the cloud. */
+    "host:internet": nothing,
+    /** Stops the whole program, between games. Laptop only. */
+    "host:quit": nothing,
     "host:configure": z.object({ settings: z.unknown() }),
     "host:start": nothing,
     "host:next": nothing,
@@ -114,7 +128,11 @@ export const exerciseFileSchema = z.union([
 export type ExerciseFile = z.infer<typeof exerciseFileSchema>;
 
 export const exercisesReplySchema = z.discriminatedUnion("ok", [
-    success.extend({ exercises: z.array(exerciseFileSchema), wifiName: z.string() }),
+    success.extend({
+        exercises: z.array(exerciseFileSchema),
+        wifiName: z.string(),
+        wifiQr: z.boolean(),
+    }),
     failure,
 ]);
 export type ExercisesReply = z.infer<typeof exercisesReplySchema>;
@@ -182,6 +200,8 @@ export const cloudReplySchema = z.discriminatedUnion("ok", [
         activated: z.boolean(),
         /** May use the cloud, and exercises downloaded from it (spec §5.2). */
         usable: z.boolean(),
+        /** An admin has revoked this laptop. It can't open a game or be activated again. */
+        revoked: z.boolean(),
         /** Why not, or why the last try failed. */
         problems: z.array(z.string()),
         warnings: z.array(z.string()),
@@ -198,3 +218,17 @@ export const preflightReplySchema = z.discriminatedUnion("ok", [
     failure,
 ]);
 export type PreflightReply = z.infer<typeof preflightReplySchema>;
+
+/** The bars to show, or null if it hasn't been measured. */
+export const internetReplySchema = z.discriminatedUnion("ok", [
+    success.extend({
+        level: z.union([z.literal([0, 1, 2, 3, 4]), z.null()]),
+    }),
+    failure,
+]);
+
+export const onlineReplySchema = z.discriminatedUnion("ok", [
+    /** `onlineUrl` is empty while off; `problem` says why it couldn't be turned on. */
+    success.extend({ onlineUrl: z.string(), problem: z.string().nullable() }),
+    failure,
+]);
